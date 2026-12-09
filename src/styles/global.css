@@ -329,9 +329,14 @@ h2:hover .heading-link, h3:hover .heading-link { opacity: 1; }
 [data-theme="dark"] .todo { background: #4a3a10; color: #f6dd9a; }
 [data-theme="dark"] .answercheck .res.no { color: #ff9b78; }
 [data-theme="dark"] .dots .off { color: #4a5363; }
-/* Figures, schematics and the logo keep a light backing so the plotted colours stay as drawn. */
-[data-theme="dark"] .figure img, [data-theme="dark"] main img:not(.brand img) { background: #fff; border-radius: var(--radius); }
-[data-theme="dark"] .brand img { background: #fff; border-radius: 8px; padding: 2px; }
+/* Figures, schematics and the logo in dark mode: lightness inverted and hues turned back (invert + hue-rotate), so white
+   backgrounds become dark, black ink becomes light and the series colours keep their hue. */
+[data-theme="dark"] main img, [data-theme="dark"] aside img, [data-theme="dark"] .home-grid img, [data-theme="dark"] .brand img { filter: invert(0.92) hue-rotate(180deg) saturate(1.15); background: transparent; }
+[data-theme="dark"] .figure img { border-color: var(--line); }
+[data-theme="dark"] img.no-invert { filter: none; }
 [data-theme="dark"] .search-wrap .pagefind-ui { --pagefind-ui-background: #161b23; --pagefind-ui-tag: #232b38; }
 [data-theme="dark"] .search-wrap .pagefind-ui__search-input { background: #161b23; color: var(--ink); }
 [data-theme="dark"] .search-fallback { background: #161b23; }
+.katex { font-size: 1.07em; }
+td.num, .num { font-variant-numeric: tabular-nums; }
+.table-scroll > table { width: 100%; }

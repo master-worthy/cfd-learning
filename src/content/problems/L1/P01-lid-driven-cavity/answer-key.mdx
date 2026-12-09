@@ -13,7 +13,7 @@ import Collapse from '../../../../components/Collapse.astro';
 
 <div class="panel-key">
 
-There are two reference sets. **Ghia et al. (1982)** is the classic benchmark everyone compares against. It is a second-order solution on a 129 × 129 grid, so it carries its own error of a few thousandths. **Botella & Peyret (1998)** is a spectral solution at Re = 1000, accurate to many digits. The pilot edition's OpenFOAM runs on 64², 128² and 256² meshes, extrapolated with Richardson's method, reproduce the spectral value closely (ψmin −0.118941 against −0.1189366), so the extrapolated values are the ones to grade ψmin against.
+There are two reference sets. **Ghia et al. (1982)** is the classic benchmark everyone compares against. It is a second-order solution on a 129 × 129 grid, so it carries its own error of a few thousandths. **Botella & Peyret (1998)** is a spectral solution at Re = 1000, accurate to many digits. The pilot edition's OpenFOAM runs on 64², 128² and 256² meshes, extrapolated with Richardson's method, reproduce the spectral value closely ($\psi_{min}$ −0.118941 against −0.1189366), so the extrapolated values are the ones to grade $\psi_{min}$ against.
 
 </div>
 
@@ -22,19 +22,19 @@ There are two reference sets. **Ghia et al. (1982)** is the classic benchmark ev
 | Quantity | Ghia (1982) | Botella (1998) | OpenFOAM 128² | OpenFOAM 256² | Extrapolated | GCI₂₅₆ |
 |---|---|---|---|---|---|---|
 | **Re = 100** | | | | | | |
-| ψmin | −0.103423\* | – | −0.103457 | −0.103500 | −0.103512 | 0.015% |
+| $\psi_{min}$ | −0.103423\* | – | −0.103457 | −0.103500 | −0.103512 | 0.015% |
 | Vortex centre (x, y) | (0.6172, 0.7344)\* | – | (0.6158, 0.7373) | (0.6158, 0.7373) | – | – |
-| umin on x = 0.5 | – | – | −0.21383 | −0.21397 | −0.21400 | 0.021% |
-| vmax on y = 0.5 | – | – | 0.17937 | 0.17949 | 0.17951 | 0.018% |
-| vmin on y = 0.5 | – | – | −0.25360 | −0.25372 | −0.25375 | 0.015% |
+| $u_{min}$ on x = 0.5 | – | – | −0.21383 | −0.21397 | −0.21400 | 0.021% |
+| $v_{max}$ on y = 0.5 | – | – | 0.17937 | 0.17949 | 0.17951 | 0.018% |
+| $v_{min}$ on y = 0.5 | – | – | −0.25360 | −0.25372 | −0.25375 | 0.015% |
 | **Re = 1000** | | | | | | |
-| ψmin | −0.117929 | −0.1189366 | −0.118281 | −0.118747 | −0.118941 | 0.204% |
+| $\psi_{min}$ | −0.117929 | −0.1189366 | −0.118281 | −0.118747 | −0.118941 | 0.204% |
 | Vortex centre (x, y) | (0.5313, 0.5625) | (0.5308, 0.5652) | (0.5307, 0.5657) | (0.5308, 0.5654) | – | – |
-| umin on x = 0.5 | – | – | −0.38634 | −0.38794 | −0.38863 | 0.223% |
-| vmax on y = 0.5 | – | – | 0.37462 | 0.37630 | 0.37692 | 0.205% |
-| vmin on y = 0.5 | – | – | −0.52316 | −0.52578 | −0.52640 | 0.146% |
+| $u_{min}$ on x = 0.5 | – | – | −0.38634 | −0.38794 | −0.38863 | 0.223% |
+| $v_{max}$ on y = 0.5 | – | – | 0.37462 | 0.37630 | 0.37692 | 0.205% |
+| $v_{min}$ on y = 0.5 | – | – | −0.52316 | −0.52578 | −0.52640 | 0.146% |
 
-ψ is computed from the velocity field with ψ = 0 on the walls (u = ∂ψ/∂y), so a clockwise primary vortex gives ψmin < 0. GCI follows Celik et al. (2008) with refinement ratio 2 and safety factor 1.25. OpenFOAM columns: pilot edition runs with OpenFOAM ESI v1912 (source file: `data/key_quantities.csv`, `data/vortex_centres.csv`).
+ψ is computed from the velocity field with ψ = 0 on the walls (u = ∂ψ/∂y), so a clockwise primary vortex gives $\psi_{min}$ < 0. GCI follows Celik et al. (2008) with refinement ratio 2 and safety factor 1.25. OpenFOAM columns: pilot edition runs with OpenFOAM ESI v1912 (source file: `data/key_quantities.csv`, `data/vortex_centres.csv`).
 \*The Re = 100 Ghia vortex values are as commonly quoted from the paper's Table III and have not yet been re-checked against the paper; grade against the extrapolated value.
 
 <Figure src="L1/P01-lid-driven-cavity/fig/p01-centreline-re100.svg" alt="Re = 100 centreline velocities on three meshes: the three OpenFOAM curves lie almost on top of each other and pass through or next to Ghia's open circles in both u and v." caption="Fig. P01-2. Re = 100. Centreline velocities from OpenFOAM ESI v2412 on 64², 128² and 256² (201 sample points each) against Ghia et al. The three curves lie almost on top of each other; the largest difference from Ghia, about 0.009 in v near x = 0.86, is Ghia's own grid error." />
@@ -57,7 +57,7 @@ Ghia values are Tables I and II of the paper. "OpenFOAM 256" is the pilot's resu
 
 ## Re-run on a current release (2026-12-09)
 
-The downloadable ESI cases were re-run unchanged with **OpenFOAM ESI v2412** (conda-forge build) on all six meshes. Every case converged in the same number of SIMPLEC iterations as the pilot's v1912 runs (128²: 1577 at Re 100, 1430 at Re 1000), and the key quantities agree with the pilot to the 5th digit: the extrapolated ψmin at Re = 1000 is −0.118940 (pilot −0.118941, Botella & Peyret −0.1189366). ψ here is integrated from the cell-centre velocities with a quadratic fit at the minimum, so the last digit can differ from the pilot's spline method.
+The downloadable ESI cases were re-run unchanged with **OpenFOAM ESI v2412** (conda-forge build) on all six meshes. Every case converged in the same number of SIMPLEC iterations as the pilot's v1912 runs (128²: 1577 at Re 100, 1430 at Re 1000), and the key quantities agree with the pilot to the 5th digit: the extrapolated $\psi_{min}$ at Re = 1000 is −0.118940 (pilot −0.118941, Botella & Peyret −0.1189366). ψ here is integrated from the cell-centre velocities with a quadratic fit at the minimum, so the last digit can differ from the pilot's spline method.
 
 <Collapse title="OpenFOAM ESI v2412: key quantities and GCI">
 <CsvTable src="L1/P01-lid-driven-cavity/data/key_quantities_esi-v2412.csv" headers={['Re', 'Quantity', '64²', '128²', '256²', 'φext', 'p', 'GCI fine %']} />

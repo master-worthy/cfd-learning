@@ -42,14 +42,14 @@ Model both the water and the beads as interpenetrating continua (the Eulerian tw
 | Item | Value | Unit |
 |---|---|---|
 | Column | 0.05 wide, 0.6 tall (treat as 1D: one cell across, frictionless side walls) | m |
-| Water | ρ<sub>c</sub> = 1000, μ<sub>c</sub> = 0.001 | kg/m³, Pa s |
-| Glass beads | ρ<sub>d</sub> = 2500, diameter d = 1 | kg/m³, mm |
+| Water | $\rho_{c}$ = 1000, $\mu_{c}$ = 0.001 | kg/m³, Pa s |
+| Glass beads | $\rho_{d}$ = 2500, diameter d = 1 | kg/m³, mm |
 | Initial packed bed | 0.2 m high, solid fraction 0.6 (0.12 m³ of beads per m² of column) | – |
-| Water inflow (superficial) | U<sub>0</sub> = 0.04, at the bottom | m/s |
+| Water inflow (superficial) | $U_{0}$ = 0.04, at the bottom | m/s |
 | Gravity | 9.81 | m/s² |
 | Packing limit | 0.62 | – |
 
-Drag (Wen–Yu): the force on the beads per unit volume is K (u<sub>c</sub> − u<sub>d</sub>), with K = ¾ C<sub>D</sub> α<sub>c</sub> α<sub>d</sub> ρ<sub>c</sub> |u<sub>c</sub> − u<sub>d</sub>| α<sub>c</sub><sup>−2.65</sup> / d, C<sub>D</sub> = 24 [1 + 0.15 Re<sub>s</sub><sup>0.687</sup>] / Re<sub>s</sub>, Re<sub>s</sub> = α<sub>c</sub> ρ<sub>c</sub> d |u<sub>c</sub> − u<sub>d</sub>| / μ<sub>c</sub> (u are the phase velocities, α the volume fractions). No lift, no turbulence, no wall friction.
+Drag (Wen–Yu): the force on the beads per unit volume is K ($u_{c}$ − $u_{d}$), with K = ¾ $C_{D}\alpha_{c}\alpha_{d}\rho_{c}$ |$u_{c}$ − $u_{d}$| $\alpha_{c}^{-2.65}$ / d, $C_{D}$ = 24 [1 + 0.15 $\mathrm{Re}_{s}^{0.687}$] / $\mathrm{Re}_{s}$, $\mathrm{Re}_{s}$ = $\alpha_{c}\rho_{c}$ d |$u_{c}$ − $u_{d}$| / $\mu_{c}$ (u are the phase velocities, α the volume fractions). No lift, no turbulence, no wall friction.
 
 ## Deliverables
 

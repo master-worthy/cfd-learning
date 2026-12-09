@@ -40,7 +40,7 @@ The y-momentum equation gives ∂p/∂y = 0, so dp/dx is a constant G. Integrate
 
 $$u = 6\bar U\,\eta(1-\eta),\qquad \frac{dp}{dx} = -\frac{12\mu\bar U}{H^2},\qquad \tau_w = \mu\left.\frac{du}{dy}\right|_0 = \frac{6\mu\bar U}{H},\qquad u_{max} = \tfrac32\bar U.$$
 
-With the given data: dp/dx = −0.12 Pa/m, τw = 0.06 Pa, umax = 1.5 m/s.
+With the given data: dp/dx = −0.12 Pa/m, $\tau_w$ = 0.06 Pa, $u_{max}$ = 1.5 m/s.
 
 **(b) Couette**, G = 0, u(0) = 0, u(H) = U: $u = U\eta$ and $\tau = \mu U/H = 0.01$ Pa, the same at every y.
 
@@ -110,7 +110,7 @@ Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_40
 | Residuals | absolute criteria | **10⁻⁸ for (a)** | The periodic cases converge to round-off; a loose target leaves dp/dx unfinished in the 3rd digit. | check |
 | Report › Periodic Conditions or the console | – | **read the computed pressure gradient** | This is deliverable 2. Compare with −0.12 Pa/m. | check |
 | Plot › XY Plot › Load File | exact_poiseuille_for_fluent.xy, exact_couette_for_fluent.xy | **load both, plot X Velocity on a line x = 0.5** | Overlays the exact profile on yours. The files are in the reference zip. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
-| Reports › Surface Integrals or Wall Fluxes | Wall Shear Stress on bottom | **Area-Weighted Average** | τw for (a) and τ for (b). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_hxfer.html) |
+| Reports › Surface Integrals or Wall Fluxes | Wall Shear Stress on bottom | **Area-Weighted Average** | $\tau_w$ for (a) and τ for (b). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_hxfer.html) |
 
 ## Fluent reference script
 
@@ -207,11 +207,11 @@ This is the rare case where verification can be done against the truth: the obse
 | Fixed pressure 0 at both ends of a periodic segment | Same as above: zero pressure difference, zero flow. | Periodic pair plus a mass-flow condition. |
 | Couette with a leftover pressure gradient | Profile bends away from a straight line; τ differs between the walls. | Pressure gradient 0. |
 | Residual target 10⁻³ | dp/dx off in the 2nd–3rd digit even on a fine mesh. | Tighter targets and a monitor on dp/dx. |
-| Reading the developing case at the inlet region | Profile flatter than the parabola, umax too low. | Read at x = 15 m (well past the 4.7 m entrance length). |
+| Reading the developing case at the inlet region | Profile flatter than the parabola, $u_{max}$ too low. | Read at x = 15 m (well past the 4.7 m entrance length). |
 
 **What-if experiments** (predict first, then run):
 
-1. Halve μ in (a) with the same Ū. Prediction: dp/dx and τw halve, the profile shape does not change.
+1. Halve μ in (a) with the same Ū. Prediction: dp/dx and $\tau_w$ halve, the profile shape does not change.
 2. Make the bottom wall move at −1 m/s in (b). Prediction: u is still linear, from −1 to 1, and τ doubles.
 3. Combine (a) and (b): moving top wall *and* a pressure gradient. The exact solution is the sum of the two (the equation is linear). Find the pressure gradient for which the shear on the bottom wall is zero.
 4. Developing channel at Re = 50 and Re = 200 (change μ). How does the 99 % length scale with Re?

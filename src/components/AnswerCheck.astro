@@ -1,4 +1,5 @@
 ---
+import { fmt } from '../lib/fmt';
 // "Check your answer" box. The reference values are NOT in this page: they are fetched from
 // check.json (built from the answer key's front matter) only when the learner presses Check.
 import { problemUrl } from '../lib/url';
@@ -12,7 +13,7 @@ const endpoint = problemUrl(id, 'check.json').replace(/\/$/, '');
   <p class="muted" style="margin:0 0 8px;font-size:13.5px">Type your numbers; they are compared with the answer key inside the pass band. Nothing leaves your browser.</p>
   {fields.map((f) => (
     <div class="row">
-      <label for={`ac-${f.key}`}>{f.label}{f.unit && <span class="muted"> [{f.unit}]</span>}</label>
+      <label for={`ac-${f.key}`}><Fragment set:html={fmt(f.label)} />{f.unit && <span class="muted"> [{f.unit}]</span>}</label>
       <input id={`ac-${f.key}`} name={f.key} inputmode="decimal" autocomplete="off" />
       <span class="res" data-res={f.key} aria-live="polite"></span>
     </div>

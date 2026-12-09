@@ -9,7 +9,7 @@ import Figure from '../../../../components/Figure.astro';
 
 <div class="panel-key">
 
-With black walls each wall emits σT⁴ and absorbs everything that reaches it, so the net flux absorbed at any point of a cold wall is σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) times the view factor from that point to the hot wall. The 2D view factors are exact (derivation on the Solution tab, values from `tools/l3p05_exact.py`).
+With black walls each wall emits σT⁴ and absorbs everything that reaches it, so the net flux absorbed at any point of a cold wall is σ($T_{h}$⁴ − $T_{c}$⁴) times the view factor from that point to the hot wall. The 2D view factors are exact (derivation on the Solution tab, values from `tools/l3p05_exact.py`).
 
 </div>
 
@@ -17,7 +17,7 @@ With black walls each wall emits σT⁴ and absorbs everything that reaches it, 
 
 <CsvTable src="L3/P05-radiation-enclosure/data/exact_values.csv" headers={['Quantity', 'Value', 'Unit']} />
 
-The hot wall loses σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) × 1 m = 56 244 W per metre; 41.4 % reaches the top wall and 29.3 % each side wall.
+The hot wall loses σ($T_{h}$⁴ − $T_{c}$⁴) × 1 m = 56 244 W per metre; 41.4 % reaches the top wall and 29.3 % each side wall.
 
 ## Results from the reference runs
 
@@ -27,7 +27,7 @@ OpenFOAM ESI v2412 (cloud, 2026-12-09): the fvDOM discrete-ordinates model (4 nP
 
 What the numbers say:
 
-- **Wall totals are almost exact from 8 rays on:** within 0.15 % on 40² cells and finer, 0.4 % on 20². The hot wall is exact with any ray count: it emits σT<sub>h</sub>⁴ and receives σT<sub>c</sub>⁴ from all directions, whatever the quadrature.
+- **Wall totals are almost exact from 8 rays on:** within 0.15 % on 40² cells and finer, 0.4 % on 20². The hot wall is exact with any ray count: it emits $\sigma T_{h}$⁴ and receives $\sigma T_{c}$⁴ from all directions, whatever the quadrature.
 - **4 rays fail completely:** the rays run at 45°, so the hot wall sends almost nothing to the top wall (1 113 W/m instead of 23 297).
 - **The local flux shows the ray effect** (Fig. L3P05-1): the hot wall's radiation travels only along the discrete ray directions, so the top-wall flux becomes a series of steps and bumps. At 32 rays the middle value is 7 % low; at 64 rays it is within 0.1 %.
 - **Refining the mesh makes the ray effect worse, not better** (Fig. L3P05-2): with 32 rays the largest profile error grows from 1.2 % on 20² cells to 7.4 % on 160²; with 128 rays from 0.1 % (40²) to 0.7 % (160²). On a coarse mesh the numerical diffusion of the ray transport (false scattering) smears the rays and hides the error. Mesh and angular resolution must be refined together.

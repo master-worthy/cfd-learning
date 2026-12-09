@@ -44,7 +44,7 @@ related: [L4-P02]
 | Ramp angle θ | 10° | – |
 | Gas | ideal, γ = 1.4, inviscid | – |
 | Free-stream pressure p₁, temperature T₁ | 1, 1 (with R = 1 J/(kg K), so ρ₁ = 1) | Pa, K |
-| Free-stream velocity | M₁ √(γRT₁) = 2.36643 | m/s |
+| Free-stream velocity | M₁ $\sqrt{\gamma RT₁}$ = 2.36643 | m/s |
 | Domain | flat run-in −0.5 ≤ x ≤ 0, ramp from (0, 0) to x = 1.5, top at y = 1.5 | m |
 
 The flow is 2D and inviscid. Make the domain tall enough that the shock leaves through the outlet, not the top.

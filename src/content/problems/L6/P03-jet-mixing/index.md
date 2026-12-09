@@ -49,11 +49,11 @@ To test the CFD against the exact solution and not against the slot's near field
 | Inlet profiles at x = 10 | the exact ones below | – |
 | Top and outlet | open to still surroundings (pressure 0) | – |
 
-Inlet profiles, with B = (K/(48ν²))<sup>1/3</sup> and η = B y / x<sup>2/3</sup> at x = 10:
+Inlet profiles, with B = (K/(48ν²))<sup>1/3</sup> and η = B y / $x^{2/3}$ at x = 10:
 
 - u = (3K²/(32νx))<sup>1/3</sup> sech²η
-- v = (A/3) x<sup>−2/3</sup> [2η sech²η − tanh η], with A = (3K²/(32ν))<sup>1/3</sup> / B
-- c = Q / (A I) · x<sup>−1/3</sup> sech<sup>2Sc</sup>η, with I = 4/3 for Sc = 1 and 16/15 for Sc = 2
+- v = (A/3) $x^{-2/3}$ [2η sech²η − tanh η], with A = (3K²/(32ν))<sup>1/3</sup> / B
+- c = Q / (A I) · $x^{-1/3}$ sech<sup>2Sc</sup>η, with I = 4/3 for Sc = 1 and 16/15 for Sc = 2
 
 `setInlet.py` in the OpenFOAM download and a CSV table in the reference data give these values face by face.
 

@@ -47,15 +47,15 @@ This is the first problem where the domain has to be *invented*: the real plate 
 | Density ρ | 1 | kg/m³ |
 | Dynamic viscosity μ | 1×10⁻⁴ | kg/(m·s) |
 | Plate | leading edge at x = 0, length L = 1, zero thickness | m |
-| Reynolds number at the trailing edge Re_L = ρUL/μ | 10 000 | – |
+| Reynolds number at the trailing edge $\mathrm{Re}_L = \rho U L/\mu$ | 10 000 | – |
 | Suggested domain | inlet at x = −0.25 m (symmetry from there to the leading edge), top at y = 0.3 m, outlet at x = 1 m | m |
 
 ## Deliverables
 
-1. Velocity profiles u/U at x = 0.25, 0.5 and 0.8 m, plotted against η = y√(U/νx) together with the Blasius profile.
-2. The skin-friction coefficient Cf = τw/(½ρU²) along the plate, plotted as Cf·√Re_x against Re_x = Ux/ν.
-3. At x = 0.8 m: displacement thickness δ* and momentum thickness θ.
-4. A 3-mesh study (each direction refined by 2) for Cf·√Re_x at x = 0.5 and 0.8 m and for δ* at x = 0.8 m.
+1. Velocity profiles $u/U$ at x = 0.25, 0.5 and 0.8 m, plotted against $\eta = y\sqrt{U/(\nu x)}$ together with the Blasius profile.
+2. The skin-friction coefficient $C_f = \tau_w/(\tfrac{1}{2}\rho U^2)$ along the plate, plotted as $C_f\sqrt{Re_x}$ against $\mathrm{Re}_x = Ux/\nu$.
+3. At x = 0.8 m: displacement thickness $\delta^*$ and momentum thickness θ.
+4. A 3-mesh study (each direction refined by 2) for $C_f\sqrt{Re_x}$ at x = 0.5 and 0.8 m and for $\delta^*$ at x = 0.8 m.
 
 </div>
 <div class="q-aside">
@@ -68,10 +68,10 @@ This is the first problem where the domain has to be *invented*: the real plate 
 
 ### Pass criteria
 
-- **Cf·√Re_x at x = 0.5 and 0.8 m:** within 2 % of the Blasius value. Why: Blasius is the thin-layer limit; at Re_x of a few thousand the full equations differ from it by roughly 1/√Re_x, about 1 %, before any mesh error.
-- **δ* and θ at x = 0.8 m:** within 2 %, for the same reason.
-- **Profiles:** max |u/U − Blasius| ≤ 0.02 at x = 0.8 m.
-- **Mesh study:** GCI on the fine mesh below 1 % for the Cf values.
+- **$C_f\sqrt{Re_x}$ at x = 0.5 and 0.8 m:** within 2 % of the Blasius value. Why: Blasius is the thin-layer limit; at $\mathrm{Re}_{x}$ of a few thousand the full equations differ from it by roughly $1/\sqrt{Re_x}$, about 1 %, before any mesh error.
+- **$\delta^*$ and θ at x = 0.8 m:** within 2 %, for the same reason.
+- **Profiles:** max |$u/U$ − Blasius| ≤ 0.02 at x = 0.8 m.
+- **Mesh study:** GCI on the fine mesh below 1 % for the $C_f$ values.
 
 </div>
 

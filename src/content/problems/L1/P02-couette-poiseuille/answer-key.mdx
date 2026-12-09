@@ -25,7 +25,7 @@ With η = y/H:
 | (a) Poiseuille | $u = 6\,\bar U\,\eta(1-\eta)$ | $\dfrac{dp}{dx} = -\dfrac{12\mu\bar U}{H^2} = -0.12$ Pa/m · $\tau_w = \dfrac{6\mu\bar U}{H} = 0.06$ Pa · $u_{max} = 1.5\,\bar U = 1.5$ m/s |
 | (b) Couette | $u = U\,\eta$ | $\tau = \mu U/H = 0.01$ Pa everywhere · $\bar U = U/2 = 0.5$ m/s |
 
-Useful cross-checks: the skin-friction coefficient for (a) is $C_f = \tau_w / (\tfrac12\rho\bar U^2) = 12/Re = 0.12$, and the flow rate per metre of depth is $q = \bar U H = 1$ m²/s. A force balance on the whole segment gives $-\,dp/dx \cdot H = 2\tau_w$, which is $0.12 = 2 \times 0.06$.
+Useful cross-checks: the skin-friction coefficient for (a) is $C_f = \tau_w / (\tfrac12\rho\bar U^2) = 12/\mathrm{Re} = 0.12$, and the flow rate per metre of depth is $q = \bar U H = 1$ m²/s. A force balance on the whole segment gives $-\,dp/dx \cdot H = 2\tau_w$, which is $0.12 = 2 \times 0.06$.
 
 ## Results from the reference runs
 
@@ -34,8 +34,8 @@ Run with OpenFOAM ESI v2412 on 2026-12-09 (cloud, the downloadable cases unchang
 | Quantity | Exact | 20 cells | 40 cells | 80 cells | Observed p | GCI₈₀ |
 |---|---|---|---|---|---|---|
 | (a) dp/dx [Pa/m] | −0.12 | −0.119403 | −0.119850 | −0.119963 | 1.99 | 0.039 % |
-| (a) τw [Pa] | 0.06 | 0.059701 | 0.059925 | 0.059981 | 1.99 | 0.039 % |
-| (a) umax [m/s] | 1.5 | 1.49254 | 1.49813 | 1.49953 | 1.99 | 0.039 % |
+| (a) $\tau_w$ [Pa] | 0.06 | 0.059701 | 0.059925 | 0.059981 | 1.99 | 0.039 % |
+| (a) $u_{max}$ [m/s] | 1.5 | 1.49254 | 1.49813 | 1.49953 | 1.99 | 0.039 % |
 | (a) max \|u − u_exact\| [m/s] | 0 | 0.0110 | 0.0028 | 0.0007 | – | – |
 | (b) τ [Pa] | 0.01 | 0.01 | 0.01 | 0.01 | exact | – |
 | (b) max \|u − u_exact\| [m/s] | 0 | 0 | 0 | 2×10⁻⁸ | – | – |

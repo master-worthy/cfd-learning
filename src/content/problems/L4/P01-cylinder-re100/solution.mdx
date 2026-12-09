@@ -14,7 +14,7 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Estimate the shedding period and pick a time step, then reveal">
 
-- For a cylinder in free stream at Re = 100, St is roughly 0.16 to 0.2; the channel walls speed up the flow past the cylinder, so expect somewhat more. With St = 0.3: f = St U<sub>mean</sub> / D = 3 Hz, period about 0.33 s.
+- For a cylinder in free stream at Re = 100, St is roughly 0.16 to 0.2; the channel walls speed up the flow past the cylinder, so expect somewhat more. With St = 0.3: f = St $U_{mean}$ / D = 3 Hz, period about 0.33 s.
 - Resolve one period with at least 100–200 time steps: Δt ≤ 0.002 s. Courant number U Δt / Δx with U ≈ 1.5 near the cylinder and Δx ≈ 0.003 m there (mesh N2): Δt = 0.001 s gives Co ≈ 0.5.
 - The run must be long: the shedding grows from rest for several seconds. Plan for 10 s of flow time and measure in the last cycles.
 
@@ -34,9 +34,9 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="How do you get one clean cycle from the monitors? Reveal">
 
-- Write C<sub>D</sub>, C<sub>L</sub> every time step. Find two successive minima of C<sub>L</sub> after the amplitude has stopped growing. Between them, take max and min of each coefficient.
+- Write $C_{D}$, $C_{L}$ every time step. Find two successive minima of $C_{L}$ after the amplitude has stopped growing. Between them, take max and min of each coefficient.
 - Frequency: average the period over 10 cycles. A single cycle is limited by the time step; a parabola through the three points around each minimum improves the minimum's time.
-- An FFT of C<sub>L</sub> gives the same f, but its resolution is 1 / (record length): 10 s of record gives only 0.1 Hz, about 3 % of f.
+- An FFT of $C_{L}$ gives the same f, but its resolution is 1 / (record length): 10 s of record gives only 0.1 Hz, about 3 % of f.
 
 </TryFirst>
 
@@ -101,8 +101,8 @@ One case, `cylinder`, 12 blocks: four O-grid blocks around the cylinder inside a
 | Mistake | What you would see | Fix |
 |---|---|---|
 | Measured before the shedding settled | Lift amplitude too small, changes from cycle to cycle | Run to 10 s; check that successive maxima agree |
-| Reference area or velocity left at the defaults | Coefficients off by a constant factor | U<sub>mean</sub> = 1 m/s, D = 0.1 m, area = D × depth |
-| U<sub>max</sub> = 1.5 used for the coefficients | C<sub>D</sub> 2.25 times too small | The benchmark uses U<sub>mean</sub> |
+| Reference area or velocity left at the defaults | Coefficients off by a constant factor | $U_{mean}$ = 1 m/s, D = 0.1 m, area = D × depth |
+| $U_{max}$ = 1.5 used for the coefficients | $C_{D}$ 2.25 times too small | The benchmark uses $U_{mean}$ |
 | Coarse mesh near the cylinder | Lift amplitude and St too low | Refine the O-grid; compare two meshes |
 | Symmetric mesh with the cylinder on the centreline | Shedding starts late or not at all on a perfectly symmetric set-up | Use the benchmark geometry (0.2, not 0.205) |
 

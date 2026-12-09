@@ -24,7 +24,7 @@ OpenFOAM ESI v2412 (cloud, 2026-12-09): pimpleFoam, `backward` in time, `Gauss l
 
 What the numbers say:
 
-- **The finest mesh is within 0.2 % on C<sub>D,max</sub>, 0.5 % on C<sub>L,max</sub> and 1.1 % on St**, and all three converge at about second order. The extrapolated values are within 0.2 %, 0.7 % and 0.4 % of the reference.
+- **The finest mesh is within 0.2 % on $C_{D,max}$, 0.5 % on $C_{L,max}$ and 1.1 % on St**, and all three converge at about second order. The extrapolated values are within 0.2 %, 0.7 % and 0.4 % of the reference.
 - **The coarse mesh fails** the lift and St bands (−10 % and −7 %): 4 200 cells do not resolve the shear layers that roll up into the vortices. Its drag curve is also visibly noisy.
 - **The lift is the sensitive quantity.** Drag changes by 2.5 % from N1 to N3; the lift amplitude changes by 11 %.
 - **The shedding needs time to build up** (Fig. L4P01-2): from rest it grows for about 4 s (12 cycles) before the amplitude is steady. Measuring too early is the most common mistake in this problem.
@@ -37,7 +37,7 @@ What the numbers say:
 
 ### Why these pass bands
 
-Mesh N2 (16 800 cells, a size any student licence can run) is inside all three bands: −0.6 % on C<sub>D,max</sub>, −2.0 % on C<sub>L,max</sub>, −2.0 % on St, so the bands are tight but reachable. The coarse mesh N1 fails two of them, and so would a measurement taken before the amplitude has settled.
+Mesh N2 (16 800 cells, a size any student licence can run) is inside all three bands: −0.6 % on $C_{D,max}$, −2.0 % on $C_{L,max}$, −2.0 % on St, so the bands are tight but reachable. The coarse mesh N1 fails two of them, and so would a measurement taken before the amplitude has settled.
 
 </div>
 

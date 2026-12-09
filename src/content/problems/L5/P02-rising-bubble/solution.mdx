@@ -14,7 +14,7 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Estimate the rise velocity and the shape, then reveal">
 
-- Velocity scale √(g · 2r) = √(0.98 × 0.5) = 0.70. The bubble will rise much slower than that, because viscosity (Re = 35) and the nearby walls (the box is only twice the bubble diameter wide) resist it.
+- Velocity scale $\sqrt{g \cdot  2r}$ = $\sqrt{0.98 \times  0.5}$ = 0.70. The bubble will rise much slower than that, because viscosity (Re = 35) and the nearby walls (the box is only twice the bubble diameter wide) resist it.
 - Eo = 10 means buoyancy beats surface tension by a factor of 10 over the bubble size: expect a clear deformation into a cap (circularity well below 1), but no break-up.
 - At the start only buoyancy and inertia matter: the bubble accelerates almost uniformly. Drag grows with speed until the velocity peaks and then settles as the shape changes.
 
@@ -25,7 +25,7 @@ import Figure from '../../../../components/Figure.astro';
 <TryFirst title="Which limit sets the time step on the 160 × 320 mesh? Reveal">
 
 - Courant: v ≈ 0.25, Δx = 1/160: Δt ≤ 0.2 Δx / v = 0.005 for Co = 0.2.
-- Capillary (Brackbill et al.): Δt ≤ √(ρ̄ Δx³ / (2πσ)) with ρ̄ = 550: √(550 × (1/160)³ / (2π × 24.5)) ≈ 0.00093. The capillary limit is five times stricter, and it shrinks as Δx<sup>1.5</sup> with refinement.
+- Capillary (Brackbill et al.): Δt ≤ √(ρ̄ Δx³ / (2πσ)) with ρ̄ = 550: √(550 × (1/160)³ / (2π × 24.5)) ≈ 0.00093. The capillary limit is five times stricter, and it shrinks as $\Delta x^{1.5}$ with refinement.
 - The reference runs use Δt ≤ 0.002 / N: 0.002, 0.001, 0.0005, below the limit on every mesh.
 
 </TryFirst>
@@ -34,8 +34,8 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="How do you compute y_c, v_c and the circularity from a VOF field? Reveal">
 
-- Weight each cell by the volume fraction α of the bubble phase: A = Σ α ΔA, y<sub>c</sub> = Σ α y ΔA / A, v<sub>c</sub> = Σ α v ΔA / A. In 2D divide out the depth.
-- Circularity needs a perimeter: take the α = 0.5 contour and add up its segment lengths. P<sub>a</sub> = 2√(π A).
+- Weight each cell by the volume fraction α of the bubble phase: A = Σ α ΔA, $y_{c}$ = Σ α y ΔA / A, $v_{c}$ = Σ α v ΔA / A. In 2D divide out the depth.
+- Circularity needs a perimeter: take the α = 0.5 contour and add up its segment lengths. $P_{a}$ = 2$\sqrt{π A}$.
 - Check the area stays constant: VOF conserves it to round-off, a good test of the set-up.
 
 </TryFirst>
@@ -58,7 +58,7 @@ Track C: read `bubble_box_80x160.msh` (zones **bottom**, **top**, **sides**).
 | top, bottom | Wall | **No Slip** | | check |
 | Patch | bubble volume fraction in a circle region | **1 inside r = 0.25 around (0.5, 0.5)** | Mark a region (Adapt › Region, circle), then patch. | check |
 | Methods › Volume Fraction | Geo-Reconstruct / Compressive | **Geo-Reconstruct** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_multiphase_solution.html) |
-| Report Definitions | Volume integral of the bubble volume fraction, of y × fraction, of v × fraction | **every time step** | y<sub>c</sub> and v<sub>c</sub> are the ratios. | check |
+| Report Definitions | Volume integral of the bubble volume fraction, of y × fraction, of v × fraction | **every time step** | $y_{c}$ and $v_{c}$ are the ratios. | check |
 | Run Calculation | Time Step Size | **0.001 (80 × 160)** | Below the capillary limit. | check |
 
 ## Fluent reference script
@@ -100,7 +100,7 @@ One case, `bubble`, 40 × 80 cells:
 
 | Mistake | What you would see | Fix |
 |---|---|---|
-| Area-weighted average over the whole domain instead of α-weighted | v<sub>c</sub> tiny (diluted by the liquid) | Weight by the bubble volume fraction |
+| Area-weighted average over the whole domain instead of α-weighted | $v_{c}$ tiny (diluted by the liquid) | Weight by the bubble volume fraction |
 | Time step above the capillary limit | Wiggles on the interface, noisy velocity | Δt below √(ρ̄ Δx³ / (2πσ)) |
 | No-slip side walls | Slower rise | Free slip on the sides, as specified |
 | Bubble initialised cell by cell (staircase) | Area off by a few per cent, early circularity below 1 | Exact cut-cell fractions (setAlphaField, or a fine patch) |

@@ -52,14 +52,14 @@ All quantities are dimensionless (any consistent units).
 | Side walls | free slip |
 | Time | 0 to 3 |
 
-This gives Re = ρ₁ √g (2r)<sup>3/2</sup> / μ₁ = 35 and Eötvös number Eo = ρ₁ g (2r)² / σ = 10.
+This gives Re = ρ₁ $\sqrt{g}$ (2r)<sup>3/2</sup> / μ₁ = 35 and Eötvös number Eo = ρ₁ g (2r)² / σ = 10.
 
 ## Deliverables
 
 For the bubble region (where the volume fraction of fluid 2 is 1; in VOF, weight each cell by it):
 
-1. Rise velocity v<sub>c</sub> = ∫ v dA / ∫ dA over the bubble, against time; its maximum.
-2. Centre of mass y<sub>c</sub> = ∫ y dA / ∫ dA, against time; its value at t = 3.
+1. Rise velocity $v_{c}$ = ∫ v dA / ∫ dA over the bubble, against time; its maximum.
+2. Centre of mass $y_{c}$ = ∫ y dA / ∫ dA, against time; its value at t = 3.
 3. Circularity c = (perimeter of the circle with the bubble's area) / (bubble perimeter), against time; its minimum.
 4. The bubble shape at t = 3, and a 3-mesh study.
 
@@ -75,7 +75,7 @@ For the bubble region (where the volume fraction of fluid 2 is 1; in VOF, weight
 ### Pass criteria
 
 - **Maximum rise velocity:** within 3 %.
-- **y<sub>c</sub> at t = 3:** within 2 %.
+- **$y_{c}$ at t = 3:** within 2 %.
 - **Minimum circularity:** within 3 %.
 
 Why: see the Answer key. In short, the benchmark codes agree to 0.2 %, but finite-volume VOF solvers deviate by a few per cent.

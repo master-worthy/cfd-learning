@@ -17,7 +17,7 @@ import CsvTable from '../../../../components/CsvTable.astro';
 
 <TryFirst title="Work out Re and decide laminar or turbulent, then reveal">
 
-- Re = ρŪD/μ = 1 × 1 × 1 / 0.01 = **100**. Pipe flow is laminar well beyond this (the usual working limit is around Re ≈ 2000–2300), so **laminar, steady, no turbulence model.**
+- $\mathrm{Re} = \rho \bar{U} D/\mu$ = 1 × 1 × 1 / 0.01 = **100**. Pipe flow is laminar well beyond this (the usual working limit is around Re ≈ 2000–2300), so **laminar, steady, no turbulence model.**
 - **Axisymmetric**: geometry and inlet are the same at every angle, and nothing makes the fluid swirl. A 2D slice through the axis carries all the information.
 - **Developing**: the inlet profile is flat, so the first few diameters are not Hagen–Poiseuille. Read the fully developed values well downstream (x = 12 m).
 
@@ -68,7 +68,7 @@ Track C: read `pipe_axisym_300x20.msh` (zones **inlet**, **outlet**, **wall**, *
 | Reference Values › Compute from | – | **inlet** (Velocity 1, Density 1) | Needed for the skin-friction coefficient. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reference_values_task_page.html) |
 | Methods › Momentum | First Order Upwind, Second Order Upwind | **Second Order Upwind** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Report › Surface Integrals | Area-Weighted Average of Static Pressure on two lines across the pipe (x = 9 and 13 m) | **create the lines, report, take the difference / 4** | dp/dx for deliverable 2. Note: in axisymmetric cases Fluent's reported areas and forces are per radian unless set otherwise; ratios like dp/dx are not affected. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) |
-| Wall shear stress on wall at x = 12 m | XY Plot of Wall Shear Stress vs x | **read the plateau** | τw for deliverable 2 and the force balance. | check |
+| Wall shear stress on wall at x = 12 m | XY Plot of Wall Shear Stress vs x | **read the plateau** | $\tau_w$ for deliverable 2 and the force balance. | check |
 
 ## Fluent reference script
 
@@ -144,7 +144,7 @@ So the offset comes from that explicit viscous term, or from how it is evaluated
 
 <CsvTable src="L1/P03-laminar-pipe/data/key_quantities_esi-v2412.csv" headers={['Quantity', 'Reference', '10 cells', '20 cells', '40 cells', 'p', 'φext', 'GCI fine %', '40 vs ref %', 'simpleFoam 20']} />
 
-The icoFoam results converge at second order and the extrapolated dp/dx and τw agree with the exact values to better than 0.1 %. The development length converges to 5.78 D.
+The icoFoam results converge at second order and the extrapolated dp/dx and $\tau_w$ agree with the exact values to better than 0.1 %. The development length converges to 5.78 D.
 
 ## Track S checklist
 

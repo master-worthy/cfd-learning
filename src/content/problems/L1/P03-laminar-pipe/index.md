@@ -49,16 +49,16 @@ The pipe is round, so the flow is the same at every angle around the axis. Use t
 | Dynamic viscosity μ | 0.01 | kg/(m·s) |
 | Inlet velocity | uniform Ū = 1, along the axis | m/s |
 | Outlet | gauge pressure 0 | Pa |
-| Reynolds number Re = ρŪD/μ | 100 | – |
+| Reynolds number $\mathrm{Re} = \rho \bar{U} D/\mu$ | 100 | – |
 | Walls | No slip | – |
 
 ## Deliverables
 
 1. The velocity profile u(r) at x = 12 m, plotted against your exact solution.
-2. In the fully developed region: dp/dx, the wall shear stress τw, the centreline speed, and the Darcy friction factor f.
+2. In the fully developed region: dp/dx, the wall shear stress $\tau_w$, the centreline speed, and the Darcy friction factor f.
 3. A force balance on a fully developed slice of pipe: does the pressure force match the wall friction?
 4. The development length: where the centreline speed reaches 99 % of its fully developed value.
-5. A 3-mesh study (10, 20 and 40 cells across the radius) for dp/dx and τw.
+5. A 3-mesh study (10, 20 and 40 cells across the radius) for dp/dx and $\tau_w$.
 
 </div>
 <div class="q-aside">
@@ -71,7 +71,7 @@ The pipe is round, so the flow is the same at every angle around the axis. Use t
 
 ### Pass criteria
 
-- **dp/dx, τw, centreline speed:** within 1 % of the exact values with 20 or more cells across the radius.
+- **dp/dx, $\tau_w$, centreline speed:** within 1 % of the exact values with 20 or more cells across the radius.
 - **Force balance:** (−dp/dx)·R / (2τw) between 0.99 and 1.01. Why: it is an exact consequence of the momentum equation. If yours is off, something in the setup or the solver is wrong, however good the profile looks.
 - **Mesh study:** observed order between 1.7 and 2.3.
 

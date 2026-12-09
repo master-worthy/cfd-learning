@@ -23,7 +23,7 @@ The fully developed values are exact (Hagen–Poiseuille, derived on the Solutio
 | Centreline speed | $u_{max} = 2\bar U$ | 2 m/s |
 | Pressure gradient | $dp/dx = -32\mu\bar U/D^2$ | −0.32 Pa/m |
 | Wall shear stress | $\tau_w = 8\mu\bar U/D$ | 0.08 Pa |
-| Darcy friction factor | $f = -\dfrac{dp}{dx}\dfrac{D}{\tfrac12\rho\bar U^2} = 64/Re$ | 0.64 |
+| Darcy friction factor | $f = -\dfrac{dp}{dx}\dfrac{D}{\tfrac12\rho\bar U^2} = 64/\mathrm{Re}$ | 0.64 |
 | Force balance | $-\dfrac{dp}{dx}\,\pi R^2 = \tau_w\,2\pi R$ | 0.32 × 0.5 = 2 × 0.08 ✓ |
 
 ## Results from the reference runs
@@ -33,12 +33,12 @@ OpenFOAM ESI v2412 (cloud, 2026-12-09). The reference case is **icoFoam** on a 5
 | Quantity | Exact | icoFoam 10 | icoFoam 20 | icoFoam 40 | Observed p | GCI₄₀ | simpleFoam 20 |
 |---|---|---|---|---|---|---|---|
 | dp/dx [Pa/m] | −0.32 | −0.31866 | −0.31984 | −0.32014 | 1.99 | 0.04 % | **−0.39946** |
-| τw [Pa] | 0.08 | 0.07961 | 0.07990 | 0.07998 | 1.98 | 0.04 % | 0.08090 |
+| $\tau_w$ [Pa] | 0.08 | 0.07961 | 0.07990 | 0.07998 | 1.98 | 0.04 % | 0.08090 |
 | Centreline speed [m/s] | 2 | 1.9756 | 1.9930 | 1.9978 | 1.85 | 0.12 % | 1.9921 |
 | Force balance (−dp/dx)R/(2τw) | 1 | 1.0007 | 1.0007 | 1.0007 | – | – | **1.234** |
 | Development length L99 / D | 5.77 (correlation) | 5.73 | 5.77 | 5.78 | 1.88 | 0.08 % | 4.86 |
 
-Source file: `data/key_quantities_esi-v2412.csv`, written by `tools/plot_p03.py` from `cases/L1-P03/runs/esi-v2412`. dp/dx is a straight-line fit to the axis pressure between x = 9 and 13 m; τw is the fully developed wall value; L99 uses 99 % of the centreline speed at x = 12 m.
+Source file: `data/key_quantities_esi-v2412.csv`, written by `tools/plot_p03.py` from `cases/L1-P03/runs/esi-v2412`. dp/dx is a straight-line fit to the axis pressure between x = 9 and 13 m; $\tau_w$ is the fully developed wall value; L99 uses 99 % of the centreline speed at x = 12 m.
 
 **icoFoam** reproduces Hagen–Poiseuille to within 0.04 % on the fine mesh, closes the force balance, and its development length agrees with the Durst et al. correlation to 0.1 %.
 
@@ -56,7 +56,7 @@ Source file: `data/key_quantities_esi-v2412.csv`, written by `tools/plot_p03.py`
 
 ## About the development-length comparison
 
-Durst et al. (2005) fitted their computations with $L/D = \left[0.619^{1.6} + (0.0567\,Re)^{1.6}\right]^{1/1.6}$, which gives 5.77 at Re = 100. This form is taken from the way a later paper quotes it (arXiv:1707.04947, Eq. 2a); the original paper was not opened for this page, so the comparison is shown but not graded.
+Durst et al. (2005) fitted their computations with $L/D = \left[0.619^{1.6} + (0.0567\,\mathrm{Re})^{1.6}\right]^{1/1.6}$, which gives 5.77 at Re = 100. This form is taken from the way a later paper quotes it (arXiv:1707.04947, Eq. 2a); the original paper was not opened for this page, so the comparison is shown but not graded.
 
 ## Sources
 

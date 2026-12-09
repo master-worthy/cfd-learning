@@ -34,9 +34,9 @@ related: [L1-P02, methods/gci]
 <div class="q-grid">
 <div>
 
-**Problem.** Turbulent flow between two infinite parallel plates, fully developed, at a friction Reynolds number Reτ = uτh/ν ≈ 395. This flow has been computed exactly, eddy by eddy, by direct numerical simulation (DNS). Your job is to predict it with steady RANS turbulence models, see where they agree with the DNS and where they do not, and learn what y+ and wall functions really mean.
+**Problem.** Turbulent flow between two infinite parallel plates, fully developed, at a friction Reynolds number $\mathrm{Re}_\tau$ = $u_\tau$h/ν ≈ 395. This flow has been computed exactly, eddy by eddy, by direct numerical simulation (DNS). Your job is to predict it with steady RANS turbulence models, see where they agree with the DNS and where they do not, and learn what y+ and wall functions really mean.
 
-Set up the case so that the DNS answer is easy to recognise: with the data below, the DNS friction velocity is exactly **uτ = 1 m/s**. Whatever your model gives for uτ is its error.
+Set up the case so that the DNS answer is easy to recognise: with the data below, the DNS friction velocity is exactly **$u_\tau$ = 1 m/s**. Whatever your model gives for $u_\tau$ is its error.
 
 ## Given data
 
@@ -47,15 +47,15 @@ Set up the case so that the DNS answer is easy to recognise: with the data below
 | Kinematic viscosity ν | 1/392.24 = 2.5495×10⁻³ | m²/s |
 | Bulk (mean) velocity Ub | 17.5448, in +x | m/s |
 | Bulk Reynolds number Ub·2h/ν | 13 764 | – |
-| DNS friction Reynolds number Reτ | 392.24 | – |
+| DNS friction Reynolds number $\mathrm{Re}_\tau$ | 392.24 | – |
 
 Ub is the DNS bulk velocity in wall units, integrated from the DNS mean profile. Because the flow is symmetric, you may model half the channel (0 ≤ y ≤ h) with a symmetry plane at y = h, and a short periodic segment in x.
 
 ## Deliverables
 
-1. uτ and Cf = τw/(½ρUb²) from two approaches: a **wall-resolved** model (first cell at y+ below 1) and a **wall-function** model (first cell at y+ of about 30).
-2. U+ = U/uτ against y+ = yuτ/ν on a log axis, with the DNS profile, for both.
-3. The turbulent kinetic energy k+ = k/uτ² against y+, with the DNS.
+1. $u_\tau$ and $C_f$ = $\tau_w$/(½ρUb²) from two approaches: a **wall-resolved** model (first cell at y+ below 1) and a **wall-function** model (first cell at y+ of about 30).
+2. U+ = U/$u_\tau$ against y+ = yuτ/ν on a log axis, with the DNS profile, for both.
+3. The turbulent kinetic energy k+ = k/$u_\tau$² against y+, with the DNS.
 4. A 3-mesh study for the wall-resolved model, and a y+ sensitivity test (three first-cell heights) for the wall-function model.
 
 </div>
@@ -69,8 +69,8 @@ Ub is the DNS bulk velocity in wall units, integrated from the DNS mean profile.
 
 ### Pass criteria
 
-- **uτ, wall-resolved model:** within 3 % of the DNS (Cf within 6 %). Why: good RANS models are calibrated on flows like this one and should be close; the band covers model differences, not mistakes.
-- **uτ, wall functions:** within 6 % (Cf within 12 %). Why: the log law behind wall functions is an approximation at this low Re.
+- **$u_\tau$, wall-resolved model:** within 3 % of the DNS ($C_f$ within 6 %). Why: good RANS models are calibrated on flows like this one and should be close; the band covers model differences, not mistakes.
+- **$u_\tau$, wall functions:** within 6 % ($C_f$ within 12 %). Why: the log law behind wall functions is an approximation at this low Re.
 - **First-cell y+:** below 1 for the wall-resolved run, between 30 and 100 for the wall-function run, and reported.
 - **k+:** reported and compared, not graded. RANS models are not expected to reproduce the near-wall peak.
 

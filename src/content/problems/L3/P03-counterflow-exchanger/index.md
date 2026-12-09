@@ -44,8 +44,8 @@ To keep the answer exact, the water moves as plug flow: the same speed everywher
 | Length L | 1 | m |
 | Channel height H (each) | 10 | mm |
 | Wall thickness t | 2 | mm |
-| Wall conductivity k<sub>w</sub> (steel) | 15 | W/(m K) |
-| Water: ρ, c<sub>p</sub>, k | 1000, 4000, 0.6 | kg/m³, J/(kg K), W/(m K) |
+| Wall conductivity $k_{w}$ (steel) | 15 | W/(m K) |
+| Water: ρ, $c_{p}$, k | 1000, 4000, 0.6 | kg/m³, J/(kg K), W/(m K) |
 | Velocity (plug flow), both streams | 1 | mm/s |
 | Hot inlet (stream A, at x = 0) | 350 | K |
 | Cold inlet (stream B, at x = L) | 300 | K |
@@ -56,7 +56,7 @@ Treat it as 2D (per metre of depth).
 ## Deliverables
 
 1. The overall heat transfer coefficient U in the middle of the exchanger, from the computed wall heat flux and the two bulk temperatures.
-2. The temperature of the wall surface on the hot side, as the ratio θ = (T<sub>wall,A</sub> − T<sub>b,B</sub>) / (T<sub>b,A</sub> − T<sub>b,B</sub>), at the same place.
+2. The temperature of the wall surface on the hot side, as the ratio θ = ($T_{wall,A}$ − $T_{b,B}$) / ($T_{b,A}$ − $T_{b,B}$), at the same place.
 3. The outlet temperatures and the effectiveness ε. Compare with the ε-NTU formula and explain the difference.
 
 </div>

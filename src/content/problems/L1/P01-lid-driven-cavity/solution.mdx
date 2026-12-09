@@ -35,7 +35,7 @@ Fill rows 1–5 of the [case sheet](../../../methods/case-sheet/) before opening
 - One large clockwise vortex whose centre sits above and right of the cavity centre at Re = 100 and moves towards the centre as Re grows; small counter-rotating eddies in the bottom corners, growing with Re.
 - Shear-layer thickness under the lid: $\delta \approx L/\sqrt{Re}$ ≈ 0.10 L (Re = 100) and ≈ 0.032 L (Re = 1000). With 4–5 cells across the layer for a second-order scheme, $h \lesssim$ 0.006–0.008 L at Re = 1000, so a uniform mesh of at least about **128 × 128**. At Re = 100, 64 × 64 is already adequate.
 - The pilot runs confirm it: at Re = 1000 the 64² error against the spectral solution is about 4× the 128² error, as expected for a second-order scheme. Against Ghia, 64² only just stays inside the ±0.02 band; 128² is comfortably inside.
-- Order of the answer: the strongest return flow on x = 0.5 is roughly 20–40% of U, near the bottom (umin ≈ −0.21 at Re = 100 and −0.39 at Re = 1000).
+- Order of the answer: the strongest return flow on x = 0.5 is roughly 20–40% of U, near the bottom ($u_{min}$ ≈ −0.21 at Re = 100 and −0.39 at Re = 1000).
 
 </TryFirst>
 
@@ -161,7 +161,7 @@ Update the Mesh cell, then double-click Setup. In the 2D Meshing workflow (Route
 | Solution Controls › Pseudo Time Explicit Relaxation Factors | numbers | **defaults** | The help advises starting from defaults and lowering them only if the run diverges. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_conv_stab.html) |
 | Monitors › Residual › Absolute Criteria | default 0.001 for each equation | **1e-6 for continuity, x-velocity, y-velocity** | The default stops far too early for a benchmark: in the OpenFOAM test, stopping at residual 10⁻³ gave a 7× larger error than the converged run. Fluent's scaled residuals are not identical to OpenFOAM's, but the lesson transfers. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_monitor.html) |
 | › Convergence Criterion | absolute, relative, relative or absolute, none | **absolute (default)** | Fine with the tighter 10⁻⁶ value. | same |
-| Report Definitions › New › Surface Report › Facet Minimum | field, surface | **X Velocity on line x05 (create the line first, F11), Report Plot on** | Residuals alone do not prove convergence. Watch the quantity you will report: when umin stops changing in the 5th digit, you are done. | check (Facet Minimum) |
+| Report Definitions › New › Surface Report › Facet Minimum | field, surface | **X Velocity on line x05 (create the line first, F11), Report Plot on** | Residuals alone do not prove convergence. Watch the quantity you will report: when $u_{min}$ stops changing in the 5th digit, you are done. | check (Facet Minimum) |
 
 ### F10 · Initialise and run
 
@@ -173,7 +173,7 @@ Update the Mesh cell, then double-click Setup. In the 2D Meshing workflow (Route
 
 <div class="passbox">
 
-**Convergence check before post-processing:** (1) all residuals below 10⁻⁶; (2) the umin report flat; (3) Reports › Fluxes › Mass Flow Rate on all boundaries ≈ 0 (trivially true here, but make it a habit). Save as `.cas.h5` + `.dat.h5`.
+**Convergence check before post-processing:** (1) all residuals below 10⁻⁶; (2) the $u_{min}$ report flat; (3) Reports › Fluxes › Mass Flow Rate on all boundaries ≈ 0 (trivially true here, but make it a habit). Save as `.cas.h5` + `.dat.h5`.
 
 </div>
 
@@ -184,13 +184,13 @@ Update the Mesh cell, then double-click Setup. In the 2D Meshing workflow (Route
 | Centrelines | Results › Surface › Create › Line/Rake | Type Rake, 201 points. x05: (0.5, 0) → (0.5, 1). y05: (0, 0.5) → (1, 0.5) | A rake gives evenly spaced points, easy to compare with OpenFOAM's 201-point lines. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_UsingSurfaces.html) |
 | u along x = 0.5 | Results › Plots › XY Plot | Y Axis Function: Velocity… › X Velocity; Plot Direction X=0, Y=1; Position on Y Axis; Surfaces: x05 | Load File… → `ghia_u_Re100_for_fluent.xy` overlays Ghia's points (written as u, y pairs for this orientation). Tick Write to File to export your curve. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_graphics_plot.html) |
 | v along y = 0.5 | same | Y Velocity; Plot Direction X=1, Y=0; Position on X Axis; Surfaces: y05 | Load `ghia_v_Re…_for_fluent.xy` (x, v pairs). | same |
-| Streamlines | Results › Graphics › Contours | Contours of Velocity… › Stream Function; uncheck Filled; ~30 levels | Fluent's stream function is mass-based, so with ρ = 1 it equals ψ numerically. Its zero level is not documented as the wall, so report ψmin − ψwall (Surface Integrals: Facet Minimum / Facet Average). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_fvdefs.html) |
+| Streamlines | Results › Graphics › Contours | Contours of Velocity… › Stream Function; uncheck Filled; ~30 levels | Fluent's stream function is mass-based, so with ρ = 1 it equals ψ numerically. Its zero level is not documented as the wall, so report $\psi_{min}$ − ψwall (Surface Integrals: Facet Minimum / Facet Average). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_fvdefs.html) |
 | Vortex centre | Contours of Stream Function | Probe or zoom to the ψ extremum | Acceptable to ±h. For a sharper estimate, export Stream Function on a rake and fit a quadratic around the minimum. | – |
 | Vectors (optional) | Results › Graphics › Vectors | Velocity, Scale ~2, Skip 4 | Shows the corner eddies at Re = 1000. | check |
 
 ### F12 · Mesh study
 
-Repeat on the 64², 128² and 256² meshes (read each mesh, re-check BCs, initialise, run). Tabulate ψmin, umin, vmax, vmin, then use `gci_celik2008.py` (in the reference-data download) or the hand formulas in the [GCI method page](../../../methods/gci/). Your Fluent numbers should match the answer key to roughly the GCI band. Small differences from OpenFOAM are expected because the schemes are not identical (Fluent Second Order Upwind vs OpenFOAM `linearUpwind`).
+Repeat on the 64², 128² and 256² meshes (read each mesh, re-check BCs, initialise, run). Tabulate $\psi_{min}$, $u_{min}$, $v_{max}$, $v_{min}$, then use `gci_celik2008.py` (in the reference-data download) or the hand formulas in the [GCI method page](../../../methods/gci/). Your Fluent numbers should match the answer key to roughly the GCI band. Small differences from OpenFOAM are expected because the schemes are not identical (Fluent Second Order Upwind vs OpenFOAM `linearUpwind`).
 
 ## Fluent reference script
 
@@ -369,7 +369,7 @@ The Re = 1000 errors against Ghia stop falling below 128² (0.0055 → 0.0061 in
 
 **Measured consequences of common mistakes** (OpenFOAM, Re = 1000, 128², pilot runs):
 
-| Mistake | ψmin | max \|Δu\| vs Ghia | max \|Δv\| vs Ghia | What you would see |
+| Mistake | $\psi_{min}$ | max \|Δu\| vs Ghia | max \|Δv\| vs Ghia | What you would see |
 |---|---|---|---|---|
 | None (reference run) | −0.11828 | 0.0055 | 0.0105 | Matches the key |
 | First-order upwind for momentum | −0.10123 | 0.0732 | 0.0736 | Weaker vortex, flattened profiles: numerical diffusion acts like a lower Re. Even 128² looks like a coarse mesh. |
@@ -397,7 +397,7 @@ The Re = 1000 errors against Ghia stop falling below 128² (0.0055 → 0.0061 in
 1. SIMPLE vs SIMPLEC vs Coupled (Fluent): same answer, different iteration counts. Prediction: Coupled needs the fewest iterations but the most time per iteration.
 2. QUICK and Third-Order MUSCL instead of Second Order Upwind: smaller error per mesh on uniform quads? Measure it with the GCI table.
 3. Wall-clustered mesh with the same 64² cell count (bias factor 4): does it beat uniform 128²?
-4. Transient start-up (Fluent Transient or OpenFOAM icoFoam / pimpleFoam): plot umin(t). How many lid-transit times L/U until steady at Re = 1000?
+4. Transient start-up (Fluent Transient or OpenFOAM icoFoam / pimpleFoam): plot $u_{min}$(t). How many lid-transit times L/U until steady at Re = 1000?
 5. Re = 3200 and 5000: Ghia lists data for these too (Tables I and II). How fine must the mesh be? Does the steady solver still converge?
 6. Turn on a turbulence model (k-ω SST) at Re = 1000. Prediction: the eddy viscosity damps the flow. This shows why the laminar/turbulent decision comes from Re, not from habit.
 

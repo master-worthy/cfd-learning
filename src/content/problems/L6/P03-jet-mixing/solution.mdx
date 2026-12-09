@@ -24,9 +24,9 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Find how the centreline velocity and the width scale with x, then reveal">
 
-- Suppose u = u<sub>c</sub>(x) f(y/b(x)). Constant K needs u<sub>c</sub>² b = const. Inertia and viscous diffusion balance across the jet: u<sub>c</sub>²/x ~ ν u<sub>c</sub>/b². Together: **u<sub>c</sub> ∝ x<sup>−1/3</sup>, b ∝ x<sup>2/3</sup>**.
-- With the stream function ψ = A x<sup>1/3</sup> tanh η, η = B y/x<sup>2/3</sup>, the boundary-layer momentum equation reduces to an ordinary differential equation whose solution is exactly this tanh (Bickley 1937). Fixing K gives B = (K/(48ν²))<sup>1/3</sup> and u<sub>c</sub> = (3K²/(32νx))<sup>1/3</sup>.
-- At x = 60: u<sub>c</sub> = (3/(0.32 × 60))<sup>1/3</sup> = **0.5386 m/s**; half-width (sech²η = ½ at η = 0.8814) y<sub>½</sub> = 0.8814 × 60<sup>2/3</sup> / 5.928 = 2.279 m.
+- Suppose u = $u_{c}$(x) f(y/b(x)). Constant K needs $u_{c}$² b = const. Inertia and viscous diffusion balance across the jet: $u_{c}$²/x ~ ν $u_{c}$/b². Together: **$u_{c}$ ∝ $x^{-1/3}$, b ∝ $x^{2/3}$**.
+- With the stream function ψ = A $x^{1/3}$ tanh η, η = B y/$x^{2/3}$, the boundary-layer momentum equation reduces to an ordinary differential equation whose solution is exactly this tanh (Bickley 1937). Fixing K gives B = (K/(48ν²))<sup>1/3</sup> and $u_{c}$ = (3K²/(32νx))<sup>1/3</sup>.
+- At x = 60: $u_{c}$ = (3/(0.32 × 60))<sup>1/3</sup> = **0.5386 m/s**; half-width (sech²η = ½ at η = 0.8814) $y_{1/2}$ = 0.8814 × 60<sup>2/3</sup> / 5.928 = 2.279 m.
 
 </TryFirst>
 
@@ -35,8 +35,8 @@ import Figure from '../../../../components/Figure.astro';
 <TryFirst title="Guess the tracer profile for Sc = 1 and Sc = 2, then reveal">
 
 - For Sc = 1 the tracer equation is the same as the momentum equation, so c has the same shape as u: sech²η.
-- In general c = c<sub>0</sub> x<sup>−1/3</sup> sech<sup>2Sc</sup>η solves the tracer equation (substitute it: the terms cancel for any Sc). A larger Schmidt number means slower diffusion, so a narrower tracer core than the velocity profile: for Sc = 2, sech⁴η.
-- Constant Q fixes c<sub>0</sub> = Q/(A I) with I = ∫sech<sup>2+2Sc</sup>η dη = 4/3 (Sc = 1) or 16/15 (Sc = 2). The Sc = 2 tracer is therefore 1.25 times more concentrated on the axis: at x = 60, c<sub>c</sub> = 0.5386 (Sc = 1) and **0.6732** (Sc = 2). Its half-width (sech⁴η = ½ at η = 0.6059) is 0.6059 × 60<sup>2/3</sup> / 5.928 = 1.566 m.
+- In general c = $c_{0}x^{-1/3}$ sech<sup>2Sc</sup>η solves the tracer equation (substitute it: the terms cancel for any Sc). A larger Schmidt number means slower diffusion, so a narrower tracer core than the velocity profile: for Sc = 2, sech⁴η.
+- Constant Q fixes $c_{0}$ = Q/(A I) with I = ∫sech<sup>2+2Sc</sup>η dη = 4/3 (Sc = 1) or 16/15 (Sc = 2). The Sc = 2 tracer is therefore 1.25 times more concentrated on the axis: at x = 60, $c_{c}$ = 0.5386 (Sc = 1) and **0.6732** (Sc = 2). Its half-width (sech⁴η = ½ at η = 0.6059) is 0.6059 × 60<sup>2/3</sup> / 5.928 = 1.566 m.
 
 </TryFirst>
 
@@ -103,10 +103,10 @@ One case, `planeJet` (120 × 40 cells, graded towards the axis):
 | Top boundary as a wall or a slip wall | No entrainment through it: the jet is confined and slows less | Open boundary at ambient pressure |
 | Inlet v left at zero | The jet starts with no entrainment; a small adjustment region, then a slight offset from the exact curves | Use the exact v profile too |
 | Tracer diffusivity entered as the Schmidt number | Tracer profiles far too wide or too narrow | D = ν / Sc |
-| Starting from a top-hat slot instead of the exact profiles | The far field matches only after a virtual-origin shift that you cannot know in advance | Compare slopes of u<sub>c</sub><sup>−3</sup>, not values; or start from the exact profiles as here |
+| Starting from a top-hat slot instead of the exact profiles | The far field matches only after a virtual-origin shift that you cannot know in advance | Compare slopes of $u_{c}^{-3}$, not values; or start from the exact profiles as here |
 
 **What-if experiments** (predict first, then run):
 
-1. Replace the inlet profiles with a top-hat slot of width 1 and velocity 1 (same K = 1) at x = 10. Does u<sub>c</sub><sup>−3</sup> still rise in a straight line with the exact slope? Where is the new virtual origin?
+1. Replace the inlet profiles with a top-hat slot of width 1 and velocity 1 (same K = 1) at x = 10. Does $u_{c}^{-3}$ still rise in a straight line with the exact slope? Where is the new virtual origin?
 2. Set Sc = 0.5. Is the tracer core wider or narrower than the velocity profile?
 3. Halve the viscosity. Which of the deliverables change, and by what factor?

@@ -63,7 +63,7 @@ For (a) and (b), a short periodic segment of length L = 1 m stands in for the in
 ## Deliverables
 
 1. The velocity profile u(y) for (a) and (b), plotted against your own exact solution.
-2. For (a): the pressure gradient dp/dx, the wall shear stress τw and the centreline speed umax.
+2. For (a): the pressure gradient dp/dx, the wall shear stress $\tau_w$ and the centreline speed $u_{max}$.
 3. For (b): the shear stress τ (it is the same everywhere in the fluid).
 4. A 3-mesh study for (a) with 20, 40 and 80 cells across the channel: error against the exact values, observed order p, GCI.
 5. For (c): the distance at which the centreline speed reaches 99 % of its fully developed value.
@@ -79,7 +79,7 @@ For (a) and (b), a short periodic segment of length L = 1 m stands in for the in
 
 ### Pass criteria
 
-- **dp/dx, τw and umax (a):** within 0.5 % of the exact value with 40 or more cells across. Why: a second-order scheme with 40 cells should be about 4 times closer than that.
+- **dp/dx, $\tau_w$ and $u_{max}$ (a):** within 0.5 % of the exact value with 40 or more cells across. Why: a second-order scheme with 40 cells should be about 4 times closer than that.
 - **Shear stress τ (b):** within 0.1 %. Why: the exact profile is a straight line, which a second-order scheme represents exactly.
 - **Profiles:** max |u − u_exact| ≤ 0.01 m/s on your finest mesh.
 - **Mesh study:** observed order p between 1.8 and 2.2.

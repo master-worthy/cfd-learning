@@ -17,10 +17,10 @@ import CsvTable from '../../../../components/CsvTable.astro';
 
 <TryFirst title="Work out Re, decide laminar or turbulent, and estimate the boundary-layer thickness, then reveal">
 
-- Re_L = UL/ν = 1 × 1 / 10⁻⁴ = **10 000**. A flat-plate boundary layer in a quiet stream usually stays laminar to Re_x of a few hundred thousand, so **laminar, steady, no turbulence model**.
-- Blasius thickness: δ99 ≈ 4.9 √(νx/U). At x = 0.8 m that is 4.9 × 0.0089 ≈ **0.044 m**; at x = 0.1 m only 0.016 m. The layer is thin compared with the plate: that thinness is what the Blasius approximation relies on.
-- Skin friction: τw = 0.664 ρU² / (2√Re_x), so about 0.0037 Pa at x = 0.8 m.
-- The fluid displaced by the slow layer must go somewhere. Outside the layer it moves up with v ≈ 0.86 U/√Re_x (about 0.01 m/s at x = 0.8 m). Your top boundary has to let it out.
+- $\mathrm{Re}_{L}$ = UL/ν = 1 × 1 / 10⁻⁴ = **10 000**. A flat-plate boundary layer in a quiet stream usually stays laminar to $\mathrm{Re}_{x}$ of a few hundred thousand, so **laminar, steady, no turbulence model**.
+- Blasius thickness: $\delta_{99}$ ≈ 4.9 $\sqrt{\nu x/U}$. At x = 0.8 m that is 4.9 × 0.0089 ≈ **0.044 m**; at x = 0.1 m only 0.016 m. The layer is thin compared with the plate: that thinness is what the Blasius approximation relies on.
+- Skin friction: $\tau_w$ = 0.664 ρU² / (2√$\mathrm{Re}_{x}$), so about 0.0037 Pa at x = 0.8 m.
+- The fluid displaced by the slow layer must go somewhere. Outside the layer it moves up with v ≈ 0.86 U/√$\mathrm{Re}_{x}$ (about 0.01 m/s at x = 0.8 m). Your top boundary has to let it out.
 
 </TryFirst>
 
@@ -34,7 +34,7 @@ import CsvTable from '../../../../components/CsvTable.astro';
 | Top, y = 0.3 m | open: gauge pressure 0, velocity free (zero gradient) | Lets the displaced fluid leave. A slip wall here would trap it and speed up the free stream (blockage). |
 | Outlet, x = 1 m | gauge pressure 0 | |
 
-Mesh: cells cluster at the wall (growth ratio 20 between the last and first cell across the height) and at the leading edge, where the layer is thinnest. With 50 cells across 0.3 m the first cell is about 0.9 mm high, so the layer at x = 0.8 m has roughly 22 cells across it. The 100 × 50 (medium) mesh is already in the asymptotic range for Cf.
+Mesh: cells cluster at the wall (growth ratio 20 between the last and first cell across the height) and at the leading edge, where the layer is thinnest. With 50 cells across 0.3 m the first cell is about 0.9 mm high, so the layer at x = 0.8 m has roughly 22 cells across it. The 100 × 50 (medium) mesh is already in the asymptotic range for $C_f$.
 
 ## Fluent 2025 R2 solution
 
@@ -50,8 +50,8 @@ Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **r
 | runin › Type | symmetry, wall | **symmetry** | No shear upstream of the plate. | check |
 | plate › Wall Motion | Stationary | **Stationary, No Slip** | | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
 | Methods › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | First order thickens the layer artificially (numerical diffusion). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
-| Residuals | absolute criteria | **10⁻⁶ continuity, 10⁻⁷ velocity**, plus a monitor of Cf at x = 0.8 m | The layer settles after the residuals look flat; the monitor shows it. | check |
-| Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's Cf uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
+| Residuals | absolute criteria | **10⁻⁶ continuity, 10⁻⁷ velocity**, plus a monitor of $C_f$ at x = 0.8 m | The layer settles after the residuals look flat; the monitor shows it. | check |
+| Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's $C_f$ uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
 | Line at x = 0.8 m | Surface › Create › Line/Rake | **(0.8, 0) to (0.8, 0.1)**, plot X Velocity, Load File `blasius_u_x0.8_for_fluent.xy` | Overlays Blasius on your profile. | check |
 
 ## Fluent reference script
@@ -76,7 +76,7 @@ Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **r
 ./Allrun        # blockMesh, checkMesh, simpleFoam, sampleLines, wallShearStress, writeCellCentres
 ```
 
-`wallShearStress` writes τw on every plate face; `writeCellCentres` writes the face positions (field `C`), so you can plot Cf against x. `tools/run_p04.sh` does this for three meshes.
+`wallShearStress` writes $\tau_w$ on every plate face; `writeCellCentres` writes the face positions (field `C`), so you can plot $C_f$ against x. `tools/run_p04.sh` does this for three meshes.
 
 **Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes: converged in 176, 163 and 437 SIMPLEC iterations. Results on the Answer key tab. A run on v2606 is still to do.
 
@@ -102,19 +102,19 @@ Verification (mesh) and validation (against Blasius) give different answers here
 
 | Variant (OpenFOAM, medium mesh) | Edge velocity at x = 0.8 m, y = 0.1 m | What you would see |
 |---|---|---|
-| Suggested setup (top: p = 0, U zero gradient; height 0.3 m) | 1.012 | Cf within 0.6 % of Blasius |
-| Same, but top 1 m high | 1.022 | Cf·√Re_x about 0.69 at x = 0.8 m: 3–4 % high |
-| Top with zero-gradient pressure (fully open) | 1.040 | Cf·√Re_x about 0.74: 12 % high |
-| Top with `totalPressure` and `pressureInletOutletVelocity` | 1.13, did not converge | Fluid sucked in through the top; Cf meaningless |
+| Suggested setup (top: p = 0, U zero gradient; height 0.3 m) | 1.012 | $C_f$ within 0.6 % of Blasius |
+| Same, but top 1 m high | 1.022 | $C_f\sqrt{Re_x}$ about 0.69 at x = 0.8 m: 3–4 % high |
+| Top with zero-gradient pressure (fully open) | 1.040 | $C_f\sqrt{Re_x}$ about 0.74: 12 % high |
+| Top with `totalPressure` and `pressureInletOutletVelocity` | 1.13, did not converge | Fluid sucked in through the top; $C_f$ meaningless |
 
 These were all run while preparing this problem; only the first is in the downloads. The point: far-field boundaries are a modelling choice, and a "more open" or "further away" boundary is not automatically better. Always check the free-stream velocity your setup actually produces before comparing with a theory that assumes it is exactly U.
 
 Other what-ifs (predict first):
 
-1. First-order upwind for momentum on the medium mesh. Prediction: thicker layer, lower Cf.
-2. Remove the grading in y (uniform 50 cells). How many cells are left across the layer at x = 0.1 m, and what happens to Cf there?
+1. First-order upwind for momentum on the medium mesh. Prediction: thicker layer, lower $C_f$.
+2. Remove the grading in y (uniform 50 cells). How many cells are left across the layer at x = 0.1 m, and what happens to $C_f$ there?
 3. Move the inlet to x = −1 m. Does the edge velocity get closer to 1?
-4. Halve ν (Re_L = 20 000). Do the profiles still collapse in η?
+4. Halve ν ($\mathrm{Re}_{L}$ = 20 000). Do the profiles still collapse in η?
 
 ## References
 

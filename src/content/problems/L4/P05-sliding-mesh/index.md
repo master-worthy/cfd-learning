@@ -70,7 +70,7 @@ Use different numbers of cells round the circle on the two sides of the interfac
 ### Pass criteria
 
 - **Steady torque:** within 0.5 %.
-- **u<sub>θ</sub> at r = 0.75 m:** within 1 %.
+- **$u_{\theta}$ at r = 0.75 m:** within 1 %.
 
 Why: on the same meshes the fixed-mesh solution of L4-P04 is within 0.3 %; a sound sliding interface should not add more than that.
 

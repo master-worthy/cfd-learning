@@ -14,10 +14,10 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Find the fraction of the hot wall's radiation that reaches each other wall, then reveal">
 
-- Crossed-string rule (2D): F<sub>1→2</sub> = (sum of the crossed strings − sum of the uncrossed strings) / (2 × length of surface 1).
+- Crossed-string rule (2D): $F_{1→2}$ = (sum of the crossed strings − sum of the uncrossed strings) / (2 × length of surface 1).
 - Opposite walls (bottom to top): crossed strings are the two diagonals, √2 each; uncrossed are the two sides, 1 each. F = (2√2 − 2)/2 = √2 − 1 = 0.4142.
 - Adjacent walls: the rest, shared equally: F = (1 − 0.4142)/2 = 0.2929. (Directly: (1 + 1 − √2)/2.)
-- Net heat to the top wall: σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) × 1 m × 0.4142 = 23 297 W/m. The cold walls also exchange radiation with each other, but at equal temperature the net is zero.
+- Net heat to the top wall: σ($T_{h}$⁴ − $T_{c}$⁴) × 1 m × 0.4142 = 23 297 W/m. The cold walls also exchange radiation with each other, but at equal temperature the net is zero.
 
 </TryFirst>
 
@@ -26,7 +26,7 @@ import Figure from '../../../../components/Figure.astro';
 <TryFirst title="Find the flux at a point x on the top wall, then reveal">
 
 - In 2D the view factor from a strip to a finite surface is (sin φ₂ − sin φ₁)/2, with φ the angles to the surface's two edges measured from the strip's normal.
-- At (x, 1) the hot wall's edges are at (0, 0) and (1, 0): sin φ = −x/√(x² + 1) and (1 − x)/√((1 − x)² + 1). So F(x) = [x/√(x² + 1) + (1 − x)/√((1 − x)² + 1)]/2.
+- At (x, 1) the hot wall's edges are at (0, 0) and (1, 0): sin φ = −x/$\sqrt{x^2 + 1}$ and (1 − x)/√((1 − x)² + 1). So F(x) = [x/$\sqrt{x^2 + 1}$ + (1 − x)/√((1 − x)² + 1)]/2.
 - Middle: F = 1/√5 = 0.4472, q = 25 153 W/m². Corner: F = 1/(2√2) = 0.3536, q = 19 885 W/m².
 
 </TryFirst>

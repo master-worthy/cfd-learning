@@ -56,10 +56,10 @@ Compute the steady flow at **Re = UL/ν = 100** and **Re = 1000** and report the
 
 ## Deliverables
 
-1. u/U along the vertical centreline x = 0.5 L, and v/U along the horizontal centreline y = 0.5 L, at the 17 stations of Ghia et al. Plot them against the reference.
-2. Minimum stream function ψmin (relative to ψ = 0 on the walls) and the location (x, y) of the primary vortex centre.
-3. umin on x = 0.5 L, and vmax and vmin on y = 0.5 L.
-4. A 3-mesh study (uniform N × N with N = 64, 128 and 256): observed order p, Richardson-extrapolated value and GCI for ψmin at both Re.
+1. $u/U$ along the vertical centreline x = 0.5 L, and v/U along the horizontal centreline y = 0.5 L, at the 17 stations of Ghia et al. Plot them against the reference.
+2. Minimum stream function $\psi_{min}$ (relative to ψ = 0 on the walls) and the location (x, y) of the primary vortex centre.
+3. $u_{min}$ on x = 0.5 L, and $v_{max}$ and $v_{min}$ on y = 0.5 L.
+4. A 3-mesh study (uniform N × N with N = 64, 128 and 256): observed order p, Richardson-extrapolated value and GCI for $\psi_{min}$ at both Re.
 5. Streamline plots for both Re showing the secondary corner vortices.
 
 </div>
@@ -74,7 +74,7 @@ Compute the steady flow at **Re = UL/ν = 100** and **Re = 1000** and report the
 ### Pass criteria
 
 - **Centreline velocities vs Ghia:** max |Δ| ≤ 0.010 (Re = 100) and ≤ 0.020 (Re = 1000) on your 128² mesh. Why: Ghia's table is itself a 129² solution, off by up to 0.016 at Re = 1000.
-- **ψmin on 128²:** within 0.5% of the extrapolated value in the answer key. Why: about twice the 128² discretisation error of a second-order scheme.
+- **$\psi_{min}$ on 128²:** within 0.5% of the extrapolated value in the answer key. Why: about twice the 128² discretisation error of a second-order scheme.
 - **Vortex centre:** within ±0.01 L. Why: about one cell on 128².
 
 </div>

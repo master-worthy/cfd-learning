@@ -47,7 +47,7 @@ related: [L5-P02]
 | Gravity | 9.81 | m/s² |
 | Walls and floor | no slip | – |
 
-Results are compared in the paper's variables: front distance from the left wall Z = z/a, time T = t √(g/a).
+Results are compared in the paper's variables: front distance from the left wall Z = z/a, time T = t $\sqrt{g/a}$.
 
 ## Deliverables
 

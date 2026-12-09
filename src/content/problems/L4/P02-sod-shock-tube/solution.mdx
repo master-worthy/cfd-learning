@@ -36,7 +36,7 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Estimate the time step for Courant number 0.1 on 400 cells, then reveal">
 
-- The fastest signal is |u| + c. In the left gas c = √(γp/ρ) = 1.18; behind the shock u + c ≈ 0.93 + 1.10 ≈ 2.0. Explicit schemes need Δt ≤ Co·Δx/(|u| + c).
+- The fastest signal is |u| + c. In the left gas c = $\sqrt{\gamma p/\rho}$ = 1.18; behind the shock u + c ≈ 0.93 + 1.10 ≈ 2.0. Explicit schemes need Δt ≤ Co·Δx/(|u| + c).
 - On 400 cells (Δx = 0.0025) with Co = 0.1 and |u| + c ≈ 2: Δt ≈ 1.2×10⁻⁴ s, about 1700 steps to t = 0.2. Solvers define the Courant number in slightly different ways (rhoCentralFoam uses a face-based estimate), so expect the same order, not the same count: the reference run took 892 steps.
 
 </TryFirst>

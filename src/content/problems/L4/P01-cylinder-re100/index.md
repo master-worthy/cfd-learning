@@ -44,22 +44,22 @@ Your job is to reach the periodic state, then measure one shedding cycle.
 |---|---|---|
 | Channel | 2.2 long, 0.41 high (2D) | m |
 | Cylinder | diameter D = 0.1, centre at (0.2, 0.2) | m |
-| Inlet (x = 0) | parabolic, u = 4 U<sub>m</sub> y (0.41 − y) / 0.41², U<sub>m</sub> = 1.5 | m/s |
-| Mean inlet velocity U<sub>mean</sub> | 2/3 × 1.5 = 1.0 | m/s |
+| Inlet (x = 0) | parabolic, u = 4 $U_{m}$ y (0.41 − y) / 0.41², $U_{m}$ = 1.5 | m/s |
+| Mean inlet velocity $U_{mean}$ | 2/3 × 1.5 = 1.0 | m/s |
 | Outlet (x = 2.2) | pressure outlet | – |
 | Channel walls, cylinder | no slip | – |
 | Kinematic viscosity ν | 0.001 | m²/s |
 | Density ρ | 1 | kg/m³ |
-| Reynolds number U<sub>mean</sub> D / ν | 100 | – |
+| Reynolds number $U_{mean}$ D / ν | 100 | – |
 
-Coefficients use U<sub>mean</sub> and D: C<sub>D</sub> = 2 F<sub>D</sub> / (ρ U<sub>mean</sub>² D), per unit depth; the same for C<sub>L</sub>.
+Coefficients use $U_{mean}$ and D: $C_{D}$ = 2 $F_{D}$ / (ρ $U_{mean}$² D), per unit depth; the same for $C_{L}$.
 
 ## Deliverables
 
 1. The lift history from rest until the shedding is periodic.
-2. For one cycle (from one lift minimum to the next): maximum, minimum and mean of C<sub>D</sub> and C<sub>L</sub>.
-3. The Strouhal number St = f D / U<sub>mean</sub>.
-4. A 3-mesh study with GCI for C<sub>D,max</sub>, C<sub>L,max</sub> and St.
+2. For one cycle (from one lift minimum to the next): maximum, minimum and mean of $C_{D}$ and $C_{L}$.
+3. The Strouhal number St = f D / $U_{mean}$.
+4. A 3-mesh study with GCI for $C_{D,max}$, $C_{L,max}$ and St.
 
 </div>
 <div class="q-aside">
@@ -72,8 +72,8 @@ Coefficients use U<sub>mean</sub> and D: C<sub>D</sub> = 2 F<sub>D</sub> / (ρ U
 
 ### Pass criteria
 
-- **C<sub>D,max</sub>:** within 1 %.
-- **C<sub>L,max</sub>:** within 3 %.
+- **$C_{D,max}$:** within 1 %.
+- **$C_{L,max}$:** within 3 %.
 - **St:** within 2 %.
 
 Why: a medium mesh (16 800 cells) with a second-order time scheme meets all three; the coarse reference mesh (4 200 cells) fails two (see the Answer key).

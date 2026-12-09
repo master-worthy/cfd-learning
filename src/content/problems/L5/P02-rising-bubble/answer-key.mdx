@@ -10,13 +10,13 @@ import Figure from '../../../../components/Figure.astro';
 
 <div class="panel-key">
 
-The reference values are computed from the benchmark quantity files on the FEATFLOW bubble benchmark page: one file per group and mesh level, with time, bubble area, circularity, centre of mass and rise velocity. The finest level of each of the three groups is used, and each extremum is located by a parabola through the three points around it. The graded values are those of TP2D (TU Dortmund, level 7); the other two groups agree to 0.2 % on rise velocity and circularity and 0.13 % on y<sub>c</sub>.
+The reference values are computed from the benchmark quantity files on the FEATFLOW bubble benchmark page: one file per group and mesh level, with time, bubble area, circularity, centre of mass and rise velocity. The finest level of each of the three groups is used, and each extremum is located by a parabola through the three points around it. The graded values are those of TP2D (TU Dortmund, level 7); the other two groups agree to 0.2 % on rise velocity and circularity and 0.13 % on $y_{c}$.
 
 </div>
 
 ## Results from the reference runs
 
-OpenFOAM ESI v2412 (cloud, 2026-12-09): interFoam (algebraic VOF with interface compression, MULES), meshes 40 × 80, 80 × 160 and 160 × 320 (10, 20 and 40 cells across the bubble radius), maxCo 0.2 and Δt ≤ 0.002 / N (capillary limit). Area, y<sub>c</sub> and v<sub>c</sub> at every step from function objects; circularity from the 0.5 contour of the volume fraction written every 0.02, by `tools/plot_l5p02.py`.
+OpenFOAM ESI v2412 (cloud, 2026-12-09): interFoam (algebraic VOF with interface compression, MULES), meshes 40 × 80, 80 × 160 and 160 × 320 (10, 20 and 40 cells across the bubble radius), maxCo 0.2 and Δt ≤ 0.002 / N (capillary limit). Area, $y_{c}$ and $v_{c}$ at every step from function objects; circularity from the 0.5 contour of the volume fraction written every 0.02, by `tools/plot_l5p02.py`.
 
 <CsvTable src="L5/P02-rising-bubble/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'Min circularity', 'Time of min', 'Max rise velocity', 'Time of max', 'y_c at t = 3']} />
 
@@ -24,9 +24,9 @@ OpenFOAM ESI v2412 (cloud, 2026-12-09): interFoam (algebraic VOF with interface 
 
 What the numbers say:
 
-- **The runs pass, but they do not converge to the benchmark.** The maximum rise velocity is 2.0–2.3 % low on all three meshes and does not move towards 0.2417 as the mesh is refined (the three values even oscillate). y<sub>c</sub> at t = 3 is 1.0–1.5 % low and the circularity minimum 0.5–0.9 % low; both move slowly towards the reference.
+- **The runs pass, but they do not converge to the benchmark.** The maximum rise velocity is 2.0–2.3 % low on all three meshes and does not move towards 0.2417 as the mesh is refined (the three values even oscillate). $y_{c}$ at t = 3 is 1.0–1.5 % low and the circularity minimum 0.5–0.9 % low; both move slowly towards the reference.
 - **The deficit is not a time-step or advection-scheme effect.** Checks on the coarse mesh (not tabulated): a 4 times smaller time step, three outer correctors per step, and the geometric VOF solver interIsoFoam all give the same maximum velocity within 0.15 %. The velocity agrees with the benchmark up to t = 0.02 and falls behind from about t = 0.05, as the interface begins to matter. The cause has not been found; treat it as an open question, not as a property of VOF in general.
-- **For comparison**, a published OpenFOAM solver with a sharper interface and pressure-jump treatment deviates from the same benchmark by +0.1 to +0.6 % on the maximum rise velocity, +0.6 % on y<sub>c</sub>(3) and +2 % on the circularity minimum (Source 2, Table 6), so a few per cent is a realistic size for VOF errors here.
+- **For comparison**, a published OpenFOAM solver with a sharper interface and pressure-jump treatment deviates from the same benchmark by +0.1 to +0.6 % on the maximum rise velocity, +0.6 % on $y_{c}$(3) and +2 % on the circularity minimum (Source 2, Table 6), so a few per cent is a realistic size for VOF errors here.
 - **The GCI is small (below 0.3 %) and still misleading:** it measures how much the answer changes with the mesh, not how far it is from the truth. This is the point of the problem.
 
 <Figure src="L5/P02-rising-bubble/fig/l5p02-velocity.svg" alt="Rise velocity against time: all curves rise from zero to a maximum near t = 0.92, fall, and level off. The benchmark peaks at 0.242 and ends at 0.194; the three interFoam curves lie close together, slightly below, peaking near 0.236 and ending near 0.186." caption="Fig. L5P02-1. Rise velocity of the bubble on the three meshes and the benchmark (TP2D, finest level)." />

@@ -14,8 +14,8 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Show that in the middle every temperature falls at the same rate, then reveal">
 
-- Both streams carry the same capacity rate C = ρ c<sub>p</sub> u H (balanced). What stream A loses over a length dx, stream B gains, so dT<sub>b,A</sub>/dx = dT<sub>b,B</sub>/dx: the two bulk temperatures are parallel lines and their difference ΔT is constant.
-- A constant ΔT means a constant flux q through the wall. Then try T = a x + f(y) in every layer, with one slope a. Put it in the energy equation ρ c<sub>p</sub> u ∂T/∂x = k ∇²T: the left side is the constant ρ c<sub>p</sub> u a, and the axial conduction term k ∂²T/∂x² is zero. So f'' is constant in each water layer (a parabola) and zero in the steel (a straight line).
+- Both streams carry the same capacity rate C = ρ $c_{p}$ u H (balanced). What stream A loses over a length dx, stream B gains, so $dT_{b,A}$/dx = $dT_{b,B}$/dx: the two bulk temperatures are parallel lines and their difference ΔT is constant.
+- A constant ΔT means a constant flux q through the wall. Then try T = a x + f(y) in every layer, with one slope a. Put it in the energy equation ρ $c_{p}$ u ∂T/∂x = k ∇²T: the left side is the constant ρ $c_{p}$ u a, and the axial conduction term k ∂²T/∂x² is zero. So f'' is constant in each water layer (a parabola) and zero in the steel (a straight line).
 - This only holds away from the inlets, where the uniform inlet temperatures have not yet relaxed to this shape.
 
 </TryFirst>
@@ -24,10 +24,10 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Find the bulk-to-wall temperature difference in stream A for a wall flux q, then reveal">
 
-- In stream A (insulated at y = 0, wall at y = H): k f'' = ρ c<sub>p</sub> u a, f'(0) = 0, so f = f(0) + (ρ c<sub>p</sub> u a / 2k) y².
-- Flux into the wall: q = −k f'(H) = −ρ c<sub>p</sub> u a H (a is negative: A cools along x).
-- Bulk (plug flow: the plain average over y): f(0) + (ρ c<sub>p</sub> u a / 2k) H²/3. Wall: f(0) + (ρ c<sub>p</sub> u a / 2k) H².
-- Difference: T<sub>b</sub> − T<sub>wall</sub> = −ρ c<sub>p</sub> u a H²/(3k) = q H/(3k). The resistance is H/(3k) = 5.556 × 10⁻³ m² K/W. (Same as a heat transfer coefficient h = 3k/H = 180 W/(m² K), or Nu = h·2H/k = 6 based on the hydraulic diameter 2H.)
+- In stream A (insulated at y = 0, wall at y = H): k f'' = ρ $c_{p}$ u a, f'(0) = 0, so f = f(0) + (ρ $c_{p}$ u a / 2k) y².
+- Flux into the wall: q = −k f'(H) = −ρ $c_{p}$ u a H (a is negative: A cools along x).
+- Bulk (plug flow: the plain average over y): f(0) + (ρ $c_{p}$ u a / 2k) H²/3. Wall: f(0) + (ρ $c_{p}$ u a / 2k) H².
+- Difference: $T_{b}$ − $T_{wall}$ = −ρ $c_{p}$ u a H²/(3k) = q H/(3k). The resistance is H/(3k) = 5.556 × 10⁻³ m² K/W. (Same as a heat transfer coefficient h = 3k/H = 180 W/(m² K), or Nu = h·2H/k = 6 based on the hydraulic diameter 2H.)
 
 </TryFirst>
 
@@ -35,8 +35,8 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Add the resistances and find U and θ, then reveal">
 
-- In series: 1/U = H/(3k) + t/k<sub>w</sub> + H/(3k) = 5.556 × 10⁻³ + 1.333 × 10⁻⁴ + 5.556 × 10⁻³ = 1.1244 × 10⁻² m² K/W, so **U = 88.93 W/(m² K)**.
-- Hot-side wall surface: T<sub>wall,A</sub> = T<sub>b,A</sub> − q H/(3k) with q = U ΔT, so θ = (T<sub>wall,A</sub> − T<sub>b,B</sub>)/ΔT = 1 − U H/(3k) = **0.5059**.
+- In series: 1/U = H/(3k) + t/$k_{w}$ + H/(3k) = 5.556 × 10⁻³ + 1.333 × 10⁻⁴ + 5.556 × 10⁻³ = 1.1244 × 10⁻² m² K/W, so **U = 88.93 W/(m² K)**.
+- Hot-side wall surface: $T_{wall,A}$ = $T_{b,A}$ − q H/(3k) with q = U ΔT, so θ = ($T_{wall,A}$ − $T_{b,B}$)/ΔT = 1 − U H/(3k) = **0.5059**.
 
 </TryFirst>
 
@@ -44,8 +44,8 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Estimate the outlet temperatures with ε-NTU, and say which way the real answer will differ, then reveal">
 
-- If U were the same everywhere, ΔT is constant along the whole exchanger, and stream A cools by q L / C = U ΔT L / C = NTU ΔT. At x = L the hot outlet meets the cold inlet: ΔT = T<sub>out,A</sub> − T<sub>in,B</sub>. Together: T<sub>in,A</sub> − T<sub>in,B</sub> = (1 + NTU) ΔT, so ε = NTU/(1 + NTU).
-- C = 1000 × 4000 × 0.001 × 0.01 = 40 W/(m K); NTU = 88.93 × 1 / 40 = 2.223; ε = 0.690; T<sub>out,A</sub> = 315.5 K, T<sub>out,B</sub> = 334.5 K.
+- If U were the same everywhere, ΔT is constant along the whole exchanger, and stream A cools by q L / C = U ΔT L / C = NTU ΔT. At x = L the hot outlet meets the cold inlet: ΔT = $T_{out,A}$ − $T_{in,B}$. Together: $T_{in,A}$ − $T_{in,B}$ = (1 + NTU) ΔT, so ε = NTU/(1 + NTU).
+- C = 1000 × 4000 × 0.001 × 0.01 = 40 W/(m K); NTU = 88.93 × 1 / 40 = 2.223; ε = 0.690; $T_{out,A}$ = 315.5 K, $T_{out,B}$ = 334.5 K.
 - Near each inlet the water arrives at a uniform temperature, so the wall sees a steep gradient and the local U is higher than 88.93. Expect a slightly higher effectiveness from the CFD. How far the entrance effect reaches: heat diffuses across H in about H²/α = 667 s, during which the water travels 0.67 m; the slowest decaying part of the profile shrinks over a fraction of that.
 
 </TryFirst>
@@ -63,7 +63,7 @@ Track C: read `counterflow_N1_2400cells.msh`. It has three cell zones (**fluidA*
 | General › Solver | Pressure-Based / Density-Based; Steady / Transient | **Pressure-Based, Steady** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
 | Models › Energy | on | **on** | | check |
 | Models › Viscous | Laminar / k-epsilon / ... | **Laminar** | Re = 10; with slip walls viscosity has no effect anyway. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
-| Materials | water, steel | **water: ρ 1000, c<sub>p</sub> 4000, k 0.6, μ 0.001; solid steel: ρ 8000, c<sub>p</sub> 500, k 15** | Solid ρ and c<sub>p</sub> do not matter in steady state. | check |
+| Materials | water, steel | **water: ρ 1000, $c_{p}$ 4000, k 0.6, μ 0.001; solid steel: ρ 8000, $c_{p}$ 500, k 15** | Solid ρ and $c_{p}$ do not matter in steady state. | check |
 | Cell Zone Conditions › solid | Type | **solid**, material steel | The mesh already marks it solid; check the material. | check |
 | inA / inB | Velocity Inlet | **0.001 m/s normal to the boundary; 350 K (inA), 300 K (inB)** | | check |
 | outA / outB | Pressure Outlet | **0 Pa gauge; backflow temperature 325 K** | | check |
@@ -71,7 +71,7 @@ Track C: read `counterflow_N1_2400cells.msh`. It has three cell zones (**fluidA*
 | wallA, wallB, solidEnds | Wall › Thermal | **Heat Flux 0** | Adiabatic. | check |
 | fluidA_to_solid, solid_to_fluidB (and shadows) | Wall › Thermal | **Coupled** | This is what makes it conjugate heat transfer. | check |
 | Methods › Energy | spatial discretisation | **Second Order Upwind** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
-| Reports | Surface Integrals, Line plot | **Area-weighted average of temperature on a line across each channel at x = 0.5 m; Total Heat Transfer Rate on the coupled wall** | U = q / (T<sub>b,A</sub> − T<sub>b,B</sub>). | check |
+| Reports | Surface Integrals, Line plot | **Area-weighted average of temperature on a line across each channel at x = 0.5 m; Total Heat Transfer Rate on the coupled wall** | U = q / ($T_{b,A}$ − $T_{b,B}$). | check |
 
 ## Fluent reference script
 
@@ -88,7 +88,7 @@ One case, `counterflow` (mesh N = 1: 100 × 10 cells in each channel, 100 × 4 i
 |---|---|
 | `system/blockMeshDict` | three blocks named `fluidA`, `solid`, `fluidB` (they become cell zones) |
 | `constant/regionProperties` | fluid (fluidA fluidB), solid (solid) |
-| `constant/fluid*/thermophysicalProperties` | `heRhoThermo`, `rhoConst` 1000, `hConst` c<sub>p</sub> 4000, `const` transport with μ = 10⁻³ and Pr = 6.667 (so k = 0.6) |
+| `constant/fluid*/thermophysicalProperties` | `heRhoThermo`, `rhoConst` 1000, `hConst` $c_{p}$ 4000, `const` transport with μ = 10⁻³ and Pr = 6.667 (so k = 0.6) |
 | `constant/solid/thermophysicalProperties` | `heSolidThermo`, `constIso` κ = 15 |
 | `0.orig/fluid*/U` | uniform ±0.001 m/s, `slip` on all walls |
 | `0.orig/*/T` | `compressible::turbulentTemperatureCoupledBaffleMixed` on the region interfaces (`kappaMethod fluidThermo` on the water side, `solidThermo` in the steel) |

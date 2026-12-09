@@ -242,3 +242,9 @@ Decisions: 68–71. Tracker rows changed: L1-P01…L6-P03 (open items, Foundatio
 New sources: Fluent 2025 R2 User's Guide pages (04-sources).
 Open items: Fluent journals and on-screen confirmation of the remaining "check" rows (Friday, laptop); v2606 output post-processing for L3-P01, L3-P05, L4-P03, L6-P02; Foundation cases for L3+; L5-P02 velocity deficit; L3-P01 turbulent part.
 Next step: owner practises on the live site in Fluent; push this build via the new repo zip.
+
+## 2026-12-09 · Formatting pass: typeset maths, dark figures and logo · Claude (cloud, project thread)
+Goal: owner found the pages unprofessional (plain-text formulae such as "Re_x", figures and logo not dark).
+Done: KaTeX maths across the problem pages via tools/mathfix.py (196 lines; skips code, display maths, HTML and alt text); Re as \mathrm{Re}; src/lib/fmt.ts typesets data labels in CsvTable and AnswerCheck; figures and logo darkened by CSS in dark mode (automatic for new figures, opt out with class no-invert); KaTeX size 1.07em, tabular numbers, full-width tables. Heading "#" links already show only on hover. Checked L1-P04, L4-P01, L5-P04 in headless Chrome, light and dark.
+Files: tools/mathfix.py, src/lib/fmt.ts, src/components/CsvTable.astro, AnswerCheck.astro, src/styles/global.css, 60+ problem .md/.mdx files. Decisions: 70 (amended), 72. Tracker: none.
+Open items: plain variables in running text (x = 0.8 m) stay roman; frontmatter download labels stay plain.

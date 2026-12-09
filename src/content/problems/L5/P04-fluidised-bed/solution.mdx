@@ -14,9 +14,9 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Find the steady pressure drop across the column without using the drag law, then reveal">
 
-- Add the two phases' momentum equations: the drag is internal and cancels. With nothing moving in the steady bed except the water at constant flux, dp/dz = −(α<sub>d</sub>ρ<sub>d</sub> + α<sub>c</sub>ρ<sub>c</sub>) g: the pressure carries the weight of the mixture.
-- Integrate over the column: p<sub>in</sub> − p<sub>out</sub> = ρ<sub>c</sub> g × 0.6 m + (ρ<sub>d</sub> − ρ<sub>c</sub>) g × 0.12 m. The second term is the bed's buoyant weight per unit area: **1500 × 9.81 × 0.12 = 1765.8 Pa**, whatever the drag law and the bed height.
-- A small correction: the water's momentum flux ρ<sub>c</sub>U<sub>0</sub>²/α<sub>c</sub> is higher inside the bed than above it. That changes the measured value by ρ<sub>c</sub>U<sub>0</sub>²(1 − 1/α<sub>c</sub>) = −0.84 Pa (0.05 %).
+- Add the two phases' momentum equations: the drag is internal and cancels. With nothing moving in the steady bed except the water at constant flux, dp/dz = −($\alpha_{d}\rho_{d}$ + $\alpha_{c}\rho_{c}$) g: the pressure carries the weight of the mixture.
+- Integrate over the column: $p_{in}$ − $p_{out}$ = $\rho_{c}$ g × 0.6 m + ($\rho_{d}$ − $\rho_{c}$) g × 0.12 m. The second term is the bed's buoyant weight per unit area: **1500 × 9.81 × 0.12 = 1765.8 Pa**, whatever the drag law and the bed height.
+- A small correction: the water's momentum flux $\rho_{c}U_{0}$²/$\alpha_{c}$ is higher inside the bed than above it. That changes the measured value by $\rho_{c}U_{0}$²(1 − 1/$\alpha_{c}$) = −0.84 Pa (0.05 %).
 
 </TryFirst>
 
@@ -24,9 +24,9 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Use the particle momentum equation to find the solid fraction, then reveal">
 
-- Particles at rest: 0 = −α<sub>d</sub> dp/dz − α<sub>d</sub>ρ<sub>d</sub>g + K u<sub>c</sub>, with u<sub>c</sub> = U<sub>0</sub>/α<sub>c</sub>. Put in dp/dz from above: K U<sub>0</sub>/α<sub>c</sub> = α<sub>d</sub> α<sub>c</sub> (ρ<sub>d</sub> − ρ<sub>c</sub>) g. (Drag balances weight less buoyancy, where buoyancy comes from the mixture's pressure gradient, not the water's alone.)
-- In K the slip Reynolds number is Re<sub>s</sub> = α<sub>c</sub> ρ<sub>c</sub> d (U<sub>0</sub>/α<sub>c</sub>)/μ<sub>c</sub> = ρ<sub>c</sub> d U<sub>0</sub>/μ<sub>c</sub> = 40: it does not depend on α<sub>c</sub>. So C<sub>D</sub>Re<sub>s</sub> = 24(1 + 0.15 × 40<sup>0.687</sup>) = 69.386.
-- Then α<sub>c</sub><sup>4.65</sup> = ¾ (C<sub>D</sub>Re<sub>s</sub>) μ<sub>c</sub> U<sub>0</sub> / ((ρ<sub>d</sub> − ρ<sub>c</sub>) g d²) = 0.14145, so **α<sub>c</sub> = 0.6567, α<sub>d</sub> = 0.3433**. (This is the Richardson–Zaki form U<sub>0</sub> ∝ α<sub>c</sub><sup>4.65</sup>.)
+- Particles at rest: 0 = −$\alpha_{d}$ dp/dz − $\alpha_{d}\rho_{d}$g + K $u_{c}$, with $u_{c}$ = $U_{0}$/$\alpha_{c}$. Put in dp/dz from above: K $U_{0}$/$\alpha_{c}$ = $\alpha_{d}\alpha_{c}$ ($\rho_{d}$ − $\rho_{c}$) g. (Drag balances weight less buoyancy, where buoyancy comes from the mixture's pressure gradient, not the water's alone.)
+- In K the slip Reynolds number is $\mathrm{Re}_{s}$ = $\alpha_{c}\rho_{c}$ d ($U_{0}$/$\alpha_{c}$)/$\mu_{c}$ = $\rho_{c}$ d $U_{0}$/$\mu_{c}$ = 40: it does not depend on $\alpha_{c}$. So $C_{D}\mathrm{Re}_{s}$ = 24(1 + 0.15 × 40<sup>0.687</sup>) = 69.386.
+- Then $\alpha_{c}^{4.65}$ = ¾ ($C_{D}\mathrm{Re}_{s}$) $\mu_{c}U_{0}$ / (($\rho_{d}$ − $\rho_{c}$) g d²) = 0.14145, so **$\alpha_{c}$ = 0.6567, $\alpha_{d}$ = 0.3433**. (This is the Richardson–Zaki form $U_{0}$ ∝ $\alpha_{c}^{4.65}$.)
 - Bed height: 0.12 / 0.3433 = **0.3495 m**.
 
 </TryFirst>
@@ -35,9 +35,9 @@ import Figure from '../../../../components/Figure.astro';
 
 <TryFirst title="Predict how the bed height grows with time, then reveal">
 
-- The same balance at solid fraction 0.6 gives the relative water flux that just carries a packed layer: U<sub>p0</sub> = 0.00727 m/s. The supplied 0.04 m/s is more, so the packed layer is lifted as a block (a plug).
-- The plug's drag must stay equal to its weight, so the water moves through it at U<sub>p0</sub> relative to it. Total volume flux is U<sub>0</sub> everywhere (both phases are incompressible), so the plug rises at V = U<sub>0</sub> − U<sub>p0</sub> = **0.0327 m/s**. The bed surface rises in a straight line.
-- Under the plug a fluidised layer at α<sub>d</sub> = 0.3433 builds up. Solid conservation across the plug's lower edge: it climbs at s = 0.6 V / (0.6 − 0.3433) = 0.0765 m/s. It catches the plug's top at t = 0.2 / (s − V) = **4.57 s**, when the height is 0.2 + 0.0327 × 4.57 = 0.3495 m, the steady value.
+- The same balance at solid fraction 0.6 gives the relative water flux that just carries a packed layer: $U_{p0}$ = 0.00727 m/s. The supplied 0.04 m/s is more, so the packed layer is lifted as a block (a plug).
+- The plug's drag must stay equal to its weight, so the water moves through it at $U_{p0}$ relative to it. Total volume flux is $U_{0}$ everywhere (both phases are incompressible), so the plug rises at V = $U_{0}$ − $U_{p0}$ = **0.0327 m/s**. The bed surface rises in a straight line.
+- Under the plug a fluidised layer at $\alpha_{d}$ = 0.3433 builds up. Solid conservation across the plug's lower edge: it climbs at s = 0.6 V / (0.6 − 0.3433) = 0.0765 m/s. It catches the plug's top at t = 0.2 / (s − V) = **4.57 s**, when the height is 0.2 + 0.0327 × 4.57 = 0.3495 m, the steady value.
 
 </TryFirst>
 
@@ -106,13 +106,13 @@ One case, `fluidisedBed` (60 cells along the column):
 
 | Mistake | What you would see | Fix |
 |---|---|---|
-| Drag law left at the default (Schiller–Naumann) | A much denser bed: the drag has no α<sub>c</sub> correction for crowding | Wen–Yu (or the law you are testing) |
-| Inlet velocity given as the interstitial velocity | Too little water: the bed expands less | Superficial 0.04 m/s (OpenFOAM `interstitialInletVelocity` divides by α<sub>c</sub>) |
+| Drag law left at the default (Schiller–Naumann) | A much denser bed: the drag has no $\alpha_{c}$ correction for crowding | Wen–Yu (or the law you are testing) |
+| Inlet velocity given as the interstitial velocity | Too little water: the bed expands less | Superficial 0.04 m/s (OpenFOAM `interstitialInletVelocity` divides by $\alpha_{c}$) |
 | Beads allowed to leave through the outlet | Solid volume falls; pressure drop drifts down | No particle outflow, or a column tall enough |
-| Pressure drop taken without removing the water's hydrostatic head | 7651 Pa instead of 1765 | Subtract ρ<sub>c</sub> g × 0.6 m |
+| Pressure drop taken without removing the water's hydrostatic head | 7651 Pa instead of 1765 | Subtract $\rho_{c}$ g × 0.6 m |
 
 **What-if experiments** (predict first, then run):
 
-1. Double the water velocity. Does the bed reach the top of the column? (Use the α<sub>c</sub><sup>4.65</sup> formula.)
+1. Double the water velocity. Does the bed reach the top of the column? (Use the $\alpha_{c}^{4.65}$ formula.)
 2. Make the column 2D, 0.2 m wide with 20 cells across. Does the bed stay uniform, or do voidage waves and bubbles appear?
 3. Switch the drag law to Gidaspow. Which deliverable changes, and which cannot change?

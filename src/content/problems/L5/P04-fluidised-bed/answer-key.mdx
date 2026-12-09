@@ -27,7 +27,7 @@ OpenFOAM ESI v2412 (cloud, 2026-12-09): twoPhaseEulerFoam, 1D column with 60, 12
 
 What the numbers say:
 
-- **Solid fraction:** within 0.1 % on the coarsest mesh and 0.008 % on the two finer ones. The convergence is not monotonic (the GCI row for α<sub>d</sub> is not meaningful); the remaining difference is below 3 × 10⁻⁵. Only the cell next to the inlet is lower (0.336 to 0.340), and it moves towards the exact value as the mesh is refined.
+- **Solid fraction:** within 0.1 % on the coarsest mesh and 0.008 % on the two finer ones. The convergence is not monotonic (the GCI row for $\alpha_{d}$ is not meaningful); the remaining difference is below 3 × 10⁻⁵. Only the cell next to the inlet is lower (0.336 to 0.340), and it moves towards the exact value as the mesh is refined.
 - **Pressure drop:** within 0.02 % on every mesh, including the 0.84 Pa momentum-flux term. It does not depend on the drag law at all, so it is the first thing to check in any fluidised-bed set-up.
 - **Bed height:** 0.35 %, 0.13 % and 0.06 % high. It converges to the exact 0.3495 m at order 1.7: the bed surface is smeared over a few cells and the half-value height moves as the smearing shrinks.
 - **Start-up:** the bed surface rises in a straight line at 0.0326 to 0.0328 m/s against the exact 0.0327, and stops between the 4.5 s and 5.0 s writes (exact 4.57 s), Fig. L5P04-1. Total solid volume stays at 0.12 m to 6 digits.
