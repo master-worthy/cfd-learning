@@ -2,7 +2,7 @@
 
 Read this file first in any new chat, account or AI tool. With it and the other files in this folder you can carry on without earlier conversations.
 
-Last updated: 2026-12-09 (cloud build session, merged with the laptop WSL v2606 session notes)
+Last updated: 2026-12-09 (laptop session: site launched on GitHub Pages)
 
 ## 1. What this project is
 **CFD Learning**, by **MWI · Master Worthy Infinite** (renamed from "CFD Practice", DECISIONS #20): a free, public, GitHub-hosted website of CFD practice problems (Ansys Fluent 2025 R2 and OpenFOAM ESI + Foundation), in the spirit of CSWA/CSWP practice sites. 26 problems in 6 levels plus 4 certification problems. Each problem has a question page, a published answer key, and step-by-step solutions that explain the reason behind every setting. The owner practises every problem and sets the quality bar.
@@ -30,7 +30,7 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 
 ## 4. Stack and layout (decided 2026-12-09, built the same day)
 - Astro 7 static site, custom course-style interface (white pages, navy headings, course-content sidebar, tabs Question · Answer key · Solution · Results), GitHub Pages via `.github/workflows/deploy.yml`. Content is Markdown/MDX with front matter validated by `src/content.config.ts`.
-- Repository: delivered as files in `/mnt/project-files/cfd-learning/` (this `project/` folder is inside it). Layout and how to run: `README.md` at the repo root.
+- Repository: **https://github.com/master-worthy/cfd-learning** (public, branch `main`), live at **https://master-worthy.github.io/cfd-learning/** (Pages source = GitHub Actions; every push to `main` deploys). Laptop clone: `E:Programming ProjectsCFD Learningd-learning` (core.autocrlf false so scripts keep LF). The cloud copy in `/mnt/project-files/cfd-learning/` is still where cloud threads build; push their changes through a zip or by the laptop. Raw run output (`cases/*/runs/`, `runs/`, laptop logs) and FEATFLOW .txt files are not committed (`.gitignore`). Layout and how to run: `README.md`.
 - Interface reference: mockup canvas "CFD Practice site: interface direction" (claude.ai artifact) and `02-style-guide.md`. Brand: `public/brand/` (MWI logo, hand-made SVG).
 
 ## 5. Current status
@@ -64,13 +64,13 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 - L5-P04 (liquid-fluidised bed, Eulerian two-fluid model; exact answer instead of a published benchmark, DECISIONS 65, reversible): glass beads in water, 1D column; exact steady solid fraction 0.3433 and bed pressure drop 1765.8 Pa from the Wen–Yu force balance, plus the exact start-up (lifted plug at 0.0327 m/s, full expansion at 4.57 s) (`tools/l5p04_exact.py`). twoPhaseEulerFoam on 60/120/240 cells (`make_l5p04_cases.py`, `run_l5p04.sh`, `plot_l5p04.py`): solid fraction within 0.1 %, pressure drop within 0.02 %, rise speed within 0.4 %. Fluent column meshes.
 - L6-P03 (jet mixing; laminar plane Bickley jet with tracers Sc 1 and 2, started from the exact profiles at x = 10; DECISIONS 66, reversible): exact centreline and half-widths (`tools/l6p03_exact.py --verify`); simpleFoam + 2 scalarTransport FOs on 3 meshes (`make_l6p03_cases.py`, `run_l6p03.sh`, `plot_l6p03.py`): centreline within 0.07 % everywhere, order 2.2. A round-jet version on a wedge lost about half its momentum flux (DECISIONS 67) and was dropped; given the laptop result for P03, check it on a non-conda build.
 - OpenFOAM v2606 is being compiled from source in the cloud at /opt/of/OpenFOAM-v2606 (`/opt/of/build.sh`, log /opt/of/build_full.log; restarted 14:27 UTC after the first attempt stopped). If it finishes, the 'v2606 still to do' runs can be done in the cloud.
-- GitHub: not connected. Fluent: on the owner's laptop, nothing run.
+- GitHub: **live since 2026-12-09** (repo and URL in section 4); Deploy and Checks workflows green on the first two pushes; a curl crawl of the live site found 244 linked pages, 0 broken. Fluent: on the owner's laptop, nothing run.
 
 ## 6. Next step
 Owner, by hand (when back):
-1. Create the public GitHub repo `cfd-learning`, commit the contents of `/mnt/project-files/cfd-learning/`, and set Settings › Pages › Source = GitHub Actions. The deploy workflow then publishes the site.
+1. ~~Create the GitHub repo and turn on Pages~~ done 2026-12-09: https://master-worthy.github.io/cfd-learning/ . Practise on the live site; report anything broken or awkward.
 2. Fill `07-environment.md` (Fluent batch command, WSL distro, ESI v2606 and Foundation v13/v14 paths).
-3. Locally: `npm install` then `npm run dev` (http://localhost:4321/cfd-learning/) to look at the site.
+3. Optional, locally (needs Node.js, not installed on the laptop yet): `npm install` then `npm run dev` (http://localhost:4321/cfd-learning/) to look at the site.
 
 Next chats:
 - **P01 Fluent check** (owner's PC, command line): write the Fluent journal for P01, run it in batch mode, confirm the rows marked "check", build the Track S checklist, set the Fluent badges.

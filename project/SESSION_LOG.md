@@ -190,3 +190,16 @@ Done:
 - Verified: build 315 pages, check-data 0 errors and 0 warnings (21 problems), check-links 0 broken (9379 links).
 Decisions: 66–67.
 Tracker rows changed: L6-P03.
+
+## 2026-12-09 · Launch the site on GitHub · Claude (laptop session, project thread)
+Goal: put the site on GitHub and live on GitHub Pages; launch and usability first (owner's priority this week).
+Done:
+- The laptop folder held only the WSL run files, so the latest repo came from the cloud build as one zip (`cfd-learning-repo.zip`, then a refreshed copy with launch fixes) and was laid over `E:\Programming Projects\CFD Learning\cfd-learning`.
+- Created the public repo https://github.com/master-worthy/cfd-learning (owner confirmed the `master-worthy` account), set Pages source = GitHub Actions, pushed `main` in two commits (import, launch fixes).
+- Deploy to GitHub Pages and Checks both green on both pushes. Live: https://master-worthy.github.io/cfd-learning/ . curl crawl of linked pages: 244 checked, 0 broken; problem tabs, check.json, progress page, Pagefind and download zips return 200.
+Files produced/changed (repo paths): .gitignore (adds `cases/*.log`, `cases/runs_*.csv`); project/HANDOFF.md; project/SESSION_LOG.md. Laptop scripts tools/wsl_run_foundation.sh and tools/wsl_run_later_v2606.sh committed.
+Decisions (also in DECISIONS.md): none new.
+Tracker rows changed: none.
+New sources / doc links: none.
+Open items: Node.js not installed on the laptop (only needed for local preview). Cloud threads still build in /mnt/project-files/cfd-learning/; their changes reach GitHub only via the laptop clone (zip and push) until a cloud session has push access.
+Next step: owner practises on the live site; fix usability issues first.
