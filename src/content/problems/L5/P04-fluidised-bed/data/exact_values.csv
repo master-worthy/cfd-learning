@@ -1,0 +1,11 @@
+Superficial Reynolds number U0 d rho/mu,40.0,–
+Wen-Yu factor 24 (1 + 0.15 Re^0.687),69.3856,–
+Liquid fraction in the bed alpha_c,0.656659,–
+Solid fraction in the bed alpha_d,0.343341,–
+Bed height V_s / (A alpha_d),0.3495,m
+Bed pressure drop (rho_d - rho_c) g V_s / A,1765.80,Pa
+Liquid momentum-flux term rho U0^2 (1 - 1/alpha_c),-0.837,Pa
+p_in - p_out - rho_c g H_column in steady state,1764.96,Pa
+Single-particle terminal velocity (same drag law),0.1459,m/s
+Start-up: speed of the lifted packed layer U0 - U_p0,0.03273,m/s
+Start-up: time to full expansion,4.568,s

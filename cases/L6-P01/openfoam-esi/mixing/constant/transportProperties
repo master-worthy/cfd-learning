@@ -1,0 +1,16 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Binary diffusion of two streams in a channel - CFD Learning (MWI), L6-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+DT              0.01;   // binary diffusion coefficient D: Pe = U H / D = 100
+
+// ************************************************************************* //

@@ -1,0 +1,107 @@
+---
+problem: L5-P02
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### What to expect
+
+<TryFirst title="Estimate the rise velocity and the shape, then reveal">
+
+- Velocity scale √(g · 2r) = √(0.98 × 0.5) = 0.70. The bubble will rise much slower than that, because viscosity (Re = 35) and the nearby walls (the box is only twice the bubble diameter wide) resist it.
+- Eo = 10 means buoyancy beats surface tension by a factor of 10 over the bubble size: expect a clear deformation into a cap (circularity well below 1), but no break-up.
+- At the start only buoyancy and inertia matter: the bubble accelerates almost uniformly. Drag grows with speed until the velocity peaks and then settles as the shape changes.
+
+</TryFirst>
+
+### Time step
+
+<TryFirst title="Which limit sets the time step on the 160 × 320 mesh? Reveal">
+
+- Courant: v ≈ 0.25, Δx = 1/160: Δt ≤ 0.2 Δx / v = 0.005 for Co = 0.2.
+- Capillary (Brackbill et al.): Δt ≤ √(ρ̄ Δx³ / (2πσ)) with ρ̄ = 550: √(550 × (1/160)³ / (2π × 24.5)) ≈ 0.00093. The capillary limit is five times stricter, and it shrinks as Δx<sup>1.5</sup> with refinement.
+- The reference runs use Δt ≤ 0.002 / N: 0.002, 0.001, 0.0005, below the limit on every mesh.
+
+</TryFirst>
+
+### Measuring the bubble
+
+<TryFirst title="How do you compute y_c, v_c and the circularity from a VOF field? Reveal">
+
+- Weight each cell by the volume fraction α of the bubble phase: A = Σ α ΔA, y<sub>c</sub> = Σ α y ΔA / A, v<sub>c</sub> = Σ α v ΔA / A. In 2D divide out the depth.
+- Circularity needs a perimeter: take the α = 0.5 contour and add up its segment lengths. P<sub>a</sub> = 2√(π A).
+- Check the area stays constant: VOF conserves it to round-off, a good test of the set-up.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `bubble_box_80x160.msh` (zones **bottom**, **top**, **sides**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General | Transient; Gravity | **Transient; gravity on, y = −0.98** | | check |
+| Models › Multiphase | VOF | **VOF, 2 phases, explicit formulation, sharp interface** | | check |
+| Phases › Interaction › Surface Tension | Continuum Surface Force | **on, σ = 24.5** | | check |
+| Materials | two fluids | **liquid ρ 1000, μ 10; bubble ρ 100, μ 1** | Primary phase = liquid. | check |
+| sides | Wall › Shear Condition | **Specified Shear, 0 (free slip)** | | check |
+| top, bottom | Wall | **No Slip** | | check |
+| Patch | bubble volume fraction in a circle region | **1 inside r = 0.25 around (0.5, 0.5)** | Mark a region (Adapt › Region, circle), then patch. | check |
+| Methods › Volume Fraction | Geo-Reconstruct / Compressive | **Geo-Reconstruct** | | check |
+| Report Definitions | Volume integral of the bubble volume fraction, of y × fraction, of v × fraction | **every time step** | y<sub>c</sub> and v<sub>c</sub> are the ratios. | check |
+| Run Calculation | Time Step Size | **0.001 (80 × 160)** | Below the capillary limit. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `bubble`, 40 × 80 cells:
+
+| File | Content |
+|---|---|
+| `constant/transportProperties` | `phases (bubble liquid);` so the bubble is the primary phase (`alpha.bubble`); ν = 0.01 for both, ρ 100 and 1000; `sigma 24.5;` |
+| `system/setAlphaFieldDict` | `type cylinder;` radius 0.25 at (0.5, 0.5): exact volume fractions in the cut cells |
+| `0/U` | `noSlip` on top and bottom, `slip` on the sides |
+| `0/p_rgh` | `fixedFluxPressure` everywhere; `pRefPoint` near the top fixes the pressure level in the closed box |
+| `system/controlDict` | interFoam, maxCo 0.2, `maxDeltaT` 0.002 (`tools/run_l5p02.sh` sets 0.002 / N); `exprField` objects for α y and α v and a `volFieldValue` that integrates them every step |
+
+```sh
+./Allrun    # blockMesh, setAlphaField, interFoam; quantities in postProcessing/bubble/0/volFieldValue.dat
+```
+
+`tools/run_l5p02.sh 1 2 4` runs the three meshes (the finest takes about 30 minutes on one core); `tools/plot_l5p02.py` computes the circularity and the tables.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Area-weighted average over the whole domain instead of α-weighted | v<sub>c</sub> tiny (diluted by the liquid) | Weight by the bubble volume fraction |
+| Time step above the capillary limit | Wiggles on the interface, noisy velocity | Δt below √(ρ̄ Δx³ / (2πσ)) |
+| No-slip side walls | Slower rise | Free slip on the sides, as specified |
+| Bubble initialised cell by cell (staircase) | Area off by a few per cent, early circularity below 1 | Exact cut-cell fractions (setAlphaField, or a fine patch) |
+
+**What-if experiments** (predict first, then run):
+
+1. Halve σ. Which quantity changes most?
+2. Run test case 2 of the benchmark (ρ₂ = 1, μ₂ = 0.1, σ = 1.96). What happens to the bubble's skirt?
+3. Make the box 2 wide. Does the bubble rise faster?

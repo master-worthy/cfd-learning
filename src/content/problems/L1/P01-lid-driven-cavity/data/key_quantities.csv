@@ -1,0 +1,10 @@
+# OpenFOAM ESI v1912 results on uniform N x N meshes (pilot edition runs), Richardson extrapolation and GCI by tools/gci_celik2008.py (Celik et al. 2008, r = 2, Fs = 1.25).
+Re,quantity,OpenFOAM_64,OpenFOAM_128,OpenFOAM_256,Richardson_extrapolated,observed_order_p,GCI_fine_percent
+100,psi_min,-0.103266,-0.103457,-0.103500,-0.103512,2.15,0.015
+100,u_min,-0.213194,-0.213833,-0.213967,-0.214002,2.25,0.021
+100,v_max,0.178751,0.179371,0.179485,0.179511,2.45,0.018
+100,v_min,-0.252978,-0.253601,-0.253723,-0.253752,2.35,0.015
+1000,psi_min,-0.116693,-0.118281,-0.118747,-0.118941,1.77,0.204
+1000,u_min,-0.381065,-0.386342,-0.387939,-0.388632,1.72,0.223
+1000,v_max,0.368392,0.374623,0.376300,0.376919,1.89,0.205
+1000,v_min,-0.509282,-0.523156,-0.525783,-0.526397,2.40,0.146

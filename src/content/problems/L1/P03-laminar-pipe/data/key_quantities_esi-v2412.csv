@@ -1,0 +1,9 @@
+# L1-P03 laminar pipe, Re_D = 100, OpenFOAM esi-v2412. icoFoam on ny = 10/20/40 cells across the radius (x15 along); GCI after Celik et al. 2008 (r = 2)
+# read at x = 12 m (fully developed); L99 = distance where the centreline speed reaches 99 % of its developed value
+# force_balance = (-dp/dx) R / (2 tau_w): 1 when the pressure force and the wall friction balance
+quantity,reference,ny10,ny20,ny40,observed_order,extrapolated,GCI_fine_percent,ny40_vs_reference_percent,simpleFoam_ny20
+dpdx,-0.32,-0.31866,-0.31984,-0.32014,1.99,-0.32024,0.039,-0.04,-0.39946
+tau_w,0.08,0.07961,0.07990,0.07998,1.98,0.08000,0.039,-0.03,0.08090
+umax,2,1.97556,1.99299,1.99781,1.85,1.99966,0.116,-0.11,1.99213
+L99,5.7719,5.73124,5.76793,5.77787,1.88,5.78157,0.080,+0.10,4.85734
+force_balance,1,1.00072,1.00072,1.00071,1.12,1.00071,0.000,+0.07,1.23448

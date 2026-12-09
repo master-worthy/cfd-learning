@@ -1,0 +1,222 @@
+---
+problem: L1-P02
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import Collapse from '../../../../components/Collapse.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help page linked in the row; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help: confirm it on your screen. Steps that are the same as in <a href="../../l1-p01/solution/">L1-P01</a> point back to it.</p>
+
+## Pre-analysis
+
+Fill rows 1–5 of the [case sheet](../../../methods/case-sheet/) before opening any software.
+
+### Regime
+
+<TryFirst title="Work out Re and decide laminar or turbulent, then reveal">
+
+- Re = ρŪH/μ = 1 · 1 · 1 / 0.01 = **100**. Plane channel flow stays laminar far above this (transition is usually seen somewhere above Re ≈ 1000 based on H, and the exact value depends on how disturbed the inlet is). So: **laminar, steady, no turbulence model.**
+- **Incompressible**, constant density: speeds of order 1 m/s.
+- **2D**: the plates are infinite in z.
+- **Fully developed** means nothing changes with x except the pressure, which falls linearly. That is exactly what a *periodic* boundary pair describes: what leaves on the right comes back on the left.
+
+</TryFirst>
+
+### Derive the exact solutions
+
+<TryFirst title="Simplify the x-momentum equation for fully developed flow and integrate it, then reveal">
+
+Fully developed and 2D: u = u(y) only, v = 0 (continuity, ∂u/∂x = 0, and v = 0 at the walls). Every inertia term vanishes, so x-momentum reduces to a balance between pressure and viscous force:
+
+$$0 = -\frac{dp}{dx} + \mu \frac{d^2u}{dy^2}$$
+
+The y-momentum equation gives ∂p/∂y = 0, so dp/dx is a constant G. Integrate twice: $u = \dfrac{G}{2\mu}y^2 + C_1 y + C_2$.
+
+**(a) Poiseuille**, u(0) = u(H) = 0: $u = -\dfrac{G}{2\mu}\,y(H-y)$. The mean is $\bar U = -\dfrac{G H^2}{12\mu}$, so
+
+$$u = 6\bar U\,\eta(1-\eta),\qquad \frac{dp}{dx} = -\frac{12\mu\bar U}{H^2},\qquad \tau_w = \mu\left.\frac{du}{dy}\right|_0 = \frac{6\mu\bar U}{H},\qquad u_{max} = \tfrac32\bar U.$$
+
+With the given data: dp/dx = −0.12 Pa/m, τw = 0.06 Pa, umax = 1.5 m/s.
+
+**(b) Couette**, G = 0, u(0) = 0, u(H) = U: $u = U\eta$ and $\tau = \mu U/H = 0.01$ Pa, the same at every y.
+
+**Check by force balance** on a slab of length L: pressure force $-G\,H L$ must equal the wall friction $2\tau_w L$. With the numbers: 0.12 = 2 × 0.06. ✓
+
+</TryFirst>
+
+### Expected answers and mesh plan
+
+<TryFirst title="How many cells across are enough, and what error do you expect? Then reveal">
+
+- Nothing changes along x, so the mesh needs only a handful of cells in x (4–16 here); all the resolution goes across the channel.
+- A second-order scheme makes an error that scales like (Δy/H)². With 20 cells that is of order 0.25–0.5 %; with 40 cells four times smaller. The reference runs give 0.50 % → 0.125 % → 0.031 %.
+- For Couette expect **zero** error on any mesh: a straight line is captured exactly by a second-order scheme. A good test that the setup itself is right.
+- Developing channel (c): a rough rule of thumb says the entrance length is a few percent of Re·H, so expect a few H at Re = 100. A 20 H domain leaves plenty of fully developed length.
+
+</TryFirst>
+
+### Domain, boundary conditions and mesh plan
+
+| Boundary | (a) Poiseuille | (b) Couette | (c) Developing | Why |
+|---|---|---|---|---|
+| Left / right | periodic pair, mean velocity 1 m/s imposed | periodic pair, no pressure jump | inlet: velocity 1 m/s uniform; outlet: gauge p = 0 | Periodic = infinite channel. The mean velocity (or mass flow) is what drives (a). |
+| Bottom (y = 0) | no-slip wall | no-slip wall | no-slip wall | |
+| Top (y = H) | no-slip wall | wall moving at 1 m/s in +x | no-slip wall | |
+| Pressure level | pinned at one point | pinned at one point | set by the outlet | Periodic cases have no pressure boundary, like the closed cavity of P01. |
+| Mesh | 1 m × 1 m, uniform, 4×20 / 8×40 / 16×80 | same | 20 m × 1 m, 200×20 / 400×40 / 800×80 | |
+
+## Fluent 2025 R2 solution
+
+Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_400x40.msh` (case c). The meshes carry zones **inlet**, **outlet**, **top**, **bottom**. For (a) and (b) you turn inlet and outlet into a periodic pair first. Launcher settings, General, Models and materials are the same as in L1-P01 (F3–F6) with μ = 0.01.
+
+### F1 · Make the left and right sides periodic (cases a, b)
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Console (TUI) › `mesh/modify-zones/make-periodic` | zone, shadow zone, rotational or translational, create periodic zones | **inlet, outlet, translational (no), yes** | Pairs the two sides so that the outlet face values feed the inlet. The faces match one to one because the mesh is uniform. Fluent reports the offset it found: it should be (1, 0) m. | check |
+| Check the zone list | – | **one periodic zone (with its shadow)** | If inlet and outlet still appear as inlet/outlet types, the pairing failed. | check |
+
+### F2 · Periodic flow condition (case a)
+
+<MenuPath path="Setup > Boundary Conditions > Periodic Conditions" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Type | Specify Mass Flow, Specify Pressure Gradient | **Specify Mass Flow** | You know the mean velocity, not the gradient: the gradient is the answer. Fluent adjusts dp/dx each iteration until the flow rate matches, and reports it. | check |
+| Mass Flow Rate | kg/s | **1** | ṁ = ρŪH × depth = 1 × 1 × 1 × 1 m. Fluent's 2D planar cases use a depth of 1 m by default (Reference Values). | check |
+| Flow Direction | X, Y | **(1, 0)** | Along the channel. | check |
+| (b) Couette | – | **Specify Pressure Gradient = 0** | Couette has no pressure gradient; the moving wall drives it. | check |
+
+### F3 · Walls and inlet/outlet
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| bottom, top › Wall Motion | Stationary, Moving | **Stationary** (a, c); **top: Moving Wall, Absolute, Translational, Speed 1, Direction (1, 0)** (b) | Same panel as the P01 lid. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
+| (c) inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform inlet profile, as stated. | check |
+| (c) outlet › Gauge Pressure | Pa | **0** | Sets the pressure level. Velocities do not depend on it. | check |
+
+### F4 · Methods, controls, run
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Scheme | SIMPLE, SIMPLEC, PISO, Coupled | **Coupled** (or SIMPLEC) | Tiny case; either converges in seconds. | check |
+| Spatial › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | For (a) and (b) convection is zero (u·∇u = 0), so the scheme barely matters there. In (c) it does. | check |
+| Residuals | absolute criteria | **10⁻⁸ for (a)** | The periodic cases converge to round-off; a loose target leaves dp/dx unfinished in the 3rd digit. | check |
+| Report › Periodic Conditions or the console | – | **read the computed pressure gradient** | This is deliverable 2. Compare with −0.12 Pa/m. | check |
+| Plot › XY Plot › Load File | exact_poiseuille_for_fluent.xy, exact_couette_for_fluent.xy | **load both, plot X Velocity on a line x = 0.5** | Overlays the exact profile on yours. The files are in the reference zip. | check |
+| Reports › Surface Integrals or Wall Fluxes | Wall Shear Stress on bottom | **Area-Weighted Average** | τw for (a) and τ for (b). | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC, as for L1-P01.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+**Case structure (openfoam.com, v2xxx)**: three cases, `poiseuille`, `couette`, `developing`, each with `Allrun`.
+
+| File | Poiseuille | Couette | Developing |
+|---|---|---|---|
+| `system/blockMeshDict` | 1 × 1 m, (4 20 1), `left`/`right` **cyclic** | same | 20 × 1 m, (200 20 1), `inlet`/`outlet` patches |
+| `0/U` | cyclic; walls `noSlip`; start from (1 0 0) | cyclic; top `fixedValue (1 0 0)` | inlet `fixedValue (1 0 0)`, outlet `zeroGradient` |
+| `0/p` | cyclic; walls `zeroGradient` | same | outlet `fixedValue 0` |
+| `system/fvOptions` | **`meanVelocityForce`**, `Ubar (1 0 0)` | – | – |
+| `system/fvSolution` | `pRefCell 0`, fixed 3000 iterations | same | `residualControl` p 10⁻⁷, U 10⁻⁸ |
+
+The driving force for (a):
+
+```cpp
+// system/fvOptions
+momentumSource
+{
+    type            meanVelocityForce;
+    selectionMode   all;
+    fields          (U);
+    Ubar            (1 0 0);   // mean velocity to hold [m/s]
+}
+```
+
+`meanVelocityForce` adds a uniform body force (a pressure gradient in disguise) and adjusts it every iteration so that the volume-averaged velocity stays at `Ubar`. It prints the result to the log: `Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 0.1198501873` (40 cells; OpenFOAM prints the force per unit mass, the magnitude of dp/dx/ρ).
+
+**Commands**
+
+```sh
+./Allrun                      # blockMesh, checkMesh, simpleFoam, sampleLines, wallShearStress
+grep "pressure gradient =" log.simpleFoam | tail -1
+tail -2 postProcessing/wallShearStress/0/wallShearStress.dat
+```
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes per case (`tools/run_p02.sh`). All results match the exact solutions as shown on the Answer key tab. A run on v2606 is still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org, v12–v14)**
+
+| File | Difference from ESI |
+|---|---|
+| `constant/physicalProperties` | `viscosityModel constant; nu 0.01;` |
+| `constant/momentumTransport` | `simulationType laminar;` |
+| `system/controlDict` | `solver incompressibleFluid;` |
+| `system/fvConstraints` | `meanVelocityForce { type meanVelocityForce; select all; Ubar (1 0 0); }` (in Foundation it is a constraint, not an fvOption) |
+| `system/fvSolution` | adds a `pcorr` solver entry |
+
+**Commands**
+
+```sh
+./Allrun        # blockMesh, checkMesh, foamRun, graphUniform profile, wallShearStress
+```
+
+**Test status:** not run yet. Keyword names follow the v13/v14 conventions; treat as untested until the owner's WSL run.
+
+</Tab>
+</SoftwareTabs>
+
+### Why the periodic runs have no residual target
+
+In the periodic cases p and the y-velocity are zero everywhere (up to round-off). OpenFOAM scales each residual by the size of the field, so for a field that is zero the scaled residual is pure round-off noise and never falls below a target such as 10⁻⁷. The cases therefore run a fixed 3000 iterations. Judge convergence by the x-velocity residual (it reaches about 10⁻¹⁵) and by the pressure gradient printed each iteration, which stops changing long before the end. A `residualControl` entry for p here would make the run go to `endTime` anyway, and it would look as if it had failed.
+
+## Verification and validation
+
+Three meshes with r = 2, GCI after Celik et al. (2008); see the [GCI method page](../../../methods/gci/).
+
+<CsvTable src="L1/P02-couette-poiseuille/data/key_quantities_esi-v2412.csv" headers={['Quantity', 'Exact', '20 cells', '40 cells', '80 cells', 'p', 'φext', 'GCI fine %', 'Error at 80 cells %']} />
+
+This is the rare case where verification can be done against the truth: the observed order is 1.99, the extrapolated values agree with the exact ones to 6 digits, and the GCI (0.039 %) brackets the actual error at 80 cells (0.031 %). That is what the GCI is meant to do. In later problems, where no exact answer exists, you will have to trust it.
+
+<Figure src="L1/P02-couette-poiseuille/fig/p02-convergence.svg" alt="Log-log plot of error against cell height: three points on a line parallel to the slope-2 reference." caption="Fig. P02-5. Error against cell height for (a). Slope 2 = second order." />
+
+## Track S checklist
+
+<p class="notice">Pending: generated from the Fluent reference script once it has run.</p>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Entered ν where Fluent wants μ (or the other way round) | With ρ = 1 nothing changes. In later problems with ρ ≠ 1, Re is off by a factor ρ. | Always check Re from the values in the panel. |
+| Periodic case run with no driving force | Velocity decays to zero: nothing pushes the fluid. | Specify Mass Flow (Fluent) or `meanVelocityForce` (OpenFOAM). |
+| Fixed pressure 0 at both ends of a periodic segment | Same as above: zero pressure difference, zero flow. | Periodic pair plus a mass-flow condition. |
+| Couette with a leftover pressure gradient | Profile bends away from a straight line; τ differs between the walls. | Pressure gradient 0. |
+| Residual target 10⁻³ | dp/dx off in the 2nd–3rd digit even on a fine mesh. | Tighter targets and a monitor on dp/dx. |
+| Reading the developing case at the inlet region | Profile flatter than the parabola, umax too low. | Read at x = 15 m (well past the 4.7 m entrance length). |
+
+**What-if experiments** (predict first, then run):
+
+1. Halve μ in (a) with the same Ū. Prediction: dp/dx and τw halve, the profile shape does not change.
+2. Make the bottom wall move at −1 m/s in (b). Prediction: u is still linear, from −1 to 1, and τ doubles.
+3. Combine (a) and (b): moving top wall *and* a pressure gradient. The exact solution is the sum of the two (the equation is linear). Find the pressure gradient for which the shear on the bottom wall is zero.
+4. Developing channel at Re = 50 and Re = 200 (change μ). How does the 99 % length scale with Re?
+5. Use 1 cell in x for the periodic cases. Does anything change? Why?
+
+## References
+
+1. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).
+2. Ansys Fluent 2025 R2 User's Guide (public help): wall boundary conditions linked above; periodic setup rows still to be confirmed.
+3. OpenFOAM ESI tutorials `incompressible/pimpleFoam/LES/periodicHill` and `periodicPlaneChannel` (v2412) show `meanVelocityForce` in use.

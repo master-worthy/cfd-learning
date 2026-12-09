@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Supersonic wedge (oblique shock) - CFD Learning (MWI), L4-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture
+{
+    specie         { molWeight 8314.47; }   // R = 1 J/(kg K) to 8 digits, so T = p / rho
+    thermodynamics { Cp 3.5; Hf 0; }        // gamma = 1.4
+    transport      { mu 0; Pr 1; }          // inviscid (Euler equations)
+}
+
+// ************************************************************************* //

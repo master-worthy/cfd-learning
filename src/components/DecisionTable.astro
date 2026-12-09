@@ -1,0 +1,8 @@
+---
+// Wrapper for a decision table written as a Markdown table inside MDX.
+// Plain Markdown tables with a "Pick" header are styled automatically (src/lib/rehype-decision-table.mjs);
+// this wrapper adds the horizontal scroll box and an optional caption.
+interface Props { caption?: string }
+const { caption } = Astro.props;
+---
+<div class="table-scroll decision-wrap">{caption && <p class="muted" style="margin:8px 12px 0;font-size:13px">{caption}</p>}<slot /></div>

@@ -1,0 +1,51 @@
+# On every push and pull request: front-matter schemas (enforced by the Astro build), CSV and download
+# checks, the GCI table check, and internal links. External links (Ansys help moves between releases)
+# are checked weekly on a schedule, because those pages are slow.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 5 * * 1'   # Mondays 05:00 UTC: external link check
+  workflow_dispatch:
+
+jobs:
+  site:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Data checks (CSV load, downloads, file sizes)
+        run: node tools/check-data.mjs --strict
+      - name: GCI tables reproduce
+        run: |
+          for f in src/content/problems/*/*/data/key_quantities.csv; do python tools/gci_celik2008.py "$f"; done
+      - name: Build (validates every front matter against src/content.config.ts)
+        run: npm run build
+      - name: Internal links
+        run: node tools/check-links.mjs dist --base /cfd-learning
+
+  external-links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: External links (report only)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-concurrency 4 --timeout 30 --exclude-path dist/pagefind 'dist/**/*.html'
+          fail: false

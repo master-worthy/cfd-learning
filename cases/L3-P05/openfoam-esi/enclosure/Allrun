@@ -1,0 +1,9 @@
+#!/bin/sh
+# L3-P05 radiation in a square enclosure, OpenFOAM ESI: blockMesh, buoyantSimpleFoam (fluid at rest, g = 0) driving fvDOM.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+buoyantSimpleFoam > log.solver 2>&1
+postProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+echo "wall radiative flux: field qr in the last time directory (negative = absorbed by the wall); tools/plot_l3p05.py"

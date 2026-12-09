@@ -1,0 +1,52 @@
+---
+problem: L5-P02
+check:
+  - {key: v_max, value: 0.2417, tolerance: 0.03, mode: rel, note: "FEATFLOW bubble benchmark case 1, TP2D finest level (file c1g1l7)"}
+  - {key: y_c_t3, value: 1.0813, tolerance: 0.02, mode: rel, note: "FEATFLOW bubble benchmark case 1, TP2D finest level (file c1g1l7)"}
+  - {key: c_min, value: 0.9012, tolerance: 0.03, mode: rel, note: "FEATFLOW bubble benchmark case 1, TP2D finest level (file c1g1l7)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference values are computed from the benchmark quantity files on the FEATFLOW bubble benchmark page: one file per group and mesh level, with time, bubble area, circularity, centre of mass and rise velocity. The finest level of each of the three groups is used, and each extremum is located by a parabola through the three points around it. The graded values are those of TP2D (TU Dortmund, level 7); the other two groups agree to 0.2 % on rise velocity and circularity and 0.13 % on y<sub>c</sub>.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): interFoam (algebraic VOF with interface compression, MULES), meshes 40 × 80, 80 × 160 and 160 × 320 (10, 20 and 40 cells across the bubble radius), maxCo 0.2 and Δt ≤ 0.002 / N (capillary limit). Area, y<sub>c</sub> and v<sub>c</sub> at every step from function objects; circularity from the 0.5 contour of the volume fraction written every 0.02, by `tools/plot_l5p02.py`.
+
+<CsvTable src="L5/P02-rising-bubble/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'Min circularity', 'Time of min', 'Max rise velocity', 'Time of max', 'y_c at t = 3']} />
+
+<CsvTable src="L5/P02-rising-bubble/data/gci_esi-v2412.csv" headers={['Quantity', 'Reference', '40 × 80', '80 × 160', '160 × 320', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **The runs pass, but they do not converge to the benchmark.** The maximum rise velocity is 2.0–2.3 % low on all three meshes and does not move towards 0.2417 as the mesh is refined (the three values even oscillate). y<sub>c</sub> at t = 3 is 1.0–1.5 % low and the circularity minimum 0.5–0.9 % low; both move slowly towards the reference.
+- **The deficit is not a time-step or advection-scheme effect.** Checks on the coarse mesh (not tabulated): a 4 times smaller time step, three outer correctors per step, and the geometric VOF solver interIsoFoam all give the same maximum velocity within 0.15 %. The velocity agrees with the benchmark up to t = 0.02 and falls behind from about t = 0.05, as the interface begins to matter. The cause has not been found; treat it as an open question, not as a property of VOF in general.
+- **For comparison**, a published OpenFOAM solver with a sharper interface and pressure-jump treatment deviates from the same benchmark by +0.1 to +0.6 % on the maximum rise velocity, +0.6 % on y<sub>c</sub>(3) and +2 % on the circularity minimum (Source 2, Table 6), so a few per cent is a realistic size for VOF errors here.
+- **The GCI is small (below 0.3 %) and still misleading:** it measures how much the answer changes with the mesh, not how far it is from the truth. This is the point of the problem.
+
+<Figure src="L5/P02-rising-bubble/fig/l5p02-velocity.svg" alt="Rise velocity against time: all curves rise from zero to a maximum near t = 0.92, fall, and level off. The benchmark peaks at 0.242 and ends at 0.194; the three interFoam curves lie close together, slightly below, peaking near 0.236 and ending near 0.186." caption="Fig. L5P02-1. Rise velocity of the bubble on the three meshes and the benchmark (TP2D, finest level)." />
+
+<Figure src="L5/P02-rising-bubble/fig/l5p02-centre.svg" alt="Height of the centre of mass against time, rising from 0.5 to about 1.08 at t = 3; the interFoam curves fall slightly below the benchmark towards the end." caption="Fig. L5P02-2. Centre of mass y_c." />
+
+<Figure src="L5/P02-rising-bubble/fig/l5p02-circularity.svg" alt="Circularity against time: 1 until about t = 0.6, falling to a minimum near t = 1.9 (benchmark 0.901, interFoam 0.893 to 0.897) and rising again to about 0.92 (benchmark) or 0.91 (interFoam) at t = 3." caption="Fig. L5P02-3. Circularity. The interFoam values start at 0.997, not 1: the 0.5 contour of a volume fraction on a square mesh is slightly longer than the circle." />
+
+<Figure src="L5/P02-rising-bubble/fig/l5p02-shape.svg" alt="Bubble outline at t = 3 on the three meshes, nearly identical: a cap with a rounded top near y = 1.27 and a flatter bottom near y = 0.91, about 0.7 wide." caption="Fig. L5P02-4. Bubble shape (contour of volume fraction 0.5) at t = 3." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The benchmark codes are accurate to about 0.2 %, but they are specialised finite-element codes with a sharp interface. A finite-volume VOF model smears the interface over a few cells and computes the curvature from a smeared field; Source 2 shows deviations of up to 2 % on circularity even with improved methods, and standard interFoam here is 2.3 % low on the maximum rise velocity. The bands (3 %, 2 %, 3 %) allow for that while still catching the common set-up errors: wrong density or viscosity ratio, surface tension missing (much stronger deformation), the side walls set to no slip, or a time step above the capillary limit (the interface can develop wiggles).
+
+</div>
+
+## Sources
+
+1. FEATFLOW 2D bubble benchmark: [configuration](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/bubble/bubble_configurations.html), [definitions of the quantities](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/bubble/bubble_verification.html) and [reference data files](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/bubble/bubble_reference.html) (opened and downloaded 2026-12-09). The benchmark paper (Hysing et al., *Int. J. Numer. Meth. Fluids* 60, 2009) was not opened. The data files are not redistributed in the downloads; get them from the page.
+2. A. E. Saufi, O. Desjardins, A. Cuoci (2020, preprint), An accurate methodology for surface tension modeling in OpenFOAM, [arXiv:2005.02865](https://arxiv.org/abs/2005.02865), Table 6 (opened 2026-12-09 through a text summary).
+3. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

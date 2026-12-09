@@ -1,0 +1,7 @@
+Fluid resistance per channel H/(3k),5.555556e-03,m² K/W
+Wall resistance t/k_w,1.333333e-04,m² K/W
+Overall coefficient U,88.9328,W/(m² K)
+Interface temperature ratio theta,0.505929,–
+Capacity rate per channel C = rho cp u H,40.0,W/(m K) per metre of depth
+NTU = U L / C,2.223320,–
+Ideal effectiveness NTU/(1 + NTU),0.689761,–

@@ -1,0 +1,13 @@
+#!/bin/sh
+# L6-P02 T-junction, OpenFOAM ESI: simpleFoam for the flow, then scalarTransportFoam for the mass fraction T on the same flux.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+simpleFoam > log.simpleFoam 2>&1
+t=$(foamListTimes -latestTime 2>/dev/null | tail -1)
+cp 0/T "$t/T"                                   # start the scalar from the converged flow
+scalarTransportFoam > log.scalarTransportFoam 2>&1   # startFrom latestTime: reads U and phi of the flow
+postProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+grep "converged in" log.simpleFoam log.scalarTransportFoam
+# outlet averages (mass-weighted and area-weighted) from the written phi, T and face centres: tools/plot_l6p02.py

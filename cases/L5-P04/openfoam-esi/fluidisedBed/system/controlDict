@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     twoPhaseEulerFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         30;
+deltaT          1e-3;
+adjustTimeStep  yes;
+maxCo           0.25;
+maxDeltaT       2e-3;       // tools/run_l5p04.sh scales it with the mesh
+
+writeControl    adjustableRunTime;
+writeInterval   0.5;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable yes;
+
+functions
+{
+    pIn             // p on the inlet and outlet: bed pressure drop = p_in - p_out - rho_water g (0.6 m)
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   20;
+        log             false;
+        regionType      patch;
+        name            inlet;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+    }
+    pOut
+    {
+        $pIn;
+        name            outlet;
+    }
+    solids          // solid volume per unit area (check of mass conservation) and bed height moments
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   20;
+        log             false;
+        regionType      all;
+        operation       volIntegrate;
+        fields          (alpha.particles);
+        writeFields     false;
+    }
+}
+
+// ************************************************************************* //

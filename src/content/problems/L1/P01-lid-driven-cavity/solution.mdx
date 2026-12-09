@@ -1,0 +1,417 @@
+---
+problem: L1-P01
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import Collapse from '../../../../components/Collapse.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help page linked in the row; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help: confirm it on your screen.</p>
+
+## Pre-analysis
+
+Fill rows 1–5 of the [case sheet](../../../methods/case-sheet/) before opening any software.
+
+### Regime
+
+<TryFirst title="Work out Re, the regime and what fixes the pressure level, then reveal">
+
+- Re = UL/ν = 1·1/0.01 = **100**, and 1·1/0.001 = **1000**. Two-dimensional cavity flow stays steady and laminar to Re of several thousand; the first instability (a Hopf bifurcation) is reported near Re ≈ 8000 (Auteri, Parolini & Quartapelle, *J. Comput. Phys.* 183, 2002). So: **laminar, steady, no turbulence model.**
+- **Incompressible:** velocities of order 1 m/s and no compressibility specified. Use constant density.
+- **2D:** the problem is defined as planar. A real 3D cavity has end-wall effects and Taylor–Görtler-like cells, which is a different benchmark.
+- **No inlet or outlet:** no pressure boundary condition anywhere, so the pressure level is undetermined. Fluent fixes it at a reference pressure location; OpenFOAM uses `pRefCell` / `pRefValue`. Only pressure differences have meaning.
+- **Corner singularities:** at the two top corners u jumps from 1 (lid) to 0 (side wall). The exact solution has infinite vorticity there. Every code handles this approximately, which is why refinement near the top corners matters and why results converge more slowly at Re = 1000.
+
+</TryFirst>
+
+### Expected flow and hand estimates
+
+<TryFirst title="Estimate the lid shear-layer thickness and the mesh you need, then reveal">
+
+- One large clockwise vortex whose centre sits above and right of the cavity centre at Re = 100 and moves towards the centre as Re grows; small counter-rotating eddies in the bottom corners, growing with Re.
+- Shear-layer thickness under the lid: $\delta \approx L/\sqrt{Re}$ ≈ 0.10 L (Re = 100) and ≈ 0.032 L (Re = 1000). With 4–5 cells across the layer for a second-order scheme, $h \lesssim$ 0.006–0.008 L at Re = 1000, so a uniform mesh of at least about **128 × 128**. At Re = 100, 64 × 64 is already adequate.
+- The pilot runs confirm it: at Re = 1000 the 64² error against the spectral solution is about 4× the 128² error, as expected for a second-order scheme. Against Ghia, 64² only just stays inside the ±0.02 band; 128² is comfortably inside.
+- Order of the answer: the strongest return flow on x = 0.5 is roughly 20–40% of U, near the bottom (umin ≈ −0.21 at Re = 100 and −0.39 at Re = 1000).
+
+</TryFirst>
+
+### Domain, boundary conditions and mesh plan
+
+| Boundary | Physical condition | Fluent | OpenFOAM U / p | Reason |
+|---|---|---|---|---|
+| Top (lid) | u = 1, v = 0 | Wall, Moving Wall, translational, 1 m/s, direction (1, 0) | `fixedValue (1 0 0)` / `zeroGradient` | Tangential motion and no flow through it: a wall, not an inlet |
+| Sides, bottom | u = v = 0 | Wall, Stationary, No Slip | `noSlip` / `zeroGradient` | Solid, impermeable |
+| Front/back (OpenFOAM only) | 2D | – (native 2D mesh) | `empty` | OpenFOAM meshes are always 3D; `empty` makes them 2D |
+
+Mesh plan: uniform quadrilaterals, N × N with N = 64, 128 and 256 (refinement ratio r = 2, as the GCI method needs). Cells are perfectly orthogonal with aspect ratio 1, so mesh quality is not an issue. Wall clustering would improve accuracy per cell (a what-if below), but the uniform mesh keeps the study clean.
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-mesh.svg" alt="Uniform 32 by 32 quadrilateral mesh of the unit square, read from the downloadable Fluent mesh file; the lid edge is highlighted in orange." width={420} caption="Fig. P01-5. Uniform mesh (32² shown so the lines are visible), drawn from cavity_32x32.msh. Orange: lid." />
+
+## Fluent 2025 R2 solution
+
+Steps follow the Fluent Outline tree. Track C starts at F3.
+
+### F0 · Plan the session
+
+Do Re = 100 first on the 64² mesh: it converges in seconds. Save it as `P01_Re100_N64.cas.h5`. Make the other runs by changing only the viscosity (Re) or reading a new mesh (<MenuPath path="File > Read > Mesh…" /> replaces the mesh and keeps your setup if the zone names are the same; check the boundary conditions afterwards).
+
+### F1 · Geometry (Track A)
+
+**Route 1 (recommended): Workbench + Ansys Meshing.**
+
+1. Workbench › drag a Fluid Flow (Fluent) system onto the Project Schematic.
+2. Before opening any geometry tool: right-click the Geometry cell › Properties › Advanced Geometry Options › **Analysis Type = 2D**. If you skip this, the surface is not passed to the mesher as 2D. (help ✓, 2D analyses)
+3. Right-click Geometry › Import Geometry › Browse › `cavity_1m_square_XYplane.step`, or draw a 1 m × 1 m rectangle on the XY plane in Discovery and make it a surface.
+4. The surface must lie in the XY plane at z = 0 with no z-extent; Fluent 2D is hard-wired to the XY plane. (For axisymmetric cases later: the axis is the x-axis and the geometry must be at y ≥ 0.)
+
+**Route 2: Fluent Meshing, 2D Meshing workflow.** Its Load CAD Geometry task accepts `.dsco .agdb .fmd .pmdb .scdoc .scdocx .sat .sab .x_t .x_b`, but not STEP. Open the STEP in Discovery, name the edges `lid` and `walls`, save as `.dsco` and load that. (help ✓, 2D Meshing workflow)
+
+### F2 · Mesh (Tracks A, B)
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Named Selections (edges) | Any name | **lid** (top edge); **walls** (other 3 edges) | Fluent creates one boundary zone per named selection, so name now and you never retype BCs. Unnamed edges merge into one default wall zone, which cannot hold two different BCs. Lower case without spaces is the safe convention. | check |
+| Mesh method on the surface | Default (quad-dominant/tri), Face Meshing (mapped) | **Face Meshing (mapped)** | A four-sided face can be meshed as a perfect structured grid. Mapped meshing guarantees it; the default may insert triangles. | check (2025 R1 help) |
+| Edge Sizing (all 4 edges) › Type | Element Size, Number of Divisions | **Number of Divisions = 64 / 128 / 256** | Exact control of N for the mesh study. Element Size 1/N gives the same result but divisions are explicit. | check |
+| › Behavior | Soft, Hard | **Hard** | Hard makes the mesher honour the division count. With mapped faces, opposite edges must carry equal counts. | check |
+| › Bias Type | No Bias, one-sided, two-sided… | **No Bias** | Uniform spacing keeps the study comparable with Ghia's uniform grid. What-if: a two-sided bias with factor 3–5 clusters cells at the walls. | check |
+| Check: Statistics | – | **N = 128: 16 641 nodes, 16 384 elements** | (N+1)² nodes, N² cells. Any other count means sizing was not honoured. | – |
+
+Update the Mesh cell, then double-click Setup. In the 2D Meshing workflow (Route 2) the equivalent controls are Define Global Sizing, Add Local Sizing › Edge Size (needs named edges) and Generate the Surface Mesh, followed by Write 2D Mesh. The workflow gives a quad-dominant mesh, not necessarily a perfectly structured one; your numbers will differ slightly from the uniform-grid key.
+
+### F3 · Launch Fluent and read the mesh (Track C starts here)
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Launcher › Dimension | 2D, 3D | **2D** | The mesh is 2D. A 2D mesh cannot be read by the 3D solver through File › Read. | help ✓ launcher |
+| › Double Precision | off (default), on | **on** | Residuals down to 10⁻⁶ and extrapolation at the 4th–5th significant digit. Single precision can stall near round-off. Cost here is negligible. | help ✓ |
+| › Solver Processes | 1 … cores | **1–4** | 16 k cells is tiny; parallel overhead dominates beyond a few cores. | help ✓ |
+| File › Read › Mesh… | – | **cavity_128x128.msh** | Track C only. Workbench users skip this step. | help ✓ |
+
+### F4 · General
+
+<MenuPath path="Setup > General" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Mesh › Scale… | Mesh Was Created In: m, mm, … | **Check the Domain Extents read 0–1 m** | The meshes are in metres. A mesh made in mm would be 1000× too big and Re wrong by 1000×. Always check extents first. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Mesh › Check | – | **Run it** | No negative volumes or left-handed faces. Minimum volume = h² (6.1×10⁻⁵ m² for 128²). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Mesh › Report Quality | – | **Run it** | Orthogonal quality = 1 and aspect ratio = 1: a perfect mesh. Learn what perfect looks like, so later meshes have a baseline. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Solver › Type | Pressure-Based, Density-Based | **Pressure-Based** | Incompressible flow. The density-based solver is meant for compressible, high-speed flow; at Mach ≈ 0 it needs preconditioning and is slower. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| › Velocity Formulation | Absolute, Relative | **Absolute** | Relative matters only with rotating reference frames (MRF), later in the course. | same |
+| Time | Steady, Transient | **Steady** | The flow is steady for Re ≤ ~8000 in 2D. Transient to steady state also works but costs more. | same |
+| 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Planar** | Cartesian 2D. Axisymmetric would treat y as radius: different physics. | same |
+| Gravity | off, on | **off** | Constant density and no free surface: gravity only adds a hydrostatic pressure. | same |
+
+### F5 · Models
+
+<MenuPath path="Setup > Models" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Viscous › Model | Inviscid, Laminar, Spalart-Allmaras, k-epsilon, k-omega, Transition k-kl-omega, Transition SST, Reynolds Stress, SAS, DES, LES | **Laminar** | Re ≤ 1000 and steady, so laminar is the exact physics. A turbulence model would add eddy viscosity that does not exist and smear the solution. Inviscid would remove the viscosity that drives the flow. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html#flu_ug_Viscous_Model) |
+| Energy | off, on | **off** | Isothermal with constant properties: temperature does not affect the flow. In heat-transfer problems this is the first switch you flip. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Everything else | Multiphase, Radiation, Species, DPM, … | **off** | Not in the physics. | same |
+
+### F6 · Materials and cell zone
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Materials › Fluid › air › Create/Edit | Edit air, or create a new material | **Name: cavity-fluid; Density: constant 1; Viscosity: constant 0.01 (Re 100) or 0.001 (Re 1000); Change/Create, answer No to overwriting air** | Fluent asks for dynamic viscosity μ [kg/(m·s)]. With ρ = 1, μ and ν have the same number. In later problems ρ ≠ 1, and entering ν by mistake changes Re by a factor of ρ: a classic error. A named material keeps the case self-documenting. | check (labels) |
+| Cell Zone Conditions › fluid › Material Name | air, cavity-fluid | **cavity-fluid** | Creating a material does not assign it. Forgetting this leaves the zone as air (ρ = 1.225, μ = 1.79×10⁻⁵), so Re ≈ 68 000 and the run will not converge to a steady state. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+| Operating Conditions › Operating Pressure | default 101325 Pa | **leave** | No effect for incompressible constant-density flow. Fluent solves gauge pressure. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+| › Reference Pressure Location | a point in the domain | **leave default (origin corner)** | With no pressure boundary, gauge pressure is pinned to 0 at this point. Velocities do not depend on it. When comparing pressure between codes, subtract the value at the same point first. | same |
+
+### F7 · Boundary conditions
+
+<MenuPath path="Setup > Boundary Conditions" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| lid › Type | wall, velocity-inlet, symmetry, … | **wall** | Not velocity-inlet. An inlet pushes mass through the boundary; the lid only drags fluid along it. A velocity-inlet with direction (1, 0) on a horizontal boundary gives zero normal flux and seems to work, but the type is physically wrong and breaks as soon as anything changes. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| Wall › Momentum › Wall Motion | Stationary Wall, Moving Wall | **Moving Wall** | The lid moves. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
+| › Motion | Relative to Adjacent Cell Zone / Absolute; Translational / Rotational / Components | **Absolute, Translational** | The cell zone is stationary, so Absolute and Relative agree here. Absolute states intent and stays correct if you later add a moving reference frame. | same |
+| › Speed, Direction | m/s; X, Y components | **1; (1, 0)** | U = 1 m/s in +x. Fluent normalises the direction vector. | same |
+| › Shear Condition | No Slip, Specified Shear, Marangoni Stress | **No Slip** | Viscous fluid at a solid wall. Specified Shear is for free surfaces or prescribed stress. | same |
+| walls | Stationary Wall, No Slip | **defaults** | Fixed solid walls. | same |
+| interior-fluid | interior | **leave** | Internal faces, not a boundary. Never change it. | – |
+
+### F8 · Solution methods
+
+<MenuPath path="Solution > Methods" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Pressure-Velocity Coupling › Scheme | SIMPLE, SIMPLEC, PISO, Coupled | **Coupled** | Solves momentum and continuity together: robust and fast for steady incompressible flow at the cost of memory, irrelevant at 16 k cells. SIMPLE or SIMPLEC also converge and are a good what-if; PISO is designed for transient runs. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_uns_solve_pvel_1.html) |
+| Flux Type | Rhie-Chow: distance based / momentum based; Auto Select | **leave Auto Select** | No reason to override on a uniform mesh. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+| Spatial Discretization › Gradient | Green-Gauss Cell Based, Green-Gauss Node Based, Least Squares Cell Based | **Least Squares Cell Based** | The default: accurate on any cell shape. On this perfect mesh all three agree closely; Node Based matters more on skewed tet meshes. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_choose_disc.html) |
+| › Pressure | Standard, PRESTO!, Linear, Second Order, Body Force Weighted, Modified Body Force Weighted | **Second Order** | Second-order interpolation of pressure to faces. PRESTO! suits strong swirl or curvature and is a valid alternative. Body-force options are for buoyancy, which is absent. | same |
+| › Momentum | First Order Upwind, Second Order Upwind, QUICK, Third-Order MUSCL | **Second Order Upwind** | The GCI analysis assumes a second-order scheme. Never First Order for results: on 128² at Re = 1000 first-order upwind is about 13× less accurate (see Mistakes). QUICK suits structured quads and is a good what-if. | same |
+| Pseudo Time Method | off, Local Time Step, Global Time Step | **Global Time Step (default with Coupled)** | Pseudo-transient relaxation stabilises the coupled solver. Local Time Step belongs to the segregated solvers. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_pseudo.html) |
+| Warped-Face Gradient Correction, High Order Term Relaxation | off/on | **off** | For poor-quality 3D meshes or difficult convergence. Not needed on a perfect mesh. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+
+### F9 · Controls, monitors and convergence
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Solution Controls › Pseudo Time Explicit Relaxation Factors | numbers | **defaults** | The help advises starting from defaults and lowering them only if the run diverges. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_conv_stab.html) |
+| Monitors › Residual › Absolute Criteria | default 0.001 for each equation | **1e-6 for continuity, x-velocity, y-velocity** | The default stops far too early for a benchmark: in the OpenFOAM test, stopping at residual 10⁻³ gave a 7× larger error than the converged run. Fluent's scaled residuals are not identical to OpenFOAM's, but the lesson transfers. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_monitor.html) |
+| › Convergence Criterion | absolute, relative, relative or absolute, none | **absolute (default)** | Fine with the tighter 10⁻⁶ value. | same |
+| Report Definitions › New › Surface Report › Facet Minimum | field, surface | **X Velocity on line x05 (create the line first, F11), Report Plot on** | Residuals alone do not prove convergence. Watch the quantity you will report: when umin stops changing in the 5th digit, you are done. | check (Facet Minimum) |
+
+### F10 · Initialise and run
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Initialization Method | Hybrid Initialization, Standard Initialization | **Standard, Compute from: all zones, all values 0** | The fluid starts at rest and the lid drives it: physical and robust. Hybrid is most useful with inlets and outlets; it also works here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_initialize.html) |
+| Run Calculation › Pseudo Time Settings | Time Step Method: Automatic / User-Specified; Length Scale Method: Conservative / Aggressive / User-Specified; Time Scale Factor | **Automatic, Conservative, factor 1** | The help notes the automatic step is often conservative; factors of 3–10 can speed convergence, and 0.1–0.3 help if it oscillates. Try 5 at Re = 1000 as a what-if. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_pseudo.html) |
+| Number of Iterations | integer | **3000** | An upper limit: the run stops when the residual criteria are met. Expect a few hundred iterations with Coupled (more at 256² and Re = 1000). | check |
+
+<div class="passbox">
+
+**Convergence check before post-processing:** (1) all residuals below 10⁻⁶; (2) the umin report flat; (3) Reports › Fluxes › Mass Flow Rate on all boundaries ≈ 0 (trivially true here, but make it a habit). Save as `.cas.h5` + `.dat.h5`.
+
+</div>
+
+### F11 · Post-processing and export
+
+| Task | Where | Settings | Notes | Doc |
+|---|---|---|---|---|
+| Centrelines | Results › Surface › Create › Line/Rake | Type Rake, 201 points. x05: (0.5, 0) → (0.5, 1). y05: (0, 0.5) → (1, 0.5) | A rake gives evenly spaced points, easy to compare with OpenFOAM's 201-point lines. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_UsingSurfaces.html) |
+| u along x = 0.5 | Results › Plots › XY Plot | Y Axis Function: Velocity… › X Velocity; Plot Direction X=0, Y=1; Position on Y Axis; Surfaces: x05 | Load File… → `ghia_u_Re100_for_fluent.xy` overlays Ghia's points (written as u, y pairs for this orientation). Tick Write to File to export your curve. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_graphics_plot.html) |
+| v along y = 0.5 | same | Y Velocity; Plot Direction X=1, Y=0; Position on X Axis; Surfaces: y05 | Load `ghia_v_Re…_for_fluent.xy` (x, v pairs). | same |
+| Streamlines | Results › Graphics › Contours | Contours of Velocity… › Stream Function; uncheck Filled; ~30 levels | Fluent's stream function is mass-based, so with ρ = 1 it equals ψ numerically. Its zero level is not documented as the wall, so report ψmin − ψwall (Surface Integrals: Facet Minimum / Facet Average). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_fvdefs.html) |
+| Vortex centre | Contours of Stream Function | Probe or zoom to the ψ extremum | Acceptable to ±h. For a sharper estimate, export Stream Function on a rake and fit a quadratic around the minimum. | – |
+| Vectors (optional) | Results › Graphics › Vectors | Velocity, Scale ~2, Skip 4 | Shows the corner eddies at Re = 1000. | check |
+
+### F12 · Mesh study
+
+Repeat on the 64², 128² and 256² meshes (read each mesh, re-check BCs, initialise, run). Tabulate ψmin, umin, vmax, vmin, then use `gci_celik2008.py` (in the reference-data download) or the hand formulas in the [GCI method page](../../../methods/gci/). Your Fluent numbers should match the answer key to roughly the GCI band. Small differences from OpenFOAM are expected because the schemes are not identical (Fluent Second Order Upwind vs OpenFOAM `linearUpwind`).
+
+## Fluent reference script
+
+<p class="notice">Pending. The journal that reproduces this setup is written and then run in batch mode on the owner's PC (workflow steps 5–6); its settings dump becomes the Track S checklist.</p>
+
+## OpenFOAM solution
+
+Install inside WSL Ubuntu from the official instructions and work in your Linux home folder (`~/run/…`), not under `/mnt/c/…`: file I/O through the Windows mount is much slower. See [installing OpenFOAM on Windows with WSL](../../../start/install-openfoam-wsl/).
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+**Case structure (openfoam.com, v2xxx)**
+
+| File | Contents | Purpose |
+|---|---|---|
+| `system/blockMeshDict` | one block, (128 128 1) cells | Geometry and mesh |
+| `0/U`, `0/p` | initial and boundary conditions | |
+| `constant/transportProperties` | `transportModel Newtonian; nu 0.01;` | ν = μ/ρ (incompressible solvers use kinematic quantities) |
+| `constant/turbulenceProperties` | `simulationType laminar;` | No turbulence model |
+| `system/controlDict` | `application simpleFoam;` | Steady incompressible solver |
+| `system/fvSchemes`, `fvSolution` | below | Discretisation; linear solvers and SIMPLE controls |
+
+**Commands**
+
+```sh
+blockMesh  > log.blockMesh  2>&1      # 128 x 128 uniform mesh
+checkMesh  > log.checkMesh  2>&1      # expect "Mesh OK", 16384 cells
+simpleFoam > log.simpleFoam 2>&1      # steady SIMPLEC, stops on residualControl
+postProcess -func sampleLines -latestTime   # centrelines, dictionary system/sampleLines
+foamLog log.simpleFoam                # residual history in ./logs
+grep "converged in" log.simpleFoam
+```
+
+**Test status:** run end to end, unchanged, with **OpenFOAM ESI v2412** on 2026-12-09 (all six meshes, `sampleLines` included): 128² converged in 1577 (Re 100) and 1430 (Re 1000) SIMPLEC iterations, the same as the pilot's v1912 runs, and the results reproduce the answer key (see the Answer key tab). A run on the newest release (v2606) on the owner's PC is still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org, v12–v14)**
+
+| File | Contents | Purpose |
+|---|---|---|
+| `system/blockMeshDict`, `0/U`, `0/p` | identical to ESI | |
+| `constant/physicalProperties` | `viscosityModel constant; nu 0.01;` | ν = μ/ρ |
+| `constant/momentumTransport` | `simulationType laminar;` | No turbulence model |
+| `system/controlDict` | `solver incompressibleFluid;` (for v12 also `application foamRun;`) | Steady incompressible solver module |
+| `system/fvSchemes`, `fvSolution` | identical for this case (plus a `pcorr` solver entry) | |
+
+**Commands**
+
+```sh
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun   > log.foamRun   2>&1
+foamPostProcess -func "graphUniform(start=(0.5 0 0.05), end=(0.5 1 0.05), nPoints=201, fields=(U))" -latestTime
+foamPostProcess -func "graphUniform(start=(0 0.5 0.05), end=(1 0.5 0.05), nPoints=201, fields=(U))" -latestTime
+grep "converged in" log.foamRun
+```
+
+**Test status:** not run yet. The files follow the v13/v14 `incompressibleFluid` tutorials keyword by keyword; treat them as untested until the owner's WSL run.
+
+Note on p: kinematic pressure p/ρ [m²/s²] in both flavours (dimensions `[0 2 -2 0 0 0 0]`). Foundation v14 writes dimensions by name; the numeric form is the long-standing syntax and is expected to read in v14.
+
+</Tab>
+</SoftwareTabs>
+
+### O2 · Mesh: system/blockMeshDict
+
+```cpp
+convertToMeters 1;
+vertices ( (0 0 0) (1 0 0) (1 1 0) (0 1 0)  (0 0 0.1) (1 0 0.1) (1 1 0.1) (0 1 0.1) );
+blocks   ( hex (0 1 2 3 4 5 6 7) (128 128 1) simpleGrading (1 1 1) );
+boundary
+(
+    lid          { type wall;  faces ( (3 7 6 2) ); }
+    walls        { type wall;  faces ( (0 4 7 3) (2 6 5 1) (1 5 4 0) ); }
+    frontAndBack { type empty; faces ( (0 3 2 1) (4 5 6 7) ); }
+);
+```
+
+| Entry | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Cells (Nx Ny Nz) | any | **(128 128 1)** | One cell in z plus empty front/back = 2D. Change to 64 or 256 for the study. | UG v14 §5.4 |
+| simpleGrading | uniform (1 1 1), or multi-grading | **(1 1 1)** | Uniform, like Ghia. What-if: ((0.5 0.5 4) (0.5 0.5 0.25)) in x and y clusters cells at both walls. | same |
+| Patch type | patch, wall, empty, symmetryPlane … | **wall for lid and walls; empty front/back** | `wall` tells wall-aware models and post-processing that it is a wall. `empty` removes the z-direction from the equations. | UG v14 §6 |
+| Face vertex order | – | **as written** | Each face's vertices are ordered so the normal points out of the block (right-hand rule). checkMesh reports a wrong order. | UG v14 §5.4 |
+
+### O3 · Boundary conditions: 0/U and 0/p
+
+```cpp
+// 0/U                                              // 0/p
+internalField uniform (0 0 0);                      internalField uniform 0;
+lid          { type fixedValue; value uniform (1 0 0); }   lid          { type zeroGradient; }
+walls        { type noSlip; }                       walls        { type zeroGradient; }
+frontAndBack { type empty; }                        frontAndBack { type empty; }
+```
+
+| Choice | Options | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Lid velocity | fixedValue, movingWallVelocity | **fixedValue (1 0 0)** | On a static mesh both are identical. `movingWallVelocity` also corrects the flux on moving meshes: the right habit for deforming walls later. | UG v14 §6 |
+| Fixed walls | noSlip, fixedValue (0 0 0) | **noSlip** | Same effect, self-describing. | same |
+| Pressure at walls | zeroGradient, fixedValue | **zeroGradient** | Walls do not set pressure. Fixing p on a wall over-constrains the problem; the level is set by pRefCell (O5). | same |
+
+### O4 · system/fvSchemes
+
+```cpp
+ddtSchemes      { default steadyState; }
+gradSchemes     { default Gauss linear; }
+divSchemes      { default none;
+                  div(phi,U) bounded Gauss linearUpwind grad(U);
+                  div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+laplacianSchemes { default Gauss linear corrected; }
+interpolationSchemes { default linear; }
+snGradSchemes   { default corrected; }
+```
+
+| Term | Options (common) | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| ddtSchemes | steadyState, Euler, backward, CrankNicolson | **steadyState** | Steady SIMPLE iterations. Euler with a transient solver (icoFoam / pimpleFoam) marches in time to the same steady state. | UG v14 §4.5 |
+| div(phi,U) | upwind, linearUpwind grad(U), limitedLinearV 1, LUST, linear | **bounded Gauss linearUpwind grad(U)** | Second-order upwind-biased, the closest analogue of Fluent's Second Order Upwind. `bounded` removes the ∇·φ U part that is non-zero before convergence, standard for steady runs. `upwind` is first-order (13× worse, see Mistakes). | same |
+| laplacianSchemes | Gauss linear corrected / uncorrected / limited 0.5 | **corrected** | The mesh is orthogonal, so the correction is zero here. Keep `corrected` as the safe default. | same |
+
+### O5 · system/fvSolution
+
+```cpp
+solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0.05; }
+    U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0.1; }
+}
+SIMPLE
+{
+    consistent yes;             // SIMPLEC
+    nNonOrthogonalCorrectors 0;
+    pRefCell 0; pRefValue 0;    // closed domain: pin the pressure level
+    residualControl { p 1e-6; U 1e-7; }
+}
+relaxationFactors { equations { U 0.9; } }
+```
+
+| Entry | Options | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| consistent | no (SIMPLE), yes (SIMPLEC) | **yes** | SIMPLEC tolerates large relaxation factors (U 0.9 with no explicit pressure relaxation) and converges in far fewer iterations. With plain SIMPLE use about p 0.3, U 0.7. | UG v14 §4.6 |
+| pRefCell / pRefValue | cell index + value, or pRefPoint | **cell 0, value 0** | No boundary fixes p, so the pressure equation is singular without a reference: the counterpart of Fluent's Reference Pressure Location. | same |
+| residualControl | per field | **p 10⁻⁶, U 10⁻⁷** | Stops the run when every field's initial residual is below its value. Tutorial defaults (10⁻²/10⁻³) are too loose for a benchmark. | same |
+| Linear solver tolerances | tolerance, relTol | **tight absolute, relTol 0.05–0.1** | An absolute tolerance looser than the residual target would stall convergence at that level. | same |
+
+### O6 · Run and post-process
+
+ψ and the vortex centre were computed from the cell-centre velocity field with a short Python script (midpoint integration of u in y, then a spline minimum). In ParaView (`touch case.foam`) use Stream Tracer, or read the vortex centre from where velocity magnitude is minimum near the core.
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-residuals.svg" alt="Initial residuals of Ux and p against SIMPLEC iteration for Re = 1000 on 128 squared: after a start-up transient both fall steadily on the log scale; the run stops at iteration 1430 when Ux drops below its 1e-7 target (p passed 1e-6 earlier)." caption="Fig. P01-6. OpenFOAM ESI v2412 residual history, Re = 1000, 128². Steady linear decay on the log scale after the start-up transient is the sign of a healthy steady run; the run stops at iteration 1430 when every residual is below its target." />
+
+## Verification and validation
+
+Mesh study on three uniform meshes with r = 2, GCI after Celik et al. (2008). Method and worked example: [GCI method page](../../../methods/gci/).
+
+<CsvTable src="L1/P01-lid-driven-cavity/data/key_quantities.csv" headers={['Re', 'Quantity', '64²', '128²', '256²', 'φext', 'p', 'GCI fine %']} />
+
+All observed orders lie between 1.7 and 2.5 with monotonic convergence: the solutions are in the asymptotic range and the second-order scheme behaves as expected. At Re = 1000 the order is slightly below 2, consistent with the corner singularities.
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-gci.svg" alt="psi_min against cell size for both Re: the values approach the Richardson-extrapolated point at h = 0; at Re = 1000 the extrapolated value sits on the Botella and Peyret line, while Ghia's value lies above it." caption="Fig. P01-7. ψmin against cell size. The dotted line joins the finest mesh to the Richardson value at h = 0. At Re = 1000 the extrapolated value coincides with the spectral reference." />
+
+**Validation summary** (max |Δ| over Ghia's 15 interior stations, pilot runs; the v2412 re-run gives the same picture, see the Answer key tab):
+
+<CsvTable src="L1/P01-lid-driven-cavity/data/validation_summary.csv" headers={['Mesh', 'Re 100, u', 'Re 100, v', 'Re 1000, u', 'Re 1000, v', 'Verdict']} />
+
+The Re = 1000 errors against Ghia stop falling below 128² (0.0055 → 0.0061 in u, 0.0105 → 0.0164 in v), while the errors against the spectral solution keep falling. This is the signature of Ghia's own grid error: a "better" simulation can look slightly worse against Ghia, which is why the pass band is set where it is.
+
+## Track S checklist
+
+<p class="notice">Pending: generated from the Fluent reference script's settings dump once it has run on the owner's PC. Until then, the Pick column of F3–F10 is the checklist.</p>
+
+## Mistakes and what-ifs
+
+**Measured consequences of common mistakes** (OpenFOAM, Re = 1000, 128², pilot runs):
+
+| Mistake | ψmin | max \|Δu\| vs Ghia | max \|Δv\| vs Ghia | What you would see |
+|---|---|---|---|---|
+| None (reference run) | −0.11828 | 0.0055 | 0.0105 | Matches the key |
+| First-order upwind for momentum | −0.10123 | 0.0732 | 0.0736 | Weaker vortex, flattened profiles: numerical diffusion acts like a lower Re. Even 128² looks like a coarse mesh. |
+| Stopped at residual 10⁻³ (258 iterations) | −0.11509 | 0.0392 | 0.0350 | Looks plausible but is unfinished: the flow is still spinning up. Only a monitor of a reported quantity reveals it. |
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-mistakes.svg" alt="Bar chart of the maximum velocity deviation from Ghia for three runs on the same 128 squared mesh: the reference run sits under the 0.02 pass band; first-order upwind and stopping at residual 1e-3 are far above it." caption="Fig. P01-8. Same mesh, same solver: one mistake each. Only the reference run is inside the pass band." />
+
+<Collapse title="Troubleshooting table">
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Workbench: "surface body invalid for 2D analysis", or the mesher shows no body | Analysis Type left at 3D, or surface not on the XY plane | Set Analysis Type = 2D before opening geometry; move the surface to z = 0 |
+| Results look turbulent or noisy; no convergence at Re "100" | Material not assigned (still air) or wrong viscosity | Cell Zone › Material Name; recompute Re = ρUL/μ from the values in the panel |
+| Vortex in the wrong direction | Lid direction (−1, 0), or the lid is the wrong edge | Display the mesh with zone labels; check the Direction vector |
+| Velocity profile 1000× off / Re wrong | Mesh in mm read as m | General › Scale; check Domain Extents |
+| Residuals stall at ~10⁻⁴ | Single precision; too tight a target; oscillating pseudo time step | Double precision; Time Scale Factor 0.3; check that the monitor is flat (it may already be converged) |
+| OpenFOAM: "Unable to set reference cell for field p" | Missing pRefCell / pRefValue in SIMPLE | Add them (O5) |
+| OpenFOAM: results 3D-looking or checkMesh errors | front/back not `empty`, or more than 1 cell in z | Patch type `empty`, cells (N N 1) |
+| Your profile matches Ghia except near the walls at Re 1000 | Expected: Ghia's own error | Compare with the Botella column |
+
+</Collapse>
+
+**What-if experiments** (predict first, then run):
+
+1. SIMPLE vs SIMPLEC vs Coupled (Fluent): same answer, different iteration counts. Prediction: Coupled needs the fewest iterations but the most time per iteration.
+2. QUICK and Third-Order MUSCL instead of Second Order Upwind: smaller error per mesh on uniform quads? Measure it with the GCI table.
+3. Wall-clustered mesh with the same 64² cell count (bias factor 4): does it beat uniform 128²?
+4. Transient start-up (Fluent Transient or OpenFOAM icoFoam / pimpleFoam): plot umin(t). How many lid-transit times L/U until steady at Re = 1000?
+5. Re = 3200 and 5000: Ghia lists data for these too (Tables I and II). How fine must the mesh be? Does the steady solver still converge?
+6. Turn on a turbulence model (k-ω SST) at Re = 1000. Prediction: the eddy viscosity damps the flow. This shows why the laminar/turbulent decision comes from Re, not from habit.
+
+## Practitioner results
+
+See the [Results tab](../results/).
+
+## References and doc links
+
+1. Ghia, Ghia & Shin (1982), [doi:10.1016/0021-9991(82)90058-4](https://doi.org/10.1016/0021-9991(82)90058-4).
+2. Botella & Peyret (1998), [doi:10.1016/S0045-7930(98)00002-4](https://doi.org/10.1016/S0045-7930(98)00002-4); values at Ghia's stations: [NaSt3DGP validation table](https://www.ins.uni-bonn.de/media/public/u/griebel/NaSt3DGP/applications.html).
+3. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).
+4. Auteri, Parolini & Quartapelle (2002), [doi:10.1006/jcph.2002.7145](https://doi.org/10.1006/jcph.2002.7145).
+5. Ansys Fluent 2025 R2 User's Guide (public help): task pages linked row by row above; the full list is in `project/05-fluent-doc-index.md`.
+6. OpenFOAM Foundation User Guide v14: doc.cfd.direct/openfoam/user-guide-v14 (blockMesh §5.4, boundary conditions §6, fvSchemes §4.5, fvSolution §4.6). ESI User Guide v2606: doc.openfoam.com/2606.
+
+Extra guided practice for this level (optional): the Cornell SimCafe fluids track on Ansys Innovation Space, free with downloadable meshes.

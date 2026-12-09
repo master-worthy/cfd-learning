@@ -1,0 +1,113 @@
+---
+problem: L5-P04
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Pressure drop
+
+<TryFirst title="Find the steady pressure drop across the column without using the drag law, then reveal">
+
+- Add the two phases' momentum equations: the drag is internal and cancels. With nothing moving in the steady bed except the water at constant flux, dp/dz = −(α<sub>d</sub>ρ<sub>d</sub> + α<sub>c</sub>ρ<sub>c</sub>) g: the pressure carries the weight of the mixture.
+- Integrate over the column: p<sub>in</sub> − p<sub>out</sub> = ρ<sub>c</sub> g × 0.6 m + (ρ<sub>d</sub> − ρ<sub>c</sub>) g × 0.12 m. The second term is the bed's buoyant weight per unit area: **1500 × 9.81 × 0.12 = 1765.8 Pa**, whatever the drag law and the bed height.
+- A small correction: the water's momentum flux ρ<sub>c</sub>U<sub>0</sub>²/α<sub>c</sub> is higher inside the bed than above it. That changes the measured value by ρ<sub>c</sub>U<sub>0</sub>²(1 − 1/α<sub>c</sub>) = −0.84 Pa (0.05 %).
+
+</TryFirst>
+
+### Solid fraction and bed height
+
+<TryFirst title="Use the particle momentum equation to find the solid fraction, then reveal">
+
+- Particles at rest: 0 = −α<sub>d</sub> dp/dz − α<sub>d</sub>ρ<sub>d</sub>g + K u<sub>c</sub>, with u<sub>c</sub> = U<sub>0</sub>/α<sub>c</sub>. Put in dp/dz from above: K U<sub>0</sub>/α<sub>c</sub> = α<sub>d</sub> α<sub>c</sub> (ρ<sub>d</sub> − ρ<sub>c</sub>) g. (Drag balances weight less buoyancy, where buoyancy comes from the mixture's pressure gradient, not the water's alone.)
+- In K the slip Reynolds number is Re<sub>s</sub> = α<sub>c</sub> ρ<sub>c</sub> d (U<sub>0</sub>/α<sub>c</sub>)/μ<sub>c</sub> = ρ<sub>c</sub> d U<sub>0</sub>/μ<sub>c</sub> = 40: it does not depend on α<sub>c</sub>. So C<sub>D</sub>Re<sub>s</sub> = 24(1 + 0.15 × 40<sup>0.687</sup>) = 69.386.
+- Then α<sub>c</sub><sup>4.65</sup> = ¾ (C<sub>D</sub>Re<sub>s</sub>) μ<sub>c</sub> U<sub>0</sub> / ((ρ<sub>d</sub> − ρ<sub>c</sub>) g d²) = 0.14145, so **α<sub>c</sub> = 0.6567, α<sub>d</sub> = 0.3433**. (This is the Richardson–Zaki form U<sub>0</sub> ∝ α<sub>c</sub><sup>4.65</sup>.)
+- Bed height: 0.12 / 0.3433 = **0.3495 m**.
+
+</TryFirst>
+
+### Start-up
+
+<TryFirst title="Predict how the bed height grows with time, then reveal">
+
+- The same balance at solid fraction 0.6 gives the relative water flux that just carries a packed layer: U<sub>p0</sub> = 0.00727 m/s. The supplied 0.04 m/s is more, so the packed layer is lifted as a block (a plug).
+- The plug's drag must stay equal to its weight, so the water moves through it at U<sub>p0</sub> relative to it. Total volume flux is U<sub>0</sub> everywhere (both phases are incompressible), so the plug rises at V = U<sub>0</sub> − U<sub>p0</sub> = **0.0327 m/s**. The bed surface rises in a straight line.
+- Under the plug a fluidised layer at α<sub>d</sub> = 0.3433 builds up. Solid conservation across the plug's lower edge: it climbs at s = 0.6 V / (0.6 − 0.3433) = 0.0765 m/s. It catches the plug's top at t = 0.2 / (s − V) = **4.57 s**, when the height is 0.2 + 0.0327 × 4.57 = 0.3495 m, the steady value.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `column_60cells.msh` (zones **inlet**, **outlet**, **walls**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Steady / Transient | **Transient** | The start-up is part of the answer. | check |
+| General › Gravity | on | **on, y = −9.81 m/s²** | | check |
+| Models › Multiphase | VOF / Mixture / Eulerian | **Eulerian, 2 phases** | Mixture would also work for the steady bed; Eulerian is the point of the exercise. | check |
+| Phases | primary, secondary | **primary: water; secondary: glass (ρ 2500), Granular, diameter 0.001 m, Packing Limit 0.62** | | check |
+| Phase Interaction › Drag | schiller-naumann / wen-yu / gidaspow / syamlal-obrien ... | **wen-yu** | The answer key is exact for this law. Gidaspow switches to Ergun above solid fraction 0.2 and gives a different bed. | check |
+| Models › Viscous | Laminar | **Laminar** | | check |
+| Secondary phase › Granular Viscosity, Bulk Viscosity, Frictional Viscosity | constant / models | **as small as the solver allows; no frictional viscosity** | The exact solution has no particle stresses; they matter only at the packing limit. | check |
+| inlet | Velocity Inlet, per phase | **water 0.04 m/s; glass 0 m/s, volume fraction 0** | | check |
+| outlet | Pressure Outlet | **0 Pa gauge; backflow glass volume fraction 0** | | check |
+| walls | Wall › Shear Condition, per phase | **Specified Shear 0** | 1D column, no wall friction. | check |
+| Initialization › Patch | Volume fraction, glass | **0.6 in a region y < 0.2 m** | Packed bed. | check |
+| Run Calculation | Time Step Size | **0.001 s, 15 s** | | check |
+| Report Definitions | Area-Weighted Average Static Pressure on inlet and outlet; Volume fraction along the column | **every step / at 0.5 s intervals** | Pressure drop and bed height. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `fluidisedBed` (60 cells along the column):
+
+| File | Content |
+|---|---|
+| `constant/phaseProperties` | phases `particles` (d = 1 mm, `alphaMax 0.62`) and `water`; `blending none` with water continuous; drag `WenYu` with no swarm correction; virtual mass 0.5 (it only matters during the start-up) |
+| `constant/turbulenceProperties.particles` | `phasePressure`: a particle pressure that grows steeply near 0.62 and is negligible below about 0.55; no particle viscosity |
+| `constant/turbulenceProperties.water` | laminar |
+| `system/setFieldsDict` | `alpha.particles` 0.6 for y < 0.2 m |
+| `0.orig/U.water` | `interstitialInletVelocity` with superficial 0.04 m/s at the inlet; `pressureInletOutletVelocity` at the outlet; `slip` on the side walls |
+| `0.orig/U.particles` | 0 at the inlet and outlet (no beads enter or leave), `slip` on the side walls |
+| `system/controlDict` | 30 s, Courant number 0.25; `surfaceFieldValue` of p on inlet and outlet |
+
+```sh
+./Allrun    # blockMesh, setFields, twoPhaseEulerFoam
+```
+
+`tools/run_l5p04.sh` runs the three meshes on the Answer key tab; `tools/run_l5p04.sh <N>` runs one. `tools/plot_l5p04.py` makes the tables and figures.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Drag law left at the default (Schiller–Naumann) | A much denser bed: the drag has no α<sub>c</sub> correction for crowding | Wen–Yu (or the law you are testing) |
+| Inlet velocity given as the interstitial velocity | Too little water: the bed expands less | Superficial 0.04 m/s (OpenFOAM `interstitialInletVelocity` divides by α<sub>c</sub>) |
+| Beads allowed to leave through the outlet | Solid volume falls; pressure drop drifts down | No particle outflow, or a column tall enough |
+| Pressure drop taken without removing the water's hydrostatic head | 7651 Pa instead of 1765 | Subtract ρ<sub>c</sub> g × 0.6 m |
+
+**What-if experiments** (predict first, then run):
+
+1. Double the water velocity. Does the bed reach the top of the column? (Use the α<sub>c</sub><sup>4.65</sup> formula.)
+2. Make the column 2D, 0.2 m wide with 20 cells across. Does the bed stay uniform, or do voidage waves and bubbles appear?
+3. Switch the drag law to Gidaspow. Which deliverable changes, and which cannot change?

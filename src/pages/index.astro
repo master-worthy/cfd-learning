@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalogue, getProblems, trackInfo } from '../lib/problems';
+import { getCollection } from 'astro:content';
+import { url, problemUrl } from '../lib/url';
+
+const levels = await getCatalogue();
+const built = await getProblems();
+const total = levels.filter((l) => l.key !== 'CERT').reduce((n, l) => n + l.problems.length, 0);
+const latest = [...built].sort((a, b) => +(b.data.added ?? 0) - +(a.data.added ?? 0)).slice(0, 3);
+const results = (await getCollection('results')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 2);
+const learn = [
+  'Frame any flow: steady or transient, 2D or 3D, domain extent',
+  'Choose boundary conditions and know why',
+  'Mesh to a target cell size or y+',
+  'Pick physics models and solver settings with reasons',
+  'Judge convergence from residuals, monitors and imbalances',
+  'Verify with a mesh study and GCI, validate against data',
+];
+const figs = import.meta.glob<{ src: string; width: number; height: number }>('/src/content/problems/L1/P01-lid-driven-cavity/fig/p01-streamlines.svg', { eager: true, import: 'default' });
+const hero = Object.values(figs)[0];
+const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.map((p) => p.id)).join(',');
+---
+<BaseLayout title="CFD Learning" section="home">
+  <section class="hero">
+    <div class="wrap">
+      <h1>CFD Learning: Fluent and OpenFOAM practice, with answer keys</h1>
+      <p>Well-posed problems, ready geometry and meshes, answer keys from published benchmarks, and step-by-step solutions that explain the reason behind every setting.</p>
+      <p>I built this for my own practice. It's public because it might help you too. Take it slow, one problem at a time.</p>
+      <p class="meta">{total} problems in 6 levels · 4 certification problems · Fluent 2025 R2 · OpenFOAM ESI and Foundation</p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <a class="btn btn-primary" style="background:#fff;color:var(--navy);border-color:#fff" href={problemUrl('L1-P01')}>Start with P01</a>
+        <a class="btn" style="color:#fff;border-color:#9fb3d1" href={url('/practice/')}>Browse problems</a>
+      </p>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="home-grid">
+      <main id="content" style="display:flex;flex-direction:column;gap:30px;min-width:0" data-pagefind-body>
+        <section class="card">
+          <h2>What you'll be able to do</h2>
+          <ul class="learn-list">
+            {learn.map((x) => <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0f2f57" stroke-width="2.5"><path d="m5 12 5 5 9-10" /></svg><span>{x}</span></li>)}
+          </ul>
+        </section>
+
+        <section>
+          <h2 style="margin-top:0">How to practise</h2>
+          <div class="grid-auto">
+            {Object.entries(trackInfo).map(([k, t]) => <div class="card"><b style="color:var(--navy)">{t.name}</b><p style="margin:.3rem 0 0;font-size:14px;color:var(--ink-2)">From {t.from}: {t.practises}.</p></div>)}
+          </div>
+          <p class="muted" style="font-size:14px">Do a full run (A or C) at least once for every new kind of physics, and use Track S for quick repetition. <a href={url('/start/tracks/')}>More on tracks</a>.</p>
+        </section>
+
+        <section>
+          <h2 style="margin-top:0">Level map</h2>
+          <div class="level-map">
+            {levels.map((l) => (
+              <a class="level-card" href={url(`/practice/level/${l.key.toLowerCase()}/`)} style="text-decoration:none;color:inherit" data-progress-of={l.problems.map((p) => p.id).join(',')}>
+                <b>{l.key === 'CERT' ? 'Certification' : `Level ${l.key}`}</b>
+                <span>{l.short}</span>
+                <span class="muted">{l.problems.length} problems · {l.problems.filter((p) => p.entry).length} live</span>
+                <span class="muted" style="font-size:12.5px">{l.physics}</span>
+                <span class="muted" style="font-size:12.5px">Done: <span data-progress-label>0 of {l.problems.length}</span></span>
+                <span class="meter"><span></span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 style="margin-top:0">Course content</h2>
+          <div class="accordion">
+            {levels.map((l, i) => (
+              <details open={i === 0}>
+                <summary>{l.name}<span class="n">{l.problems.length} problems</span></summary>
+                {l.problems.map((p) => p.entry
+                  ? <a class="acc-row" href={problemUrl(p.id)}><span class="id">{p.id}</span><span class="t">{p.title}</span><span class="r">{p.ref}</span></a>
+                  : <span class="acc-row planned"><span class="id">{p.id}</span><span class="t">{p.title}</span><span class="r">{p.ref}</span></span>)}
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 style="margin-top:0">How answers are checked</h2>
+          <div class="strip">
+            <div><b>Published benchmark</b><br />Answer keys come from papers or recognised databases that were opened and cited with the table number.</div>
+            <div><b>Script-verified setup</b><br />Fluent and OpenFOAM setups are re-run from scripts; the badges say what has been run and how.</div>
+            <div><b>Practitioner results</b><br />Real practice runs, including mine, are published on each problem with their deviations.</div>
+          </div>
+          <p class="muted" style="font-size:14px"><a href={url('/start/badges/')}>What the badges mean</a></p>
+        </section>
+
+        <section>
+          <h2 style="margin-top:0">Latest</h2>
+          <ul>
+            {latest.map((p) => <li><a href={problemUrl(p.data.id)}>{p.data.id} · {p.data.title}</a></li>)}
+            {results.map((r) => <li>Result on {r.data.problem}: {r.data.contributor}, {r.data.software}</li>)}
+            {posts.map((b) => <li><a href={url(`/blog/${b.id}/`)}>{b.data.title}</a> <span class="muted">({b.data.date.toISOString().slice(0, 10)})</span></li>)}
+          </ul>
+        </section>
+      </main>
+      <aside class="card side-card" data-progress-of={allIds}>
+        {hero && <img src={hero.src} width={hero.width} height={hero.height} alt="Streamlines of the lid-driven cavity at Re = 100 and 1000 from the OpenFOAM run." style="width:100%;height:auto;border:1px solid var(--line);border-radius:4px" />}
+        <b style="font-size:16px">Start with L1-P01: lid-driven cavity</b>
+        <span style="font-size:14px;color:var(--ink-2)">The whole workflow on the friendliest flow there is: a moving lid, a closed box, two Reynolds numbers.</span>
+        <span style="font-size:14px;color:var(--ink-2)">Your progress: <span data-progress-label>0 of {total}</span> problems. Saved in this browser only.</span>
+        <span class="meter"><span></span></span>
+        <a class="btn btn-primary" href={problemUrl('L1-P01')}>Start P01</a>
+        <a class="btn btn-ghost" href={url('/methods/case-sheet/')}>Print the case sheet</a>
+        <a href={url('/progress/')} style="font-size:14px">My progress, export and import</a>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

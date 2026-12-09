@@ -1,0 +1,7 @@
+---
+// One panel of <SoftwareTabs>. name: "Fluent", "OpenFOAM ESI" or "OpenFOAM Foundation" (or any label).
+interface Props { name: string }
+const { name } = Astro.props;
+const sw = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<div class="sw-panel" role="tabpanel" data-sw={sw} data-name={name} aria-label={name}><slot /></div>

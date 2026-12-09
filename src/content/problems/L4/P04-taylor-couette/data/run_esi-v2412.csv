@@ -1,0 +1,6 @@
+# simpleFoam (OpenFOAM ESI v2412), laminar; torque per metre from the forces function object on the inner wall; dp between the innermost and outermost ring of cells
+run,cells,torque_per_m,u_theta_r075,dp_outer_inner_cells,dp_exact_same_radii,max_u_theta_error,max_u_r
+exact,,0.209440,0.194444,,,,
+nr10,48x10,0.207378,0.191178,0.044737,0.043350,7.37e-03,2.9e-03
+nr20,96x20,0.208912,0.193636,0.049793,0.048454,1.90e-03,7.6e-04
+nr40,192x40,0.209306,0.194244,0.052145,0.051279,4.84e-04,1.9e-04

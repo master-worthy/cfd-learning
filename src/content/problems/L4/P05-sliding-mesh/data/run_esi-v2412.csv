@@ -1,0 +1,8 @@
+# pimpleFoam with a rotating inner ring and a cyclicAMI interface at r = 0.75 m (OpenFOAM ESI v2412), t = 10 s; torque per metre on the inner cylinder; velocity errors relative to Omega R1 = 0.5 m/s; fluctuation = (max - min) of the torque over the last 2 s / exact torque
+run,description,cells,torque_Nm_per_m,torque_err_pct,torque_fluct_pct,u_theta_max_err_pct,u_theta_rms_err_pct,u_r_max_pct,u_theta_at_interface,u_interface_err_pct
+exact,u_theta = A r + B/r,,0.209440,0,0,0,0,0,0.194444,0
+slideN1,sliding N1,2160,0.209129,-0.148,8.3e-06,0.427,0.257,0.266,0.193189,-0.646
+slideN2,sliding N2,8640,0.209414,-0.012,5.4e-06,0.140,0.078,0.113,0.193995,-0.231
+slideN4,sliding N4,34560,0.209460,0.010,1.9e-02,0.063,0.027,0.052,0.194263,-0.094
+staticN2,AMI without motion N2,8640,0.209402,-0.018,5.0e-06,0.111,0.076,0.052,0.194010,-0.224
+conformN2,sliding with equal counts N2,9600,0.209416,-0.011,2.2e-05,0.134,0.067,0.123,0.194078,-0.188

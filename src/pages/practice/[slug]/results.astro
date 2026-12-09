@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import ProblemLayout from '../../../layouts/ProblemLayout.astro';
+import ResultsTable from '../../../components/ResultsTable.astro';
+import { getProblems } from '../../../lib/problems';
+import { slugOf, url } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const probs = await getProblems();
+  const keys = await getCollection('answerKeys');
+  const sols = await getCollection('solutions');
+  return probs.map((p) => ({ params: { slug: slugOf(p.data.id) }, props: {
+    p, hasKey: keys.some((k) => k.data.problem === p.data.id), hasSolution: sols.some((s) => s.data.problem === p.data.id) } }));
+}
+const { p, hasKey, hasSolution } = Astro.props;
+---
+<ProblemLayout p={p} tab="results" hasKey={hasKey} hasSolution={hasSolution}>
+  <h2 style="margin-top:0">Practitioner results</h2>
+  <p>Results from people who practised this problem, with their software version, track and mesh. Results outside the pass band are welcome too, with their cause: they are often the most useful rows.</p>
+  <ResultsTable id={p.data.id} />
+  <p><a href={url('/about/contribute/')}>How to add your result</a></p>
+</ProblemLayout>

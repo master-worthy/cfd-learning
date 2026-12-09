@@ -1,0 +1,44 @@
+---
+// "Check your answer" box. The reference values are NOT in this page: they are fetched from
+// check.json (built from the answer key's front matter) only when the learner presses Check.
+import { problemUrl } from '../lib/url';
+interface Props { id: string; fields: { key: string; label: string; unit?: string }[] }
+const { id, fields } = Astro.props;
+const endpoint = problemUrl(id, 'check.json').replace(/\/$/, '');
+---
+{fields.length > 0 && (
+<form class="answercheck no-print" data-endpoint={endpoint}>
+  <h2>Check your answer</h2>
+  <p class="muted" style="margin:0 0 8px;font-size:13.5px">Type your numbers; they are compared with the answer key inside the pass band. Nothing leaves your browser.</p>
+  {fields.map((f) => (
+    <div class="row">
+      <label for={`ac-${f.key}`}>{f.label}{f.unit && <span class="muted"> [{f.unit}]</span>}</label>
+      <input id={`ac-${f.key}`} name={f.key} inputmode="decimal" autocomplete="off" />
+      <span class="res" data-res={f.key} aria-live="polite"></span>
+    </div>
+  ))}
+  <div style="margin-top:10px"><button class="btn btn-small btn-primary" type="submit">Check</button></div>
+</form>
+)}
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.answercheck').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let key: { key: string; value: number; tolerance: number; mode: 'abs' | 'rel' }[] = [];
+      try { key = (await (await fetch(form.dataset.endpoint || '')).json()).check || []; } catch { /* offline */ }
+      form.querySelectorAll<HTMLInputElement>('input').forEach((inp) => {
+        const out = form.querySelector<HTMLElement>(`[data-res="${inp.name}"]`);
+        if (!out) return;
+        const k = key.find((x) => x.key === inp.name);
+        const v = parseFloat(inp.value.replace(',', '.'));
+        out.className = 'res';
+        if (!k) { out.textContent = 'Answer key pending'; return; }
+        if (isNaN(v)) { out.textContent = ''; return; }
+        const dev = k.mode === 'rel' ? Math.abs((v - k.value) / k.value) : Math.abs(v - k.value);
+        const ok = dev <= k.tolerance;
+        out.classList.add(ok ? 'ok' : 'no');
+        out.textContent = ok ? 'Inside the pass band' : 'Outside the pass band';
+      });
+    });
+  });
+</script>

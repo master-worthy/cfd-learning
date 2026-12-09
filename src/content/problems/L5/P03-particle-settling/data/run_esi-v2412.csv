@@ -1,0 +1,12 @@
+# icoUncoupledKinematicParcelFoam (OpenFOAM ESI v2412), sphereDrag + gravity; v_end = last value (t = 100 us written; 7.2-7.3 tau); t63 = time to 63.2 % of the sphereDrag terminal velocity, from the written times (raw) and with the one-step release offset removed (shifted)
+scheme,dt_us,dt_over_tau,v_end,v_end_vs_stokes_vt_pct,t63_raw_us,t63_shifted_us
+analytical,1,0.072,8.157541e-05,-0.214,12.867,13.867
+analytical,2,0.144,8.157931e-05,-0.209,11.872,13.872
+analytical,5,0.360,8.158944e-05,-0.196,9.014,14.014
+analytical,10,0.720,8.160214e-05,-0.181,8.275,16.551
+analytical,20,1.440,8.161716e-05,-0.162,13.387,26.773
+Euler,1,0.072,8.155952e-05,-0.233,13.364,14.364
+Euler,2,0.144,8.154696e-05,-0.248,12.872,14.872
+Euler,5,0.360,8.150493e-05,-0.300,11.377,16.377
+Euler,10,0.720,8.142459e-05,-0.398,9.538,19.077
+Euler,20,1.440,8.124939e-05,-0.612,15.182,30.363

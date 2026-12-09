@@ -1,0 +1,68 @@
+---
+// Problem browser: card grid generated from front matter, plain-JS filters (cards still show without JS).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import { getCatalogue, getProblems } from '../../lib/problems';
+import { url } from '../../lib/url';
+const levels = await getCatalogue();
+const built = await getProblems();
+const physics = Array.from(new Set(built.flatMap((p) => p.data.physics))).sort();
+---
+<BaseLayout title="Practice problems" section="practice" description="All CFD Learning practice problems: levels 1 to 6 and certification, with filters.">
+  <div class="wrap" style="padding-top:28px;padding-bottom:48px">
+    <main id="content" data-pagefind-body>
+      <h1>Practice problems</h1>
+      <p class="muted" style="margin-top:0">Every problem has a question page, a published answer key and a reasoned solution. Planned problems are listed so you can see where the course goes. New here? <a href={url('/start/how-to-use/')}>How to use the site</a>.</p>
+      <form class="filters no-print" id="filters" aria-label="Filter problems">
+        <label>Level<select name="level"><option value="">All</option>{levels.map((l) => <option value={l.key}>{l.key === 'CERT' ? 'Certification' : `Level ${l.key}`}</option>)}</select></label>
+        <label>Physics<select name="physics"><option value="">All</option>{physics.map((x) => <option value={x}>{x}</option>)}</select></label>
+        <label>Verified in<select name="verified"><option value="">Any</option><option value="fluent">Fluent (script)</option><option value="esi">OpenFOAM ESI</option><option value="foundation">OpenFOAM Foundation</option></select></label>
+        <label>Track<select name="track"><option value="">Any</option><option value="A">A · Full</option><option value="B">B · Mesh</option><option value="C">C · Solver</option><option value="S">S · Setup drill</option></select></label>
+        <label>Difficulty<select name="difficulty"><option value="">Any</option>{[1,2,3,4,5].map((n) => <option value={n}>{n}</option>)}</select></label>
+        <label>Show<select name="show"><option value="all">All, incl. planned</option><option value="live">Live only</option><option value="todo">Not yet done by me</option></select></label>
+        <label>Sort<select name="sort"><option value="level">Level order</option><option value="time">Time</option><option value="newest">Newest</option></select></label>
+        <span class="muted" id="count" aria-live="polite" style="align-self:center"></span>
+      </form>
+      {levels.map((l) => (
+        <section data-level-section={l.key}>
+          <h2>{l.name} <span class="muted" style="font-size:14px;font-weight:400">· {l.competencies} · <a href={url(`/practice/level/${l.key.toLowerCase()}/`)}>level page</a></span></h2>
+          <div class="cards">{l.problems.map((p) => <ProblemCard item={p} level={l.key} />)}</div>
+        </section>
+      ))}
+    </main>
+  </div>
+  <script>
+    import { doneIds } from '../../scripts/progress';
+    const form = document.getElementById('filters') as HTMLFormElement | null;
+    const count = document.getElementById('count');
+    function apply() {
+      if (!form) return;
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const done = new Set(doneIds());
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>('[data-level-section]').forEach((sec) => {
+        const grid = sec.querySelector<HTMLElement>('.cards')!;
+        const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-card]'));
+        let vis = 0;
+        cards.forEach((c) => {
+          const planned = c.dataset.planned === '1';
+          const ok = (!f.level || c.dataset.level === f.level)
+            && (!f.physics || (c.dataset.physics || '').split(' ').includes(f.physics))
+            && (!f.verified || (c.dataset.verified || '').split(' ').includes(f.verified))
+            && (!f.track || (c.dataset.tracks || '').split(' ').includes(f.track))
+            && (!f.difficulty || c.dataset.difficulty === f.difficulty)
+            && (f.show === 'all' ? (!planned || !(f.physics || f.verified || f.track || f.difficulty)) : !planned)
+            && (f.show !== 'todo' || !done.has(c.dataset.id || ''));
+          c.hidden = !ok; if (ok) { vis++; if (!planned) shown++; }
+        });
+        const key = (c: HTMLElement) => f.sort === 'time' ? Number(c.dataset.hours || 99) : f.sort === 'newest' ? -Date.parse(c.dataset.added || '1970-01-01') : 0;
+        if (f.sort !== 'level') cards.sort((a, b) => key(a) - key(b)).forEach((c) => grid.appendChild(c));
+        else cards.sort((a, b) => (a.dataset.id || '').localeCompare(b.dataset.id || '')).forEach((c) => grid.appendChild(c));
+        sec.hidden = vis === 0;
+      });
+      if (count) count.textContent = `${shown} live problem${shown === 1 ? '' : 's'} shown`;
+    }
+    form?.addEventListener('change', apply);
+    apply();
+  </script>
+</BaseLayout>

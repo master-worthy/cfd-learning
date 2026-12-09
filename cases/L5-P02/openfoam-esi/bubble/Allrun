@@ -1,0 +1,11 @@
+#!/bin/sh
+# L5-P02 rising bubble, OpenFOAM ESI: blockMesh, setAlphaField (exact volume fractions), interFoam to t = 3.
+cd "${0%/*}" || exit 1
+if [ ! -d constant/polyMesh ]; then
+    blockMesh > log.blockMesh 2>&1
+    checkMesh > log.checkMesh 2>&1
+    setAlphaField > log.setAlphaField 2>&1
+fi
+interFoam >> log.solver 2>&1
+touch case.foam
+echo "area, int(alpha y), int(alpha v): postProcessing/bubble/0/volFieldValue.dat; circularity: tools/plot_l5p02.py"

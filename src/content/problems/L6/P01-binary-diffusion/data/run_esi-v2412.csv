@@ -1,0 +1,6 @@
+# scalarTransportFoam (OpenFOAM ESI v2412), steady, linearUpwind; mass fraction of A on the lower wall at x = 5, 10, 20 H; L_mix = x/H where it is within 0.01 of 0.5
+run,cells,c5,c10,c20,lmix
+exact (with axial diffusion),,0.88625,0.73747,0.58861,42.12613
+ny20,500x20,0.88389,0.73630,0.58835,42.14172
+ny40,1000x40,0.88521,0.73689,0.58843,42.11752
+ny80,2000x80,0.88576,0.73718,0.58851,42.11773

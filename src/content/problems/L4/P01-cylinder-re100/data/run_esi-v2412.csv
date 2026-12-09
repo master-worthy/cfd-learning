@@ -1,0 +1,6 @@
+# pimpleFoam (OpenFOAM ESI v2412), last complete lift cycle; St from the mean period of the last 10 cycles. Reference row: FEATFLOW DFG 2D-2 page, level 6, k = 1/200 (cells = elements there)
+run,cells,cd_max,cd_min,cd_mean,cl_max,cl_min,st,cd_amp,cl_amp,pdiff_max,pdiff_min,t_end
+FEATFLOW level 6,133120,3.2200,3.1569,3.1884,0.9859,-1.0206,0.3019,0.0631,2.008,,,
+N1,4200,3.1343,3.0989,3.1166,0.8868,-0.9214,0.2804,0.0354,1.8082,2.4444,2.3295,15.00
+N2,16800,3.2008,3.1464,3.1736,0.9665,-1.0009,0.2959,0.0544,1.9674,2.4990,2.3928,10.00
+N3,37800,3.2141,3.1530,3.1836,0.9811,-1.0281,0.2987,0.0610,2.0092,2.5052,2.4032,14.00

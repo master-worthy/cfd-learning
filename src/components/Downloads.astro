@@ -1,0 +1,28 @@
+---
+import { fileSize, prettySize, type Problem } from '../lib/problems';
+import { url } from '../lib/url';
+interface Props { p: Problem }
+const d = Astro.props.p.data;
+const ext = (f: string) => d.downloads.find((x) => x.file === f)?.type || f.split('.').pop()?.toUpperCase() || '';
+---
+{d.downloads.length > 0 ? (
+<div class="table-scroll">
+  <table class="downloads">
+    <thead><tr><th>File</th><th>Type</th><th>Size</th><th>Track</th><th>What it is for</th></tr></thead>
+    <tbody>
+      {d.downloads.map((f) => {
+        const size = fileSize(d.id, f.file);
+        return (
+          <tr data-tracks={f.tracks.join(',')}>
+            <td class="mono" style="font-size:13px">{size !== null ? <a href={url(`/files/${d.id}/${f.file}`)} download>{f.file}</a> : <span>{f.file}</span>}</td>
+            <td>{ext(f.file)}</td>
+            <td class="num">{prettySize(size)}</td>
+            <td>{f.tracks.join(', ')}</td>
+            <td>{f.label}{f.note && <span class="muted"> · {f.note}</span>}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+) : <p class="muted">Downloads pending.</p>}

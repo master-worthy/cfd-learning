@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant/fluidB";
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+mixture
+{
+    specie          { molWeight 18; }
+    equationOfState { rho 1000; }
+    thermodynamics  { Cp 4000; Hf 0; }
+    transport       { mu 1e-3; Pr 6.666666666667; }    // k = mu Cp / Pr = 0.6 W/(m K)
+}
+
+// ************************************************************************* //

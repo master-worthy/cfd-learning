@@ -1,0 +1,52 @@
+---
+problem: L4-P04
+check:
+  - {key: torque, value: 0.20944, tolerance: 0.01, mode: rel, note: "Exact: 4 pi mu Omega R1^2 R2^2 / (R2^2 - R1^2) = pi/15"}
+  - {key: u_r075, value: 0.19444, tolerance: 0.01, mode: rel, note: "Exact: A r + B/r with A = -1/3, B = 1/3 (r = 0.75)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact circular Couette solution, derived on the Solution tab. With the given data it has simple numbers: u_θ = (1/r − r)/3, and torque per metre π/15 = 0.20944 N·m/m.
+
+</div>
+
+## Exact values
+
+| Quantity | Formula | Value |
+|---|---|---|
+| A, B in u_θ = A r + B/r | A = −ΩR₁²/(R₂² − R₁²), B = ΩR₁²R₂²/(R₂² − R₁²) | −1/3, 1/3 |
+| u_θ at r = 0.75 m | | 0.194444 m/s |
+| Wall shear stress on the inner cylinder | τ = −2μB/R₁² | 0.13333 Pa (magnitude) |
+| Torque per metre | T′ = 2πR₁ · τ · R₁ = 4πμΩR₁²R₂²/(R₂² − R₁²) | 0.209440 N·m/m |
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), simpleFoam (laminar, steady), O-grid of four 90° blocks with arc edges; inner wall `rotatingWallVelocity`, outer `noSlip`. Torque from the `forces` function object on the inner wall (moment about the origin, z), divided by the 0.1 m depth.
+
+<CsvTable src="L4/P04-taylor-couette/data/run_esi-v2412.csv" columns={['run', 'cells', 'torque_per_m', 'u_theta_r075', 'max_u_theta_error', 'max_u_r']} headers={['Run', 'Cells (round × gap)', 'Torque per m', 'u_θ at r = 0.75', 'max |u_θ error|', 'max |u_r|']} />
+
+<CsvTable src="L4/P04-taylor-couette/data/gci_esi-v2412.csv" headers={['Quantity', 'Exact', '10 cells', '20 cells', '40 cells', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **Torque converges at second order** (p = 1.96) to 0.209442, within 0.001 % of the exact π/15. The errors on the three meshes are −1.0 %, −0.25 % and −0.07 %.
+- **The velocity profile is right everywhere** (Fig. L4P04-1): the largest error falls from 1.5 % to 0.4 % to 0.1 % of the wall speed ΩR₁, a factor of four per halving. The radial velocity stays below 0.6 %, 0.15 % and 0.04 % of the wall speed: discretisation noise from the faceted (straight-sided) cells, which shrinks at the same rate.
+- **Pressure rise from the inner to the outer wall (not graded):** the runs give 0.0447, 0.0498 and 0.0521 Pa between the innermost and outermost rings of cells, against 0.0434, 0.0485 and 0.0513 from the exact p(r) at the same radii. That is 1.7 % high on the finest mesh, and converging more slowly than the torque. The centripetal pressure gradient depends on how the faceted cells represent the curvature. A sensitive quantity, worth checking if you ever need wall pressures in a curved geometry.
+
+<Figure src="L4/P04-taylor-couette/fig/l4p04-profile.svg" alt="Left: tangential velocity against radius, falling from 0.5 at the inner wall to 0 at the outer wall along a curved line; the points of all three meshes lie on the exact curve. Right: the error in percent of the wall speed, all negative: down to minus 1.5 percent for 10 cells, minus 0.4 for 20 and minus 0.1 for 40, largest at the inner wall." caption="Fig. L4P04-1. Tangential velocity across the gap (ring averages) and its error. The error falls by four with each halving of the cell size." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The exact solution leaves only discretisation error, and a 20-cell gap is already within 0.3 %. A 1 % band therefore catches set-up mistakes: Ω entered in rpm instead of rad/s (factor 9.55), the torque taken about the wrong point or axis, or the torque reported for a 1 m depth when the mesh is 0.1 m deep (factor 10).
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab (circular Couette flow is in every viscous-flow textbook).
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

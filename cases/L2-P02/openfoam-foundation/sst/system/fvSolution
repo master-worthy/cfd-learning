@@ -1,0 +1,35 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Turbulent channel Re_tau = 395 (Moser, Kim & Mansour) - CFD Learning (MWI), L2-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0.05; }
+    pcorr { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; }
+    "(U|k|omega)" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0.1; }
+}
+
+SIMPLE
+{
+    consistent      yes;
+    nNonOrthogonalCorrectors 0;
+    pRefCell        0;
+    pRefValue       0;
+    // No residualControl: p and Uy are zero in a periodic channel, their scaled residuals are noise.
+    // Judge convergence on the printed pressure gradient (= u_tau^2 / h) and the k residual.
+}
+
+relaxationFactors
+{
+    equations { U 0.9; k 0.7; omega 0.7; }
+}
+
+// ************************************************************************* //

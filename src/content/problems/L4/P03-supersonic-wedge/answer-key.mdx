@@ -1,0 +1,51 @@
+---
+problem: L4-P03
+check:
+  - {key: beta_deg, value: 39.314, tolerance: 0.5, mode: abs, note: "Exact weak oblique shock, M1 = 2, theta = 10 deg (tools/oblique_shock.py)"}
+  - {key: p2_p1, value: 1.7066, tolerance: 0.01, mode: rel, note: "Exact: normal-shock relation at Mn1 = M1 sin(beta) = 1.2671"}
+  - {key: m2, value: 1.6405, tolerance: 0.01, mode: rel, note: "Exact: Mn2 / sin(beta - theta)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact weak oblique-shock solution for M₁ = 2 and a 10° ramp: the θ–β–M relation solved for β, then the normal-shock relations. `tools/oblique_shock.py` computes it to machine precision; the method is on the Solution tab.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L4/P03-supersonic-wedge/data/exact_values.csv" headers={['Quantity', 'Value', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), rhoCentralFoam (Kurganov, vanLeer, maxCo 0.2), marched to t = 6 (about 7 flow-through times). β from where the pressure crosses the mean of p₁ and p₂ on 15 horizontal lines (y = 0.3–1.0); p₂/p₁ from the ramp wall cells between x = 0.3 and 1.4; M₂ and ρ₂/ρ₁ averaged over the uniform region between the ramp and the shock.
+
+<CsvTable src="L4/P03-supersonic-wedge/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'β (deg)', 'p₂/p₁', 'ρ₂/ρ₁', 'M₂']} />
+
+<CsvTable src="L4/P03-supersonic-wedge/data/gci_esi-v2412.csv" headers={['Quantity', 'Exact', '80×60', '160×120', '320×240', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **Every mesh passes.** The post-shock state (p₂/p₁, ρ₂/ρ₁, M₂) is within 0.06 % even on the coarse mesh: conservation fixes it, however thick the captured shock is.
+- **The shock angle converges to the exact value:** 39.44°, 39.35°, 39.32°, extrapolated 39.314° against the exact 39.314°. The coarse-mesh error (0.13°) comes from the smeared shock near the corner, where the shock is thinner than the cells.
+- **The captured shock is 5–6 cells thick on every mesh** (Fig. L4P03-2), so it gets thinner in metres as the mesh is refined, but never sharper than a few cells. That is how shock capturing works: the jump conditions are right, the internal structure is numerical.
+- **M₂ converges slowly** (p = 0.65), from below. It is a derived quantity (|U|/c from three fields) averaged over a region that shrinks as the shock sharpens. The error is below 0.06 % on all meshes, so this does not matter here.
+
+<Figure src="L4/P03-supersonic-wedge/fig/l4p03-pressure.svg" alt="Pressure contours over the ramp: uniform light blue (p = 1) upstream and above, uniform dark blue (p about 1.71) in a wedge between the ramp and a straight shock line from the corner at x = 0, y = 0, reaching y = 1.22 at the outlet. The dashed exact shock line lies on the edge of the dark region." caption="Fig. L4P03-1. Pressure on the 320 × 240 mesh, with the exact shock line." />
+
+<Figure src="L4/P03-supersonic-wedge/fig/l4p03-line.svg" alt="Pressure along the line y = 0.6: a step from 1 to 1.71 at x = 0.73 in the exact solution; the computed profiles rise over about 0.12 on the coarse mesh, 0.07 on the medium and 0.04 on the fine mesh, all crossing the exact step near its midpoint." caption="Fig. L4P03-2. Pressure across the shock on y = 0.6 (cell values interpolated onto the line). The captured shock gets thinner with the mesh but always spans a few cells." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The post-shock state is accurate to better than 0.1 % on any reasonable mesh, so 1 % catches only set-up errors: M₁ = 2 entered as a velocity with the wrong temperature, γ wrong, or a subsonic outlet condition that sends a wave back. The shock-angle band, 0.5°, is about the coarse-mesh error times four: an error that large means the Mach number or the ramp angle is wrong (1° of ramp angle moves β by about 1.1°).
+
+</div>
+
+## Sources
+
+1. Exact relations: `tools/oblique_shock.py` (this site), method on the Solution tab.
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

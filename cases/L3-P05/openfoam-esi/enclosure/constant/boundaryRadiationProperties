@@ -1,0 +1,22 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      boundaryRadiationProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+".*"
+{
+    type            lookup;
+    emissivity      1.0;        // black walls
+    absorptivity    1.0;
+    transmissivity  0.0;
+}
+
+// ************************************************************************* //

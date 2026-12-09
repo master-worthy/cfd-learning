@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lid-driven cavity (P01), OpenFOAM Foundation (openfoam.org) v13/v14 syntax.
+# For v12 add the line  "application foamRun;"  to system/controlDict.
+cd "${0%/*}" || exit 1
+
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun   > log.foamRun   2>&1          # solver incompressibleFluid (see system/controlDict)
+foamPostProcess -func "graphUniform(start=(0.5 0 0.05), end=(0.5 1 0.05), nPoints=201, fields=(U))" -latestTime > log.graphV 2>&1
+foamPostProcess -func "graphUniform(start=(0 0.5 0.05), end=(1 0.5 0.05), nPoints=201, fields=(U))" -latestTime > log.graphH 2>&1
+touch case.foam
+
+grep "converged in" log.foamRun || echo "Not converged within endTime - check log.foamRun"

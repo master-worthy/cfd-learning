@@ -1,0 +1,10 @@
+#!/bin/sh
+# L1-P02 developing: OpenFOAM ESI (openfoam.com) syntax.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+simpleFoam > log.simpleFoam 2>&1
+postProcess -func sampleLines -latestTime > log.sample 2>&1
+simpleFoam -postProcess -func wallShearStress -latestTime > log.wallShearStress 2>&1
+touch case.foam
+grep "converged in" log.simpleFoam || echo "Not converged within endTime - check log.simpleFoam"

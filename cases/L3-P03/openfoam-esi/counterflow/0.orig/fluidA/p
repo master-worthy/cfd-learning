@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0.orig/fluidA";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 1e5;
+
+boundaryField
+{
+    ".*"          { type calculated; value uniform 1e5; }
+    frontAndBack  { type empty; }
+}
+
+// ************************************************************************* //

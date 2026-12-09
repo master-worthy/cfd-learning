@@ -1,0 +1,66 @@
+---
+problem: L3-P02
+check:
+  - {key: nu_ra1e4, value: 2.245, tolerance: 0.02, mode: rel, note: "Hortmann et al. (1990), extrapolated, as quoted in arXiv:physics/0305049 Table 1"}
+  - {key: nu_ra1e5, value: 4.522, tolerance: 0.02, mode: rel, note: "Hortmann et al. (1990), extrapolated, as quoted in arXiv:physics/0305049 Table 1"}
+  - {key: nu_ra1e6, value: 8.825, tolerance: 0.03, mode: rel, note: "Hortmann et al. (1990), extrapolated, as quoted in arXiv:physics/0305049 Table 1"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+The reference is the mean Nusselt number of the differentially heated square cavity at Pr = 0.71, as extrapolated to zero cell size by Hortmann, Perić & Scheurer (1990) and by de Vahl Davis (1983). Both values are taken from Table 1 of Gjesdal, Wasberg & Andreassen (arXiv:physics/0305049), whose spectral element results agree with Hortmann et al. to all four digits. The two original papers were not opened, so the badge is amber.
+
+</div>
+
+## Reference values
+
+| Ra | Hortmann et al. (1990), graded against | de Vahl Davis (1983) |
+|---|---|---|
+| 10⁴ | **2.245** | 2.243 |
+| 10⁵ | **4.522** | 4.519 |
+| 10⁶ | **8.825** | 8.800 |
+
+Source file: `data/reference_nu.csv`. The two benchmarks differ by 0.1 % at Ra = 10⁴ and 10⁵ and 0.3 % at 10⁶, much less than the pass bands.
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), buoyantBoussinesqSimpleFoam, laminar, uniform meshes, linearUpwind for U and T. Nu is the mean of (T_w − T_P)/(Δx/2) over the hot wall; the cold wall agrees to 5 digits in every run.
+
+<CsvTable src="L3/P02-heated-cavity/data/gci_nu_esi-v2412.csv" headers={['Case', 'Reference', '40²', '80²', '160²', 'Observed order p', 'Nu extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **The extrapolated Nu matches the benchmark to 0.01–0.04 %** at all three graded Ra (2.2450, 4.5217, 8.8219 against 2.245, 4.522, 8.825). The convergence is cleanly second order (p = 1.9–2.1), so the extrapolation can be trusted.
+- **A single mesh is less impressive.** On 80² the error is +0.1 %, +0.5 % and +1.7 % at Ra = 10⁴, 10⁵, 10⁶; on 40² it is +0.5 %, +2.0 % and +6.4 %. The 40² mesh fails at 10⁶ (Fig. L3P02-2): the peak vertical velocity sits only 0.04 L from the wall, inside the second cell of that mesh.
+- **Every coarse-mesh error is positive.** Under-resolving the thin wall layer over-predicts the wall gradient here; a coarse mesh does not always err on the safe side.
+- **At Ra = 10³ conduction dominates** (Nu = 1.118, isotherms nearly vertical in Fig. L3P02-1) and even the 40² mesh is within 0.1 % of its own extrapolated value.
+
+<Figure src="L3/P02-heated-cavity/fig/l3p02-fields.svg" alt="Four square panels for Ra 1e3 to 1e6: temperature colour from red at the hot left wall to blue at the cold right wall, with streamlines. At Ra 1e3 the isotherms are almost vertical and there is one round vortex; with increasing Ra the isotherms become horizontal in the core, thin boundary layers form on the side walls and the vortex stretches and splits into two cells at 1e5 and 1e6." caption="Fig. L3P02-1. Temperature and streamlines on the 160² mesh. From conduction-dominated (Ra = 10³) to boundary-layer flow with a stratified core (Ra = 10⁶)." />
+
+<Figure src="L3/P02-heated-cavity/fig/l3p02-nu-mesh.svg" alt="Error of Nu against cell size on log axes for Ra 1e4, 1e5 and 1e6: all errors are positive and fall as the mesh is refined; at the finest mesh they are 0.03, 0.12 and 0.43 percent; the 40 by 40 point at Ra 1e6 is above 6 percent." caption="Fig. L3P02-2. Nu error against cell size. The error falls by about four for each halving of the cell size (second order)." />
+
+### Velocity maxima (not graded)
+
+Maximum u on x = 0.5 and maximum v on y = 0.5, in units of α/L, sampled at 401 points with cell-point interpolation. These are the other quantities usually compared in this benchmark; no opened source for them was available when this page was written, so they are shown for mesh-to-mesh comparison only.
+
+<CsvTable src="L3/P02-heated-cavity/data/run_esi-v2412.csv" columns={['case', 'cells_per_side', 'nu_hot', 'umax', 'y_at_umax', 'vmax', 'x_at_vmax']} headers={['Case', 'Cells per side', 'Nu (hot wall)', 'u max', 'at y', 'v max', 'at x']} />
+
+<Figure src="L3/P02-heated-cavity/fig/l3p02-profiles.svg" alt="Two panels for Ra 1e5: horizontal velocity on the vertical centreline, an S-shaped profile with about plus 35 near the top and minus 35 near the bottom; vertical velocity on the horizontal centreline, sharp peaks of about plus and minus 68 close to the side walls and nearly zero in the core. The three meshes lie almost on top of each other except at the wall peaks." caption="Fig. L3P02-3. Centreline velocity profiles at Ra = 10⁵ on the three meshes." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The benchmark values are accurate to about 0.1 %, so the band measures your discretisation error plus setup mistakes. A wrong Pr, Ra off by a factor (μ entered for ν, or g·β wrong) or a missing buoyancy term change Nu by 10 % or more; 2 % separates those from honest mesh error at Ra = 10⁴ and 10⁵ on any reasonable mesh. At Ra = 10⁶ a uniform 80² mesh is already 1.7 % high, so the band is 3 %.
+
+</div>
+
+## Sources
+
+1. T. Gjesdal, C. E. Wasberg, Ø. Andreassen (2003), Spectral element simulations of buoyancy-driven flow, [arXiv:physics/0305049](https://arxiv.org/abs/physics/0305049), Table 1 (opened 2026-12-09).
+2. M. Hortmann, M. Perić, G. Scheurer (1990), *Int. J. Numer. Meth. Fluids* 11:189–207 (cited through source 1, not opened).
+3. G. de Vahl Davis (1983), *Int. J. Numer. Meth. Fluids* 3:249–264 (cited through source 1, not opened).
+4. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

@@ -1,0 +1,6 @@
+# Mean Nusselt number, square cavity, Pr = 0.71. Extrapolated reference values as quoted in
+# T. Gjesdal, C. E. Wasberg, O. Andreassen, Spectral element simulations of buoyancy-driven flow, arXiv:physics/0305049 (2003), Table 1
+Ra,Nu_Hortmann_et_al_1990,Nu_de_Vahl_Davis_1983
+1e4,2.245,2.243
+1e5,4.522,4.519
+1e6,8.825,8.8

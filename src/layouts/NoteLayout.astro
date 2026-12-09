@@ -1,0 +1,18 @@
+---
+// Note / shared page in Learn, Methods, Resources, About, Start.
+import CoursePage from './CoursePage.astro';
+import SectionSidebar from '../components/SectionSidebar.astro';
+import type { MarkdownHeading } from 'astro';
+interface Props { title: string; description?: string; section: string; folder: string; sectionTitle: string; current: string; headings: MarkdownHeading[]; topics?: string[]; draft?: boolean }
+const { title, description, section, folder, sectionTitle, current, headings, topics = [], draft } = Astro.props;
+---
+<CoursePage title={title} description={description} section={section} headings={headings}>
+  <SectionSidebar slot="sidebar" section={folder} title={sectionTitle} current={current} />
+  <article class="prose">
+    <h1>{title}</h1>
+    {description && <p class="muted" style="margin-top:0">{description}</p>}
+    {draft && <p class="notice">Draft: this page is still being written.</p>}
+    <slot />
+    {topics.length > 0 && <p class="chips" style="margin-top:28px">{topics.map((t) => <span class="chip">{t}</span>)}</p>}
+  </article>
+</CoursePage>

@@ -1,0 +1,49 @@
+---
+problem: L6-P03
+check:
+  - {key: u_c60, value: 0.538609, tolerance: 0.01, mode: rel, note: "Exact Bickley jet: u_c = (3K^2/(32 nu x))^(1/3) at x = 60"}
+  - {key: c2_c60, value: 0.673261, tolerance: 0.01, mode: rel, note: "Exact: c_c = Q/(A I(6)) x^(-1/3), I(6) = 16/15, at x = 60"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The laminar plane jet has an exact similarity solution (Bickley): centreline values fall as x<sup>−1/3</sup>, widths grow as x<sup>2/3</sup>, the velocity profile is sech²η and a tracer with Schmidt number Sc has the profile sech<sup>2Sc</sup>η. Because the run starts from the exact profiles at x = 10, the computed jet should stay on these curves all the way (derivation on the Solution tab, values from `tools/l6p03_exact.py`).
+
+</div>
+
+## Exact values
+
+<CsvTable src="L6/P03-jet-mixing/data/exact_values.csv" headers={['Quantity', 'Value', 'Unit']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): simpleFoam (SIMPLEC) with two `scalarTransport` function objects, `bounded Gauss linearUpwind`, half domain with a symmetry plane, run until the residual controls were met.
+
+<CsvTable src="L6/P03-jet-mixing/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'Iterations', 'u_c', 'Error %', 'c (Sc 1)', 'Error %', 'c (Sc 2)', 'Error %', 'Half-width u', 'Error %', 'Half-width c (Sc 2)', 'Error %', 'Max axis error %']} />
+
+<CsvTable src="L6/P03-jet-mixing/data/gci_esi-v2412.csv" headers={['Quantity', 'Finest', 'Extrapolated', 'Observed order', 'GCI fine %', 'Exact']} />
+
+What the numbers say:
+
+- **Centreline values are within 0.07 % on every mesh**, all along the jet from x = 10 to 65 (last column). Even the coarse mesh, with about 8 cells across the inlet half-width, is good enough.
+- **The meshes converge at second order** (observed order 2.2), but not quite to the exact value: the extrapolated centreline velocity is 0.04 % high and the velocity half-width 0.3 % narrow. That small remainder is not a mesh error. The similarity solution solves the boundary-layer equations; the CFD solves the full equations, with axial diffusion and a slightly non-uniform pressure, and with the open boundaries at finite distance. Those differ at the level of (half-width / x)².
+- **The Schmidt number works as predicted:** the Sc = 2 tracer is 1.25 times more concentrated on the axis than the Sc = 1 tracer and its core is 31 % narrower than the velocity profile (Fig. L6P03-2). For Sc = 1 the tracer and the velocity collapse onto the same curve.
+
+<Figure src="L6/P03-jet-mixing/fig/l6p03-centreline.svg" alt="Centreline velocity and the two tracers, each raised to the power minus three, against x: three straight rising lines from x = 10 to 70. The velocity and the Sc = 1 tracer lie on the same exact line; the Sc = 2 tracer lies on a lower exact line. The computed points sit on the exact lines." caption="Fig. L6P03-1. Centreline decay: u_c^−3 and c_c^−3 grow linearly with x (N = 4)." />
+
+<Figure src="L6/P03-jet-mixing/fig/l6p03-profiles.svg" alt="Profiles at x = 60 against the similarity variable eta from 0 to 3: the velocity and the Sc = 1 tracer follow the exact sech-squared curve; the Sc = 2 tracer follows the narrower sech to the fourth curve." caption="Fig. L6P03-2. Profiles at x = 60 in the similarity variable (N = 4)." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+Every reference mesh is within 0.07 %, and the boundary-layer form of the exact solution differs from the full equations by less than 0.1 % on the centreline. 1 % leaves room for other meshes and codes but fails the usual errors: a closed top boundary (no entrainment), the diffusivity entered as the Schmidt number, the inlet v left at zero over a long adjustment, or first-order upwinding on a coarse mesh.
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab, `tools/l6p03_exact.py` (this site; checked symbolically with `--verify`). The velocity solution is due to W. G. Bickley (1937), "The plane jet", *Phil. Mag.* (not opened here; the solution is re-derived on the page).
+2. GCI: I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

@@ -1,0 +1,13 @@
+---
+import { badgeLabels, badgeState, type Problem } from '../lib/problems';
+interface Props { data: Problem['data']; compact?: boolean }
+const { data, compact = false } = Astro.props;
+---
+<div class="badges" aria-label="Verification badges">
+  {badgeLabels.map(([k, label]) => {
+    const s = badgeState(data.badges[k] as string);
+    const note = data.notes?.[k as string];
+    return <span class={`badge ${s.cls}`} title={note}>{compact ? label : `${label}: ${s.text}`}</span>;
+  })}
+  <span class={`badge ${data.badges.results > 0 ? 'pass' : ''}`}>Practitioner results: {data.badges.results}</span>
+</div>

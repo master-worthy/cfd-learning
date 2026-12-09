@@ -1,0 +1,16 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar plane jet mixing (Bickley jet, two scalars) - CFD Learning (MWI), L6-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      turbulenceProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+simulationType  laminar;
+
+// ************************************************************************* //

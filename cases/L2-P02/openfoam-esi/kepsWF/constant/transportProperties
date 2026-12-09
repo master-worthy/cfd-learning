@@ -1,0 +1,18 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Turbulent channel Re_tau = 395 (Moser, Kim & Mansour) - CFD Learning (MWI), L2-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel  Newtonian;
+
+nu              0.0025494595;   // 1 / Re_tau
+
+// ************************************************************************* //

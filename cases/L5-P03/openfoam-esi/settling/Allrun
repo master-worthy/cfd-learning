@@ -1,0 +1,7 @@
+#!/bin/sh
+# L5-P03 one sphere settling from rest in still water, OpenFOAM ESI: icoUncoupledKinematicParcelFoam.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+icoUncoupledKinematicParcelFoam > log.solver 2>&1
+# particle velocity at each written time: <time>/lagrangian/kinematicCloud/U
+ls -d [0-9]*/lagrangian/kinematicCloud/U | wc -l

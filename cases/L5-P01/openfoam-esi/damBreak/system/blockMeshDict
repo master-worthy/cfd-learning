@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D dam break, square column (Martin & Moyce 1952, n2 = 1) - CFD Learning (MWI), L5-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 0.05715;       // lengths below in units of the column width a = 2 1/4 in
+
+vertices ( (0 0 0) (6 0 0) (6 2 0) (0 2 0) (0 0 0.1) (6 0 0.1) (6 2 0.1) (0 2 0.1) );
+
+blocks ( hex (0 1 2 3 4 5 6 7) (120 40 1) simpleGrading (1 1 1) );   // 20 cells per a; tools/run_l5p01.sh multiplies by N
+
+boundary
+(
+    floor      { type wall; faces ( (0 1 5 4) ); }
+    leftWall   { type wall; faces ( (0 4 7 3) ); }    // the wall the column leans on (plane of symmetry in the experiment)
+    rightWall  { type wall; faces ( (1 2 6 5) ); }
+    atmosphere { type patch; faces ( (3 7 6 2) ); }
+);
+
+defaultPatch { name frontAndBack; type empty; }
+
+// ************************************************************************* //

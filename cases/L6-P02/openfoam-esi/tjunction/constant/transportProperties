@@ -1,0 +1,19 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  T-junction mixing (laminar, 2D) - CFD Learning (MWI), L6-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel  Newtonian;
+
+nu              0.02;     // Re = U W / nu = 50 on the main channel
+DT              0.002;    // binary diffusion coefficient: Sc = nu / D = 10
+
+// ************************************************************************* //

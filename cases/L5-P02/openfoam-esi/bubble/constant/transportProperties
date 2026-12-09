@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D rising bubble (benchmark test case 1) - CFD Learning (MWI), L5-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+phases          (bubble liquid);
+
+bubble                  // fluid 2 of the benchmark
+{
+    transportModel  Newtonian;
+    nu              0.01;       // mu2 / rho2 = 1 / 100
+    rho             100;
+}
+
+liquid                  // fluid 1
+{
+    transportModel  Newtonian;
+    nu              0.01;       // mu1 / rho1 = 10 / 1000
+    rho             1000;
+}
+
+sigma           24.5;
+
+// ************************************************************************* //

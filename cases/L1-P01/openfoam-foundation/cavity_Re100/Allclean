@@ -1,0 +1,6 @@
+#!/bin/sh
+# Remove results and mesh, keep the set-up (0/, constant/*Properties, system/).
+cd "${0%/*}" || exit 1
+for d in [1-9]*; do [ -d "$d" ] && rm -r "$d"; done
+rm -rf constant/polyMesh postProcessing logs
+rm -f log.* case.foam

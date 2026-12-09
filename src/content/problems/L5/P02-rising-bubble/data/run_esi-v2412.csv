@@ -1,0 +1,8 @@
+# Benchmark quantities, test case 1. Reference rows from the finest-level files of the FEATFLOW bubble benchmark page (extrema located by a parabola through 3 points); runs: interFoam (OpenFOAM ESI v2412); circularity from fields written every 0.02
+run,cells,c_min,t_c_min,v_max,t_v_max,y_c_t3
+TP2D (TU Dortmund),,0.9012,1.9042,0.2417,0.9214,1.0813
+FreeLIFE (EPFL),,0.9011,1.8749,0.2421,0.9302,1.0799
+MooNMD (Magdeburg),,0.9013,1.9005,0.2417,0.9235,1.0818
+N1,3200,0.8932,1.9280,0.2368,0.9229,1.0655
+N2,12800,0.8941,1.8965,0.2369,0.9128,1.0669
+N4,51200,0.8970,1.9024,0.2362,0.9225,1.0700

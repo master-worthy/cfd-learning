@@ -1,0 +1,4 @@
+# Meshes 500x20 / 1000x40 / 2000x80, GCI after Celik et al. 2008
+quantity,exact,ny20,ny40,ny80,observed_order,extrapolated,GCI_fine_percent
+wall mass fraction at x = 5 H,0.88625,0.88389,0.88521,0.88576,1.24,0.88617,0.057
+wall mass fraction at x = 10 H,0.73747,0.73630,0.73689,0.73718,1.01,0.73747,0.049

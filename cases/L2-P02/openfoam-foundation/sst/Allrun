@@ -1,0 +1,9 @@
+#!/bin/sh
+# L2-P02 turbulent channel: OpenFOAM Foundation (v13/v14) syntax.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.foamRun 2>&1
+foamPostProcess -solver incompressibleFluid -func wallShearStress -latestTime > log.wallShearStress 2>&1
+foamPostProcess -func writeCellCentres -latestTime > log.writeCellCentres 2>&1
+touch case.foam

@@ -1,0 +1,9 @@
+#!/bin/sh
+# L4-P03 Mach 2 flow over a 10-degree ramp, OpenFOAM ESI: rhoCentralFoam marched to a steady state.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+rhoCentralFoam > log.solver 2>&1
+postProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+tail -1 postProcessing/rampPressure/0/surfaceFieldValue.dat   # mean ramp pressure: compare with p2/p1

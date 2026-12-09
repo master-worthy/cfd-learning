@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0.orig";
+    object      alpha.water;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 1;
+
+boundaryField
+{
+    inlet        { type zeroGradient; }
+    outlet       { type inletOutlet; phi phi.water; inletValue uniform 1; value uniform 1; }
+    walls        { type zeroGradient; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

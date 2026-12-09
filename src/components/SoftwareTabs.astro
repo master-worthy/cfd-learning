@@ -1,0 +1,16 @@
+---
+// Software tabs, synced site-wide. Usage:
+// <SoftwareTabs><Tab name="OpenFOAM ESI">…</Tab><Tab name="OpenFOAM Foundation">…</Tab></SoftwareTabs>
+// Without JavaScript every panel shows, one after another.
+const html = await Astro.slots.render('default');
+const names = Array.from(html.matchAll(/data-sw="([^"]+)" data-name="([^"]+)"/g)).map((m) => ({ sw: m[1], name: m[2] }));
+const first = names[0]?.sw;
+// hide all but the first panel in the server-rendered HTML
+const out = html.replace(/(<div class="sw-panel" role="tabpanel" data-sw=")([^"]+)(")/g, (_m, a, sw, b) => `${a}${sw}${b}${sw === first ? '' : ' hidden'}`);
+---
+<div class="sw-tabs">
+  <div class="sw-tablist" role="tablist" aria-label="Software">
+    {names.map((n) => <button type="button" role="tab" data-sw={n.sw} aria-selected={String(n.sw === first)}>{n.name}</button>)}
+  </div>
+  <Fragment set:html={out} />
+</div>

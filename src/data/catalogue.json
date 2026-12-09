@@ -1,0 +1,57 @@
+{
+  "levels": [
+    { "key": "1", "name": "Level 1 · Core workflow", "short": "Core workflow", "competencies": "C1–C3, C6, C9, C11",
+      "physics": "Laminar, steady, internal and external flows",
+      "goals": ["Set up a laminar case from scratch and check it against an exact or classical answer", "Run a 3-mesh study and read the observed order and GCI", "Choose boundary conditions for closed, periodic, developing and open (far-field) domains", "Use 2D planar and 2D axisymmetric models and know when each applies", "Check results with an independent balance (mass, force), not only by eye"],
+      "order": "Do the problems in order: P01 (closed box, moving wall) teaches the basic workflow; P02 (exact answers) shows what a perfect mesh study looks like; P03 adds axisymmetry and a force balance that catches a wrong result with a right-looking profile; P04 is the first open domain, where the boundaries themselves are a modelling choice.",
+      "problems": [
+        { "id": "L1-P01", "title": "Lid-driven cavity, Re 100 / 1000", "ref": "Ghia 1982; Botella & Peyret 1998" },
+        { "id": "L1-P02", "title": "Plane Couette and Poiseuille channel", "ref": "Exact solutions" },
+        { "id": "L1-P03", "title": "Laminar pipe, developing flow", "ref": "Hagen–Poiseuille" },
+        { "id": "L1-P04", "title": "Laminar flat plate", "ref": "Blasius solution" } ] },
+    { "key": "2", "name": "Level 2 · Turbulence and walls", "short": "Turbulence and walls", "competencies": "C4, C8, C10",
+      "physics": "RANS models, y+, wall treatment",
+      "problems": [
+        { "id": "L2-P01", "title": "Turbulent flat plate", "ref": "NASA TMR" },
+        { "id": "L2-P02", "title": "Turbulent channel, Reτ = 395", "ref": "Moser, Kim & Mansour" },
+        { "id": "L2-P03", "title": "2D bump in channel", "ref": "NASA TMR" },
+        { "id": "L2-P04", "title": "NACA 0012, angle-of-attack sweep", "ref": "NASA TMR; Ladson" },
+        { "id": "L2-P05", "title": "Backward-facing step", "ref": "Driver & Seegmiller" } ] },
+    { "key": "3", "name": "Level 3 · Heat transfer", "short": "Heat transfer", "competencies": "C4, C5, C7",
+      "physics": "Energy, buoyancy, conjugate heat transfer, radiation",
+      "problems": [
+        { "id": "L3-P01", "title": "Heated pipe, laminar and turbulent", "ref": "Shah–London; Gnielinski" },
+        { "id": "L3-P02", "title": "Natural convection in a heated square cavity", "ref": "de Vahl Davis" },
+        { "id": "L3-P03", "title": "Counterflow heat exchanger (conjugate heat transfer)", "ref": "Exact resistances in series" },
+        { "id": "L3-P04", "title": "Turbulent impinging jet", "ref": "Baughn & Shimizu" },
+        { "id": "L3-P05", "title": "Radiation in an enclosure", "ref": "View factors" } ] },
+    { "key": "4", "name": "Level 4 · Transient, compressible, moving", "short": "Transient, compressible, moving", "competencies": "C7, C8",
+      "physics": "Time stepping, shocks, moving frames and meshes",
+      "problems": [
+        { "id": "L4-P01", "title": "Cylinder in cross-flow, Re = 100", "ref": "Schäfer & Turek" },
+        { "id": "L4-P02", "title": "Sod shock tube", "ref": "Exact Riemann" },
+        { "id": "L4-P03", "title": "Supersonic wedge", "ref": "Oblique shock" },
+        { "id": "L4-P04", "title": "Rotating cylinder or Taylor–Couette", "ref": "Exact solution" },
+        { "id": "L4-P05", "title": "Oscillating or sliding-mesh case", "ref": "Benchmark" } ] },
+    { "key": "5", "name": "Level 5 · Multiphase", "short": "Multiphase", "competencies": "C4–C8",
+      "physics": "VOF, surface tension, DPM, Eulerian",
+      "problems": [
+        { "id": "L5-P01", "title": "2D dam break", "ref": "Martin & Moyce" },
+        { "id": "L5-P02", "title": "Rising bubble", "ref": "Hysing et al." },
+        { "id": "L5-P03", "title": "Particle settling (DPM)", "ref": "Stokes" },
+        { "id": "L5-P04", "title": "Liquid-fluidised bed (Eulerian two-fluid model)", "ref": "Exact force balance (Wen–Yu)" } ] },
+    { "key": "6", "name": "Level 6 · Species transport", "short": "Species transport", "competencies": "C4, C5",
+      "physics": "Diffusion, mixing, Schmidt number",
+      "problems": [
+        { "id": "L6-P01", "title": "Binary diffusion in a channel", "ref": "Analytical" },
+        { "id": "L6-P02", "title": "T-junction mixing", "ref": "Mass balance" },
+        { "id": "L6-P03", "title": "Jet mixing (laminar plane jet, two Schmidt numbers)", "ref": "Exact similarity (Bickley)" } ] },
+    { "key": "CERT", "name": "Certification", "short": "Certification", "competencies": "Blind, timed",
+      "physics": "Statement and answer key only",
+      "problems": [
+        { "id": "CERT-1", "title": "Turbulent channel, Reτ = 395", "ref": "DNS" },
+        { "id": "CERT-2", "title": "Concentric-tube heat exchanger", "ref": "ε-NTU" },
+        { "id": "CERT-3", "title": "Rising bubble or dam break", "ref": "Hysing / Martin & Moyce" },
+        { "id": "CERT-4", "title": "Coaxial jet mixing", "ref": "Correlations" } ] }
+  ]
+}

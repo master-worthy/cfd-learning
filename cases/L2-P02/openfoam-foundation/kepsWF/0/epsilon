@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Turbulent channel Re_tau = 395 (Moser, Kim & Mansour) - CFD Learning (MWI), L2-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      epsilon;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -3 0 0 0 0];
+
+internalField   uniform 2.91123;
+
+boundaryField
+{
+    left         { type cyclic; }
+    right        { type cyclic; }
+    bottom       { type epsilonWallFunction; value uniform 2.91123; }
+    top          { type symmetryPlane; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

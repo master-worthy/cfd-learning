@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermophysicalProperties.water;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture
+{
+    specie          { molWeight 18; }
+    equationOfState { rho 1000; }
+    thermodynamics  { Cp 4181; Hf 0; }
+    transport       { mu 0.001; Pr 1; }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,3 @@
+# Torque per metre on the inner cylinder, meshes 48x10 / 96x20 / 192x40, GCI after Celik et al. 2008
+quantity,exact,nr10,nr20,nr40,observed_order,extrapolated,GCI_fine_percent
+torque_per_m,0.209440,0.207378,0.208912,0.209306,1.96,0.209442,0.081

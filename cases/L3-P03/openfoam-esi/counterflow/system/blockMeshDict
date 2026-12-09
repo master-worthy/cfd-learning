@@ -1,0 +1,43 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 1;
+
+// x along the exchanger (L = 1 m), y across: fluidA 0..0.01, solid wall 0.01..0.012, fluidB 0.012..0.022
+vertices
+(
+    (0 0 0)     (1 0 0)     (0 0.01 0)     (1 0.01 0)     (0 0.012 0)     (1 0.012 0)     (0 0.022 0)     (1 0.022 0)
+    (0 0 0.01)  (1 0 0.01)  (0 0.01 0.01)  (1 0.01 0.01)  (0 0.012 0.01)  (1 0.012 0.01)  (0 0.022 0.01)  (1 0.022 0.01)
+);
+
+blocks          // tools/run_l3p03.sh scales the cell counts (N = 1: 100 x 10, 100 x 4, 100 x 10)
+(
+    hex (0 1 3 2 8 9 11 10)    fluidA (100 10 1) simpleGrading (1 1 1)
+    hex (2 3 5 4 10 11 13 12)  solid  (100 4 1)  simpleGrading (1 1 1)
+    hex (4 5 7 6 12 13 15 14)  fluidB (100 10 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inA       { type patch; faces ( (0 2 10 8) ); }      // hot water in at x = 0
+    outA      { type patch; faces ( (1 3 11 9) ); }
+    inB       { type patch; faces ( (5 7 15 13) ); }     // cold water in at x = L
+    outB      { type patch; faces ( (4 6 14 12) ); }
+    wallA     { type wall;  faces ( (0 1 9 8) ); }       // outer walls, adiabatic
+    wallB     { type wall;  faces ( (6 7 15 14) ); }
+    solidEnds { type wall;  faces ( (2 4 12 10) (3 5 13 11) ); }   // x = 0 and x = L ends of the wall, adiabatic
+);
+
+defaultPatch { name frontAndBack; type empty; }
+
+// ************************************************************************* //

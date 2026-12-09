@@ -1,0 +1,118 @@
+---
+problem: L2-P02
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import Collapse from '../../../../components/Collapse.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help page linked in the row; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. The periodic setup is the one from <a href="../../l1-p02/solution/">L1-P02</a>.</p>
+
+## Pre-analysis
+
+### Wall units and why these numbers
+
+<TryFirst title="Work out uτ, the viscous length and the first-cell height for y+ = 1 and y+ = 30, then reveal">
+
+- Friction velocity $u_\tau = \sqrt{\tau_w/\rho}$; viscous length $\nu/u_\tau$; $y^+ = y\,u_\tau/\nu$, $U^+ = U/u_\tau$.
+- With the given data the DNS has uτ = 1 m/s, so ν/uτ = 1/392.24 = 2.55×10⁻³ m and y+ = 392.24·y.
+- **Wall-resolved** (first cell centre at y+ ≈ 0.5): y ≈ 1.3×10⁻³ m, so the first cell is about 2.5 mm tall. Uniform cells would need about 400 across the half channel; grading (each cell a few percent taller than the one below) does it with 40–160.
+- **Wall functions** (first cell centre at y+ ≈ 30): y ≈ 0.077 m, a first cell about 0.15 m tall. Six uniform cells across h = 1 m give a first-cell centre at y+ ≈ 33.
+- Force balance on the half channel: −dp/dx · h = τw. So the pressure gradient a periodic run settles at *is* uτ² / h. With the given data, the DNS value is 1 Pa/m.
+
+</TryFirst>
+
+### Which model, which wall treatment
+
+<TryFirst title="Predict which approach will be closer to the DNS, and why, then reveal">
+
+- A **wall-resolved** model (k-ω SST, or Spalart–Allmaras) integrates right down to the wall. It needs y+ ≲ 1 at the first cell, and the model carries all the error.
+- A **wall-function** model (standard k-ε) skips the viscous sublayer and buffer layer and bridges them with the log law. It is cheaper and, in this low-Re channel, the log law is only approximately right near the wall, so expect a few percent error in τw.
+- Neither will reproduce the near-wall peak of k (DNS: k+ ≈ 4.6 at y+ ≈ 17): RANS models are tuned for the mean flow and shear stress.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `halfchannel_wallresolved_4x80.msh` or `halfchannel_wallfunction_4x6.msh` (zones **inlet**, **outlet**, **wall**, **top**). Make inlet/outlet periodic as in L1-P02 F1, then:
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Materials › Density, Viscosity | constant | **1 and 2.5495×10⁻³** | Fluent wants μ; ρ = 1 so μ = ν. | check |
+| Periodic Conditions | Specify Mass Flow / Pressure Gradient | **Mass Flow = 17.5448 kg/s** | ρ Ub h × 1 m depth for the half channel. | check |
+| top › Type | symmetry | **symmetry** | Channel centreline. | check |
+| Viscous › Model | k-omega, k-epsilon, … | **k-omega SST** (wall-resolved mesh) or **k-epsilon Standard** (wall-function mesh) | Match the model to the mesh, never the other way round. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html#flu_ug_Viscous_Model) |
+| k-epsilon › Near-Wall Treatment | Standard Wall Functions, Scalable, Non-Equilibrium, Enhanced Wall Treatment, Menter-Lechner | **Standard Wall Functions** | Matches the OpenFOAM `epsilonWallFunction`/`nutkWallFunction` case. Fluent's default for k-ε may differ; set it explicitly. | check |
+| Results › Wall Fluxes › Wall Shear Stress | – | **Area-weighted average on wall** | uτ = √τw. Compare with 1. | check |
+| Reports › y+ on wall | – | **check the range** | Wall-resolved: below 1; wall functions: 30–100. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Two cases, `sst` and `kepsWF`, each a periodic half channel one cell long:
+
+| File | `sst` | `kepsWF` |
+|---|---|---|
+| `system/blockMeshDict` | (1 80 1), grading 60 in y | (1 6 1), uniform |
+| `constant/turbulenceProperties` | `RAS { model kOmegaSST; }` | `RAS { model kEpsilon; }` |
+| `0/k` at the wall | `fixedValue 1e-12` | `kqRWallFunction` |
+| `0/omega` or `0/epsilon` at the wall | `omegaWallFunction` (switches to the viscous-sublayer value at small y+) | `epsilonWallFunction` |
+| `0/nut` at the wall | `nutLowReWallFunction` (no wall-function correction) | `nutkWallFunction` |
+| `system/fvOptions` | `meanVelocityForce`, `Ubar (17.5448 0 0)` | same |
+
+```sh
+./Allrun
+grep "pressure gradient =" log.simpleFoam | tail -1     # = u_tau^2 / h; the DNS gives 1
+```
+
+The cases run 6000 SIMPLEC iterations (no residualControl, as in L1-P02); the pressure gradient stops changing long before. `tools/run_l2p02.sh` runs SST on 40/80/160 cells and k-ε on 3/6/12 cells in about 30 s in total.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+Same mesh and fields; `constant/momentumTransport` holds the `RAS` block, `constant/physicalProperties` holds ν, and the forcing is `meanVelocityForce` in `system/fvConstraints`. **Test status:** not run yet.
+
+</Tab>
+</SoftwareTabs>
+
+## Verification and validation
+
+<CsvTable src="L2/P02-turbulent-channel/data/gci_sst_esi-v2412.csv" headers={['Quantity', 'DNS', '40 cells', '80 cells', '160 cells', 'p', 'φext', 'GCI fine %']} />
+
+Verification first, validation second. The SST mesh study converges (monotonic, order about 1, GCI 0.8 % on the fine mesh) towards uτ ≈ 1.016. Only that converged value can be compared fairly with the DNS: the model error is then about +1.6 %. On the coarse mesh the mesh error (−2.5 %) and the model error partly cancel and the result looks better than the model is. That is a trap worth remembering.
+
+## Track S checklist
+
+<p class="notice">Pending: generated from the Fluent reference script once it has run.</p>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Wall-function model on the wall-resolved mesh (y+ ≈ 0.3) | Depends on the wall-function formulation; standard wall functions assume the first cell is in the log layer and give the wrong τw | Match model and mesh; check y+ after the run |
+| Low-Re model on the 6-cell mesh | τw far off: the model needs to resolve the sublayer it cannot see | Refine to y+ < 1 |
+| ν entered as μ with ρ ≠ 1 (later problems) | Wrong Reτ, wrong everything | Recompute Reτ = uτh/ν from your panel values |
+| Comparing U with the DNS U+ using the DNS uτ instead of the model's | Profiles look shifted | Scale each result by its own uτ (as in Fig. L2P02-1), and compare uτ separately |
+
+**What-if experiments** (predict first, then run):
+
+1. Spalart–Allmaras on the 80-cell mesh. Closer to the DNS than SST, or further?
+2. k-ε with wall functions at y+ ≈ 120 (2 cells). How far can you push it?
+3. Reτ = 180 and 590: the same database has both (chan180, chan590). Does the model error change with Re?
+
+## References
+
+1. Moser, Kim & Mansour, DNS data files (chan395), AGARD-AR-345 database: [torroja.dmt.upm.es](https://torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan395/profiles/).
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).
+3. Ansys Fluent 2025 R2 User's Guide, Models task page (Viscous Model): linked above.

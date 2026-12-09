@@ -1,0 +1,99 @@
+---
+problem: L4-P04
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact solution
+
+<TryFirst title="Derive u_θ(r) and the torque, then reveal">
+
+- Assume purely circular motion, u_r = 0, u_θ = u(r), no variation along the axis or round the circle. Continuity is satisfied automatically.
+- The θ-momentum equation reduces to d/dr[(1/r) d(r u)/dr] = 0, so u = A r + B/r.
+- Boundary conditions u(R₁) = ΩR₁ and u(R₂) = 0 give A = −ΩR₁²/(R₂² − R₁²) and B = ΩR₁²R₂²/(R₂² − R₁²). Here A = −1/3 s⁻¹ and B = 1/3 m²/s.
+- Shear stress τ_rθ = μ r d(u/r)/dr = −2μB/r². On the inner wall |τ| = 2μB/R₁² = 0.1333 Pa. Torque per metre = τ × (2πR₁) × R₁ = 4πμΩR₁²R₂²/(R₂² − R₁²) = π/15 ≈ 0.20944 N·m/m.
+- The r-momentum equation gives the pressure: dp/dr = ρu²/r, so the pressure rises outward. The fluid needs a centripetal force to go round, and the pressure gradient supplies it.
+
+</TryFirst>
+
+### Is the flow really this simple?
+
+<TryFirst title="When does this solution stop being what you see in an experiment? Reveal">
+
+- With the outer cylinder at rest, the flow becomes unstable to axisymmetric ring vortices (Taylor vortices) above a critical Taylor number. Here the Reynolds number is only 5, far below that limit.
+- A **2D planar** model cannot show Taylor vortices at all: they need variation along the axis. A 2D run will always give circular Couette flow, even when the real flow would not. That is a modelling limit worth remembering: the right answer to the wrong model.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `annulus_96x20.msh` (zones **inner**, **outer**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Solver | Pressure-Based, Steady, Planar | **as listed** | | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 5. | check |
+| Materials | ρ, μ | **1, 0.05** | | check |
+| inner › Wall Motion | Stationary / Moving Wall; Relative / Absolute; Translational / Rotational | **Moving Wall, Absolute, Rotational, Speed 1 rad/s, axis origin (0, 0)** | Check the units shown next to the speed field: some panels default to rpm. | check |
+| outer › Wall Motion | | **Stationary Wall** | | check |
+| Methods | Coupled / SIMPLE; Second Order | **Coupled, Second Order** | | check |
+| Reports › Forces › Moments | moment centre, axis | **centre (0, 0, 0), axis z, wall zone inner** | Fluent 2D reports per unit depth (1 m) by default; check the Reference Values depth. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `couette`: an O-grid of four 90° blocks with `arc` edges, 0.1 m deep:
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | `nr` (cells across the gap) and `nt` (cells round each quarter); patches `inner`, `outer`, `frontAndBack` (empty) |
+| `0/U` | inner `rotatingWallVelocity; origin (0 0 0); axis (0 0 1); omega 1;` (rad/s), outer `noSlip` |
+| `0/p` | zeroGradient on both walls; `pRefCell 0` fixes the level |
+| `system/controlDict` | `forces` function object on `inner`, `CofR (0 0 0)`, `rhoInf 1`: the z-moment is the torque on the 0.1 m depth |
+
+```sh
+./Allrun        # blockMesh, simpleFoam; torque in postProcessing/torque/0/moment.dat (z, divide by 0.1 for per metre)
+```
+
+`tools/run_l4p04.sh` runs the three meshes in a few seconds; `tools/plot_l4p04.py` averages u_θ over each ring of cells and compares it with the exact profile.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Speed entered in rpm where rad/s is expected (or the reverse) | Torque off by a factor 9.55 | Check the unit next to the field |
+| Torque about the wrong axis or point | A torque that changes when you move the reference point | Moment centre on the cylinder axis, z-component |
+| 2D depth forgotten | Torque off by the ratio of the mesh depth to 1 m | Divide by the depth (OpenFOAM), check the reference depth (Fluent) |
+| Too few cells round the circumference | Faceted walls, wrong torque and pressure | At least about 50 cells round; keep cells near square |
+
+**What-if experiments** (predict first, then run):
+
+1. Turn the outer cylinder at −1 rad/s as well. What happens to A and B, and to the torque?
+2. Make the gap very narrow (R₂ = 0.55 m). Does the profile approach the straight line of plane Couette flow?
+3. Run a 3D slice with periodic ends at a much higher speed. Do Taylor vortices appear, and at what speed?
+
+## References
+
+1. Derivation above; circular Couette flow is in every viscous-flow textbook.
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

@@ -1,0 +1,6 @@
+# rhoCentralFoam (OpenFOAM ESI v2412), t = 6 (steady); beta from p level crossings on y = 0.3-1.0; p2/p1 from ramp wall cells 0.3 <= x <= 1.4; rho2/rho1 and M2 averaged between ramp and shock
+run,cells,beta_deg,p2_p1,rho2_rho1,M2
+exact,,39.31393,1.70658,1.45843,1.64052
+mesh 1,80x60,39.44172,1.70649,1.45798,1.63963
+mesh 2,160x120,39.34931,1.70681,1.45831,1.64014
+mesh 4,320x240,39.32365,1.70666,1.45844,1.64046

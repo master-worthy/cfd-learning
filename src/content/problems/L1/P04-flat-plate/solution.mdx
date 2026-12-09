@@ -1,0 +1,120 @@
+---
+problem: L1-P04
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import Collapse from '../../../../components/Collapse.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help page linked in the row; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. Launcher, General, Models and Materials are as in <a href="../../l1-p01/solution/">L1-P01</a> with μ = 1×10⁻⁴.</p>
+
+## Pre-analysis
+
+### Regime and sizes
+
+<TryFirst title="Work out Re, decide laminar or turbulent, and estimate the boundary-layer thickness, then reveal">
+
+- Re_L = UL/ν = 1 × 1 / 10⁻⁴ = **10 000**. A flat-plate boundary layer in a quiet stream usually stays laminar to Re_x of a few hundred thousand, so **laminar, steady, no turbulence model**.
+- Blasius thickness: δ99 ≈ 4.9 √(νx/U). At x = 0.8 m that is 4.9 × 0.0089 ≈ **0.044 m**; at x = 0.1 m only 0.016 m. The layer is thin compared with the plate: that thinness is what the Blasius approximation relies on.
+- Skin friction: τw = 0.664 ρU² / (2√Re_x), so about 0.0037 Pa at x = 0.8 m.
+- The fluid displaced by the slow layer must go somewhere. Outside the layer it moves up with v ≈ 0.86 U/√Re_x (about 0.01 m/s at x = 0.8 m). Your top boundary has to let it out.
+
+</TryFirst>
+
+### Domain, boundary conditions and mesh plan
+
+| Boundary | Pick | Why / when otherwise |
+|---|---|---|
+| Inlet, x = −0.25 m | uniform velocity 1 m/s | The free stream. Starting a little upstream lets the flow see the leading edge coming. |
+| Run-in, −0.25 < x < 0, y = 0 | symmetry | No plate there; the line is just a mirror plane of the stream. |
+| Plate, 0 ≤ x ≤ 1, y = 0 | no-slip wall | |
+| Top, y = 0.3 m | open: gauge pressure 0, velocity free (zero gradient) | Lets the displaced fluid leave. A slip wall here would trap it and speed up the free stream (blockage). |
+| Outlet, x = 1 m | gauge pressure 0 | |
+
+Mesh: cells cluster at the wall (growth ratio 20 between the last and first cell across the height) and at the leading edge, where the layer is thinnest. With 50 cells across 0.3 m the first cell is about 0.9 mm high, so the layer at x = 0.8 m has roughly 22 cells across it. The 100 × 50 (medium) mesh is already in the asymptotic range for Cf.
+
+## Fluent 2025 R2 solution
+
+Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **runin**, **plate**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform free stream. | check |
+| top › Type | pressure-outlet, symmetry, wall, velocity-inlet | **pressure-outlet, gauge 0** (the mesh already sets it) | Open boundary for the displacement flow. Fluent treats reverse flow here with Backflow settings; there should be none in this problem. | check |
+| outlet › Type | pressure-outlet | **gauge 0** | | check |
+| runin › Type | symmetry, wall | **symmetry** | No shear upstream of the plate. | check |
+| plate › Wall Motion | Stationary | **Stationary, No Slip** | | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
+| Methods › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | First order thickens the layer artificially (numerical diffusion). | check |
+| Residuals | absolute criteria | **10⁻⁶ continuity, 10⁻⁷ velocity**, plus a monitor of Cf at x = 0.8 m | The layer settles after the residuals look flat; the monitor shows it. | check |
+| Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's Cf uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | check |
+| Line at x = 0.8 m | Surface › Create › Line/Rake | **(0.8, 0) to (0.8, 0.1)**, plot X Velocity, Load File `blasius_u_x0.8_for_fluent.xy` | Overlays Blasius on your profile. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+| File | Contents |
+|---|---|
+| `system/blockMeshDict` | two blocks: run-in (20 × 50) and plate (80 × 50), graded to the leading edge and the wall |
+| `0/U` | inlet `fixedValue (1 0 0)`; top and outlet `zeroGradient`; runin `symmetryPlane`; plate `noSlip` |
+| `0/p` | top and outlet `fixedValue 0`; inlet and plate `zeroGradient` |
+| `constant/transportProperties` | `nu 1e-4;` |
+| `system/fvSolution` | SIMPLEC, `residualControl { p 1e-6; U 1e-7; }` |
+| `system/sampleLines` | profiles at x = 0.25, 0.5, 0.8 m |
+
+```sh
+./Allrun        # blockMesh, checkMesh, simpleFoam, sampleLines, wallShearStress, writeCellCentres
+```
+
+`wallShearStress` writes τw on every plate face; `writeCellCentres` writes the face positions (field `C`), so you can plot Cf against x. `tools/run_p04.sh` does this for three meshes.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes: converged in 176, 163 and 437 SIMPLEC iterations. Results on the Answer key tab. A run on v2606 is still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+Same mesh and fields; `constant/physicalProperties` (`viscosityModel constant; nu 1e-4;`), `constant/momentumTransport` (`laminar`), `solver incompressibleFluid;`, and `graphUniform` lines for the profiles. **Test status:** not run yet.
+
+</Tab>
+</SoftwareTabs>
+
+## Verification and validation
+
+<CsvTable src="L1/P04-flat-plate/data/key_quantities_esi-v2412.csv" headers={['Quantity', 'Blasius', 'Coarse', 'Medium', 'Fine', 'p', 'φext', 'GCI fine %', 'Fine vs Blasius %']} />
+
+Verification (mesh) and validation (against Blasius) give different answers here, and that is the lesson. The GCI says the fine-mesh values are converged to a few hundredths of a percent. The remaining 0.2–0.6 % difference from Blasius is not numerical error: it is the difference between the full equations and the boundary-layer approximation, plus the 1 % faster free stream of a finite domain. Some observed orders look odd (5.07, or "oscillatory") because the changes between meshes are at the level of round-off in the post-processing; with differences that small the order is meaningless and the GCI is simply tiny.
+
+## Track S checklist
+
+<p class="notice">Pending: generated from the Fluent reference script once it has run.</p>
+
+## Mistakes and what-ifs
+
+| Variant (OpenFOAM, medium mesh) | Edge velocity at x = 0.8 m, y = 0.1 m | What you would see |
+|---|---|---|
+| Suggested setup (top: p = 0, U zero gradient; height 0.3 m) | 1.012 | Cf within 0.6 % of Blasius |
+| Same, but top 1 m high | 1.022 | Cf·√Re_x about 0.69 at x = 0.8 m: 3–4 % high |
+| Top with zero-gradient pressure (fully open) | 1.040 | Cf·√Re_x about 0.74: 12 % high |
+| Top with `totalPressure` and `pressureInletOutletVelocity` | 1.13, did not converge | Fluid sucked in through the top; Cf meaningless |
+
+These were all run while preparing this problem; only the first is in the downloads. The point: far-field boundaries are a modelling choice, and a "more open" or "further away" boundary is not automatically better. Always check the free-stream velocity your setup actually produces before comparing with a theory that assumes it is exactly U.
+
+Other what-ifs (predict first):
+
+1. First-order upwind for momentum on the medium mesh. Prediction: thicker layer, lower Cf.
+2. Remove the grading in y (uniform 50 cells). How many cells are left across the layer at x = 0.1 m, and what happens to Cf there?
+3. Move the inlet to x = −1 m. Does the edge velocity get closer to 1?
+4. Halve ν (Re_L = 20 000). Do the profiles still collapse in η?
+
+## References
+
+1. Hatta, Kokado & Yabushita (1985), Memoirs Fac. Eng. Kyoto Univ. 47(1):18–25, Table 1. [PDF](https://repository.kulib.kyoto-u.ac.jp/dspace/bitstream/2433/281285/1/mfeku_47_1_18.pdf).
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

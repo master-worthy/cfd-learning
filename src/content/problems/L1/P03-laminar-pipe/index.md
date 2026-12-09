@@ -1,0 +1,79 @@
+---
+type: problem
+id: L1-P03
+title: Laminar pipe, developing flow
+level: 1
+domain: [fluid]
+physics: [laminar, steady, incompressible, axisymmetric]
+competencies: [C1, C3, C4, C6, C9, C10, C11]
+topics: [axisymmetric, wedge, entrance length, force balance, solver choice, exact solution]
+time: 2-4 h
+difficulty: 2
+tracks: [C, S]
+source: {name: "Hagen–Poiseuille exact solution (derived on the Solution tab); entrance-length correlation of Durst et al. (2005), J. Fluids Eng. 127:1154–1160, as quoted in arXiv:1707.04947, Eq. (2a)", url: "https://arxiv.org/abs/1707.04947"}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+notes:
+  answer: "Graded values are exact (Hagen–Poiseuille). The entrance length is shown against the Durst et al. correlation as quoted in a later paper; the original was not opened, so it is not graded."
+  fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen (axisymmetric setup)."
+  fluent_script: "Fluent batch run on the owner's PC pending."
+  esi: "icoFoam case run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes; matches Hagen–Poiseuille. simpleFoam on the same wedge mesh gives dp/dx 25 % high (documented on the Solution tab). Run on v2606 pending."
+  foundation: "Steady incompressibleFluid case prepared for v13/v14; not run yet. Check its pressure drop against the force balance before trusting it."
+fluent_student_ok: true
+added: 2026-12-09
+downloads:
+  - {file: P03_fluent_meshes.zip, label: "2D axisymmetric Fluent meshes, 15 m × 0.5 m (x = axis): 150×10 and 300×20; zones inlet, outlet, wall, axis", tracks: [C, S], type: Fluent .msh}
+  - {file: P03_openfoam_ESI.zip, label: "Wedge cases, openfoam.com syntax: icoFoam (reference) and simpleFoam (the lesson), with Allrun", tracks: [C, S], type: OpenFOAM case}
+  - {file: P03_openfoam_Foundation.zip, label: "Wedge case in openfoam.org syntax (foamRun, steady)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: P03_reference_data.zip, label: "Exact profile as CSV and Fluent XY file, run results, GCI script", tracks: [all], type: CSV / XY / Python}
+check:
+  - {key: pipe_dpdx, label: "dp/dx in the fully developed region (with its sign)", unit: "Pa/m"}
+  - {key: pipe_tau_w, label: "Wall shear stress τw, fully developed", unit: "Pa"}
+  - {key: pipe_umax, label: "Centreline speed, fully developed", unit: "m/s"}
+related: [L1-P02, methods/gci]
+---
+
+<div class="q-grid">
+<div>
+
+**Problem.** Fluid enters a long straight pipe of diameter *D* with a uniform velocity Ū. The walls slow the fluid near them, the core speeds up to keep the flow rate, and after some distance the profile stops changing: the flow is fully developed, and the classic Hagen–Poiseuille solution applies. Compute the flow, check it against the exact solution, and measure how long the development takes.
+
+The pipe is round, so the flow is the same at every angle around the axis. Use that: solve it as a 2D axisymmetric problem.
+
+## Given data
+
+| Item | Value | Unit |
+|---|---|---|
+| Pipe diameter D (radius R) | 1 (0.5) | m |
+| Pipe length | 15 D = 15 | m |
+| Density ρ | 1 | kg/m³ |
+| Dynamic viscosity μ | 0.01 | kg/(m·s) |
+| Inlet velocity | uniform Ū = 1, along the axis | m/s |
+| Outlet | gauge pressure 0 | Pa |
+| Reynolds number Re = ρŪD/μ | 100 | – |
+| Walls | No slip | – |
+
+## Deliverables
+
+1. The velocity profile u(r) at x = 12 m, plotted against your exact solution.
+2. In the fully developed region: dp/dx, the wall shear stress τw, the centreline speed, and the Darcy friction factor f.
+3. A force balance on a fully developed slice of pipe: does the pressure force match the wall friction?
+4. The development length: where the centreline speed reaches 99 % of its fully developed value.
+5. A 3-mesh study (10, 20 and 40 cells across the radius) for dp/dx and τw.
+
+</div>
+<div class="q-aside">
+
+<div class="passbox">
+
+### Pass criteria
+
+- **dp/dx, τw, centreline speed:** within 1 % of the exact values with 20 or more cells across the radius.
+- **Force balance:** (−dp/dx)·R / (2τw) between 0.99 and 1.01. Why: it is an exact consequence of the momentum equation. If yours is off, something in the setup or the solver is wrong, however good the profile looks.
+- **Mesh study:** observed order between 1.7 and 2.3.
+
+</div>
+
+<p class="muted" style="font-size:13px">Item 3 is not busywork. On this problem a perfectly converged run can show a beautiful profile and still have the wrong pressure drop.</p>
+
+</div>
+</div>

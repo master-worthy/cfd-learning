@@ -1,0 +1,7 @@
+# L1-P02 OpenFOAM esi-v2412 results, written by tools/plot_p02.py from cases/L1-P02/runs/esi-v2412
+# max_abs_err_u: max |u_CFD - u_exact| over 99 interior points of the profile (cellPoint interpolation) [m/s]
+# dev_L99: x where the developing-channel centreline speed reaches 99 % of its outlet value [m]
+ny,pois_max_abs_err_u,pois_dpdx,pois_tau_w,pois_umax,couette_max_abs_err_u,couette_tau,dev_max_abs_err_u_x15,dev_umax_outlet,dev_L99
+20,0.0110328,-0.119403,0.0597015,1.49254,0,0.01,0.0110398,1.49254,4.6778
+40,0.00277079,-0.11985,0.0599251,1.49813,0,0.01,0.0027773,1.49813,4.67859
+80,0.000692784,-0.119963,0.0599813,1.49953,1.91e-08,0.01,0.000699114,1.49953,4.67879

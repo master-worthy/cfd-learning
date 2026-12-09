@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar flat plate (Blasius) - CFD Learning (MWI), L1-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      sampleLines;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+type                sets;
+libs                (sampling);
+interpolationScheme cellPoint;
+setFormat           raw;
+fields              (U);
+
+sets
+{
+    x025      // u(y) at x = 0.25 m
+    {
+        type        uniform;
+        axis        y;
+        start       (0.25 0 0.005);
+        end         (0.25 0.1 0.005);
+        nPoints     201;
+    }
+    x050      // u(y) at x = 0.5 m
+    {
+        type        uniform;
+        axis        y;
+        start       (0.5 0 0.005);
+        end         (0.5 0.1 0.005);
+        nPoints     201;
+    }
+    x080      // u(y) at x = 0.8 m
+    {
+        type        uniform;
+        axis        y;
+        start       (0.8 0 0.005);
+        end         (0.8 0.1 0.005);
+        nPoints     201;
+    }
+}
+
+// ************************************************************************* //

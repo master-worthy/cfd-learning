@@ -1,0 +1,66 @@
+---
+problem: L1-P04
+check:
+  - {key: cf_x05, value: 0.664115, tolerance: 0.02, mode: rel, note: "Blasius: 2 f''(0), Hatta et al. 1985"}
+  - {key: cf_x08, value: 0.664115, tolerance: 0.02, mode: rel, note: "Blasius: 2 f''(0), Hatta et al. 1985"}
+  - {key: dstar_x08, value: 0.015391, tolerance: 0.02, mode: rel, note: "Blasius: 1.7207876 sqrt(nu x / U) at x = 0.8 m"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+The reference is the **Blasius solution**: the exact solution of the *boundary-layer* equations for a flat plate, which reduce to one ordinary differential equation for a function f(η). Its numbers come from Hatta, Kokado & Yabushita (1985), Table 1, who solved that equation to eight digits. Blasius is not the full Navier–Stokes solution: near the leading edge and at modest Re_x the full equations give slightly different values, which is why the pass band is 2 % and not tighter.
+
+</div>
+
+## Reference values
+
+With the normalisation used by Hatta et al. (2f‴ + f f″ = 0, η = y√(U/νx), u/U = f′(η)):
+
+| Quantity | Blasius formula | Constant (Table 1) | Value at x = 0.5 m | Value at x = 0.8 m |
+|---|---|---|---|---|
+| Skin friction | $C_f\sqrt{Re_x} = 2f''(0)$ | f″(0) = 0.33205734 | Cf·√Re_x = 0.6641 | 0.6641 |
+| Displacement thickness | $\delta^*\sqrt{U/\nu x} = \lim(\eta - f)$ | 1.7207876 | δ* = 0.01217 m | **0.015391 m** |
+| Momentum thickness | $\theta\sqrt{U/\nu x} = 2f''(0)$ (momentum integral, dθ/dx = Cf/2) | – | θ = 0.00470 m | 0.00594 m |
+| 99 % thickness | η where f′ = 0.99 | f′(4.9) = 0.989815, f′(5.0) = 0.991542 | δ99 ≈ 0.0347 m | ≈ 0.0439 m |
+
+Profile values f′(η) at 14 stations are in `data/blasius_hatta1985.csv` (and in the reference zip, also as Fluent XY files).
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), the downloadable case on three meshes: coarse (10 + 40) × 25, medium (20 + 80) × 50 (the downloaded mesh) and fine (40 + 160) × 100 cells, same grading.
+
+| Quantity | Blasius | Coarse | Medium | Fine | GCI fine | Fine vs Blasius |
+|---|---|---|---|---|---|---|
+| Cf·√Re_x at x = 0.5 m | 0.6641 | 0.6672 | 0.6680 | 0.6680 | < 0.01 % | +0.6 % |
+| Cf·√Re_x at x = 0.8 m | 0.6641 | 0.6592 | 0.6609 | 0.6613 | 0.03 % | −0.4 % |
+| δ*·√(U/νx) at x = 0.8 m | 1.7208 | 1.7205 | 1.7235 | 1.7242 | 0.02 % | +0.2 % |
+| θ·√(U/νx) at x = 0.8 m | 0.6641 | 0.6609 | 0.6612 | 0.6611 | 0.02 % | −0.5 % |
+| Edge velocity u_e at x = 0.8 m [m/s] | 1 | 1.0126 | 1.0128 | 1.0128 | – | +1.3 % |
+
+Source file: `data/key_quantities_esi-v2412.csv`, written by `tools/plot_p04.py`. δ* and θ are integrated up to η = 8 and use the velocity there as the edge velocity u_e.
+
+What the numbers say:
+
+- **The mesh is not the limit; the physics is.** The fine-mesh GCI is a few hundredths of a percent, yet Cf differs from Blasius by about half a percent. That difference is real: it is the full Navier–Stokes solution departing from the thin-layer approximation. Upstream of x ≈ 0.65 m (Re_x below about 6500) Cf·√Re_x sits above 0.664 and rises towards the leading edge, which the boundary-layer equations cannot capture.
+- **The free stream is about 1 % fast.** The computed edge velocity is 1.3 % above U. The domain is finite: the fixed-velocity inlet only 0.25 m upstream and the boundary layer's displacement squeeze the outer flow slightly. Moving the top higher made it *worse* in our tests (a 1 m tall domain gave u_e ≈ 1.022 at y = 0.1 m), and an open top with zero-gradient pressure gave 1.04. The suggested setup is the best of the variants we tried, and the pass band absorbs the rest. See What-ifs on the Solution tab.
+- **Near the trailing edge** (x > 0.85 m) Cf wiggles: the outlet with fixed pressure sits right at the plate's end and disturbs the last cells. Report Cf at 0.5 and 0.8 m, not at the end.
+
+<Figure width={480} src="L1/P04-flat-plate/fig/p04-profiles.svg" alt="u over U against eta at x = 0.25, 0.5 and 0.8 m: the three OpenFOAM curves fall on one curve that passes through the Blasius diamonds; above eta of about 4 the computed curves level off at about 1.01 instead of 1." caption="Fig. P04-1. Profiles at three stations, scaled with η, collapse onto one curve, the signature of a similarity solution. The computed outer value is about 1.01 because of the 1 % faster free stream; the largest difference from Blasius at x = 0.8 m is 0.013." />
+
+<Figure src="L1/P04-flat-plate/fig/p04-cf.svg" alt="Cf times root Re_x against Re_x: the three mesh curves start high near the leading edge, fall through the Blasius line at Re_x near 6500 and end slightly below it, with small wiggles past Re_x of 8500." caption="Fig. P04-2. Skin friction along the plate on three meshes. Medium and fine coincide; the coarse mesh differs only near the leading edge. The full equations give a higher Cf than Blasius near the leading edge." />
+
+<Collapse title="Profile at x = 0.8 m at the Blasius stations (three meshes)">
+<CsvTable src="L1/P04-flat-plate/data/profile_x0.8_esi-v2412.csv" headers={['η', 'Blasius', 'Coarse', 'Medium', 'Fine']} />
+</Collapse>
+
+<Collapse title="Blasius table used (Hatta et al. 1985, Table 1, selected rows)">
+<CsvTable src="L1/P04-flat-plate/data/blasius_hatta1985.csv" headers={['η', 'u/U = f′(η)']} />
+</Collapse>
+
+## Sources
+
+1. N. Hatta, J. Kokado, S. Yabushita (1985). On the accurate numerical solution of Blasius equation for laminar boundary layer along a flat plate. *Memoirs of the Faculty of Engineering, Kyoto University* 47(1):18–25. Table 1 (f, f′, f″ against η). [Open-access PDF](https://repository.kulib.kyoto-u.ac.jp/dspace/bitstream/2433/281285/1/mfeku_47_1_18.pdf). No DOI.
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

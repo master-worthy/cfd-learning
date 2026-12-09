@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTagIndex } from '../../lib/tags';
+import { url } from '../../lib/url';
+export async function getStaticPaths() {
+  const tags = await getTagIndex();
+  return [...tags.entries()].map(([tag, items]) => ({ params: { tag }, props: { tag, items } }));
+}
+const { tag, items } = Astro.props;
+---
+<BaseLayout title={`Topic: ${tag}`} section="">
+  <div class="wrap" style="padding:28px 24px 48px">
+    <main id="content">
+      <p class="muted" style="margin:0;font-size:13px"><a href={url('/tags/')}>Topics</a></p>
+      <h1>{tag}</h1>
+      <ul>{items.map((i) => <li><span class="chip">{i.type}</span> <a href={i.href}>{i.title}</a></li>)}</ul>
+    </main>
+  </div>
+</BaseLayout>

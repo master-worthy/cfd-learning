@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lid-driven cavity (P01), OpenFOAM ESI / openfoam.com syntax.
+# Usage (inside WSL/Linux, OpenFOAM environment sourced):  ./Allrun
+cd "${0%/*}" || exit 1
+
+blockMesh  > log.blockMesh  2>&1      # 128 x 128 uniform mesh (edit system/blockMeshDict for 64 / 256)
+checkMesh  > log.checkMesh  2>&1
+simpleFoam > log.simpleFoam 2>&1      # steady SIMPLEC, stops on residualControl
+postProcess -func sampleLines -latestTime > log.sample 2>&1
+foamLog log.simpleFoam > /dev/null 2>&1   # residual history written to ./logs
+touch case.foam                           # open case.foam in ParaView
+
+grep "converged in" log.simpleFoam || echo "Not converged within endTime - check log.simpleFoam"

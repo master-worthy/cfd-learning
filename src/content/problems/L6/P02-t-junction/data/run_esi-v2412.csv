@@ -1,0 +1,6 @@
+# OpenFOAM ESI v2412: simpleFoam then scalarTransportFoam; outlet averages of the mass fraction of A; CoV = flux-weighted standard deviation / mean at the outlet; flow imbalance = (sum of all boundary fluxes) / outlet flux
+run,cell_size_m,outlet_mass_weighted,error_pct,outlet_area_weighted,cov_outlet,flow_imbalance
+exact (mass balance),,0.333333,0,,,0
+N1,0.1,0.333333,-2.1e-10,0.379740,1.1061,-1.1e-11
+N2,0.05,0.333333,1.1e-09,0.380254,1.1202,-5.8e-12
+N4,0.025,0.333333,-1.5e-07,0.380548,1.1227,-9.5e-12

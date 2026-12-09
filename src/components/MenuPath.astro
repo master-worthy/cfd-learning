@@ -1,0 +1,9 @@
+---
+// Fluent menu path as keyboard-style chips: <MenuPath path="Setup > Models > Viscous" />
+interface Props { path: string }
+const parts = Astro.props.path.split(/\s*[>›]\s*/).filter(Boolean);
+const plain = parts.join(' › ');
+---
+<span class="menupath" data-path={plain} aria-label={`Menu path: ${plain}`}>
+  {parts.map((p, i) => (<>{i > 0 && <span class="sep" aria-hidden="true">›</span>}<kbd>{p}</kbd></>))}
+</span>

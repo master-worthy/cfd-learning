@@ -1,0 +1,63 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder in a channel, Re = 100 (DFG 2D-2) - CFD Learning (MWI), L4-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam;
+
+startFrom       latestTime;     // restarts from the last written time if the run is interrupted
+startTime       0;
+stopAt          endTime;
+endTime         10;
+deltaT          1e-4;
+adjustTimeStep  yes;
+maxCo           0.5;
+writeControl    adjustable;
+writeInterval   1;
+purgeWrite      2;
+writeFormat     binary;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    coeffs
+    {
+        type            forceCoeffs;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0.2 0.2 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         1;          // mean inflow velocity
+        lRef            0.1;        // diameter
+        Aref            0.001;      // diameter x depth (0.1 x 0.01)
+    }
+    probes
+    {
+        type            probes;
+        libs            (sampling);
+        writeControl    timeStep;
+        writeInterval   1;
+        fields          (p);
+        probeLocations  ( (0.15 0.2 0.005) (0.25 0.2 0.005) );   // front and rear stagnation points (benchmark p_diff)
+    }
+}
+
+// ************************************************************************* //

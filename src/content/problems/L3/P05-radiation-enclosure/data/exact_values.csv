@@ -1,0 +1,11 @@
+# Exact values, black square enclosure, T_h = 1000 K (bottom), T_c = 300 K; per metre of depth; tools/l3p05_exact.py
+quantity,value,unit
+sigma_dT4,56244.443862,W/m2
+F_top_total,0.414214,-
+F_side_total,0.292893,-
+Q_hot,-56244.443862,W/m
+Q_top,23297.211456,W/m
+Q_side,16473.616203,W/m
+q_top_mid,25153.279966,W/m2
+q_top_corner,19885.413829,W/m2
+q_side_y05,15545.581948,W/m2

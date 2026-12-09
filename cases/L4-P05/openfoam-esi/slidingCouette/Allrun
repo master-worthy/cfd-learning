@@ -1,0 +1,9 @@
+#!/bin/sh
+# L4-P05 sliding mesh in circular Couette flow, OpenFOAM ESI: blockMesh (two rings, cellZone rotor), pimpleFoam with mesh motion.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+pimpleFoam > log.solver 2>&1
+postProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+# torque on the inner cylinder (per 0.1 m depth): postProcessing/torque/0/moment.dat, z-component

@@ -1,0 +1,108 @@
+---
+problem: L4-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Time scales
+
+<TryFirst title="Estimate the shedding period and pick a time step, then reveal">
+
+- For a cylinder in free stream at Re = 100, St is roughly 0.16 to 0.2; the channel walls speed up the flow past the cylinder, so expect somewhat more. With St = 0.3: f = St U<sub>mean</sub> / D = 3 Hz, period about 0.33 s.
+- Resolve one period with at least 100–200 time steps: Δt ≤ 0.002 s. Courant number U Δt / Δx with U ≈ 1.5 near the cylinder and Δx ≈ 0.003 m there (mesh N2): Δt = 0.001 s gives Co ≈ 0.5.
+- The run must be long: the shedding grows from rest for several seconds. Plan for 10 s of flow time and measure in the last cycles.
+
+</TryFirst>
+
+### Mesh
+
+<TryFirst title="Where does the mesh need to be fine? Reveal">
+
+- Around the cylinder (the boundary layer, which separates) and in the near wake, where the shear layers roll up. An O-grid around the cylinder, graded towards the wall, does both.
+- Far downstream the wake only has to be carried out of the domain without reflecting from the outlet; the cells can grow.
+- Lift is far more mesh-sensitive than drag: check both.
+
+</TryFirst>
+
+### Measuring a cycle
+
+<TryFirst title="How do you get one clean cycle from the monitors? Reveal">
+
+- Write C<sub>D</sub>, C<sub>L</sub> every time step. Find two successive minima of C<sub>L</sub> after the amplitude has stopped growing. Between them, take max and min of each coefficient.
+- Frequency: average the period over 10 cycles. A single cycle is limited by the time step; a parabola through the three points around each minimum improves the minimum's time.
+- An FFT of C<sub>L</sub> gives the same f, but its resolution is 1 / (record length): 10 s of record gives only 0.1 Hz, about 3 % of f.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `cylinder_N2_16800cells.msh` (zones **inlet**, **outlet**, **walls**, **cylinder**), the mesh of the N2 reference run converted from OpenFOAM.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Steady / Transient | **Transient** | | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 100. | check |
+| Materials | fluid | **ρ = 1 kg/m³, μ = 0.001 kg/(m s)** | | check |
+| inlet | Velocity Inlet | **x-velocity by expression: 4\*1.5\*y\*(0.41 − y)/0.41²** (with units m/s) | Named expression in the inlet panel. | check |
+| outlet | Pressure Outlet | **0 Pa gauge** | | check |
+| Reference Values | Velocity, Length, Area | **1 m/s, 0.1 m, 0.1 m² per metre depth (2D: area = length × 1 m)** | Makes Fluent's coefficients equal to the benchmark's. | check |
+| Methods | Transient Formulation | **Bounded Second Order Implicit** | Second order in time, as in the reference runs. | check |
+| Report Definitions | Drag, Lift on cylinder | **every time step, written to file** | | check |
+| Run Calculation | Time Step Size | **0.001 s, 10 000 steps** | Check Co near the cylinder. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `cylinder`, 12 blocks: four O-grid blocks around the cylinder inside a 0.2 m box, the channel around and downstream of it.
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | cell counts as named variables (`na`, `nb`, `nc`, `nt`, `nr`, `nd`); `gr 0.2` grades the O-grid towards the cylinder |
+| `system/setExprBoundaryFieldsDict` | parabolic inlet profile (maximum 1.5, mean 1.0) written into `0/U` |
+| `0/U`, `0/p` | inlet fixedValue (profile), walls and cylinder noSlip; outlet p = 0 |
+| `system/fvSchemes` | `backward` in time, `Gauss linear` for convection |
+| `system/controlDict` | pimpleFoam, maxCo 0.5, endTime 10; `forceCoeffs` (magUInf 1, lRef 0.1, Aref 0.001 = D × depth) and pressure `probes` at (0.15, 0.2) and (0.25, 0.2) every step |
+
+```sh
+./Allrun        # blockMesh, checkMesh, setExprBoundaryFields, pimpleFoam
+# Cd and Cl every step: postProcessing/coeffs/0/coefficient.dat
+```
+
+`tools/run_l4p01.sh <N> [endTime]` runs mesh N (cell counts × N) and restarts from the last written time if interrupted. Mesh N1 runs in minutes; N3 about an hour per 4 s of flow time on one core.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Measured before the shedding settled | Lift amplitude too small, changes from cycle to cycle | Run to 10 s; check that successive maxima agree |
+| Reference area or velocity left at the defaults | Coefficients off by a constant factor | U<sub>mean</sub> = 1 m/s, D = 0.1 m, area = D × depth |
+| U<sub>max</sub> = 1.5 used for the coefficients | C<sub>D</sub> 2.25 times too small | The benchmark uses U<sub>mean</sub> |
+| Coarse mesh near the cylinder | Lift amplitude and St too low | Refine the O-grid; compare two meshes |
+| Symmetric mesh with the cylinder on the centreline | Shedding starts late or not at all on a perfectly symmetric set-up | Use the benchmark geometry (0.2, not 0.205) |
+
+**What-if experiments** (predict first, then run):
+
+1. Halve the time step on mesh N2. Which coefficient changes most?
+2. Use a first-order time scheme. What happens to the lift amplitude?
+3. Lower Re to 20 (ν = 0.005). Does it still shed? (The steady benchmark case 2D-1 is at Re = 20.)

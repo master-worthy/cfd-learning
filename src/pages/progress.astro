@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalogue } from '../lib/problems';
+import { problemUrl } from '../lib/url';
+const levels = await getCatalogue();
+---
+<BaseLayout title="My progress" section="practice" noindex>
+  <div class="wrap" style="padding-top:28px;padding-bottom:48px">
+    <main id="content">
+      <h1>My progress</h1>
+      <p class="muted" style="margin-top:0">Stored only in this browser (local storage). Nothing is sent anywhere. Use export and import to move it to another device.</p>
+      <div class="grid-auto" style="margin:18px 0">
+        {levels.map((l) => (
+          <div class="card" data-progress-of={l.problems.map((p) => p.id).join(',')}>
+            <b style="color:var(--navy)">{l.name}</b>
+            <p style="margin:.3rem 0" class="muted">Done: <span data-progress-label>0 of {l.problems.length}</span></p>
+            <span class="meter"><span></span></span>
+            <ul style="list-style:none;padding:0;margin:10px 0 0;font-size:14px">
+              {l.problems.map((p) => <li style="display:flex;gap:8px;align-items:center;padding:2px 0"><span class="box" data-tick={p.id} style="width:14px;height:14px;border:2px solid #8a94a6;border-radius:3px;flex:none"></span>{p.entry ? <a href={problemUrl(p.id)}>{p.id}</a> : <span class="muted">{p.id}</span>} <span class="muted" data-note={p.id}></span></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <h2>Export and import</h2>
+      <p><button class="btn btn-small btn-primary" id="export" type="button">Export JSON</button>
+         <label class="btn btn-small btn-ghost" style="margin-left:8px">Import JSON<input id="import" type="file" accept="application/json,.json" class="visually-hidden" /></label>
+         <button class="btn btn-small btn-ghost" id="clear" type="button" style="margin-left:8px">Clear all</button></p>
+      <p id="msg" class="muted" aria-live="polite"></p>
+    </main>
+  </div>
+  <script>
+    import { exportJson, importJson, clearAll, load } from '../scripts/progress';
+    const msg = document.getElementById('msg')!;
+    function notes() {
+      const p = load();
+      document.querySelectorAll<HTMLElement>('[data-note]').forEach((el) => {
+        const r = p.problems[el.dataset.note || ''];
+        el.textContent = r?.done ? `track ${r.track || '–'}, ${r.date || ''}` : '';
+      });
+      document.querySelectorAll<HTMLElement>('.box[data-tick].done').forEach((b) => { b.style.background = '#0f2f57'; b.style.borderColor = '#0f2f57'; });
+    }
+    notes(); window.addEventListener('cfdl:progress', () => location.reload());
+    document.getElementById('export')!.addEventListener('click', () => {
+      const blob = new Blob([exportJson()], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cfd-learning-progress-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      msg.textContent = 'Exported.';
+    });
+    document.getElementById('import')!.addEventListener('change', async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+      try { const n = importJson(await f.text()); msg.textContent = `Imported ${n} problem records.`; } catch (err) { msg.textContent = 'Could not import: ' + (err as Error).message; }
+    });
+    document.getElementById('clear')!.addEventListener('click', () => { if (confirm('Clear all progress in this browser?')) clearAll(); });
+  </script>
+</BaseLayout>

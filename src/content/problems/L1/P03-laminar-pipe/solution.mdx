@@ -1,0 +1,171 @@
+---
+problem: L1-P03
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import Collapse from '../../../../components/Collapse.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help page linked in the row; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. Launcher, Models and Materials are as in <a href="../../l1-p01/solution/">L1-P01</a> with μ = 0.01.</p>
+
+## Pre-analysis
+
+### Regime
+
+<TryFirst title="Work out Re and decide laminar or turbulent, then reveal">
+
+- Re = ρŪD/μ = 1 × 1 × 1 / 0.01 = **100**. Pipe flow is laminar well beyond this (the usual working limit is around Re ≈ 2000–2300), so **laminar, steady, no turbulence model.**
+- **Axisymmetric**: geometry and inlet are the same at every angle, and nothing makes the fluid swirl. A 2D slice through the axis carries all the information.
+- **Developing**: the inlet profile is flat, so the first few diameters are not Hagen–Poiseuille. Read the fully developed values well downstream (x = 12 m).
+
+</TryFirst>
+
+### Derive the exact solution
+
+<TryFirst title="Simplify the axial momentum equation in cylindrical coordinates and integrate it, then reveal">
+
+Fully developed: u = u(r) only, no radial velocity, dp/dx = G constant. The axial momentum equation becomes
+
+$$0 = -G + \mu\,\frac{1}{r}\frac{d}{dr}\left(r\frac{du}{dr}\right).$$
+
+Integrate once: $r\,du/dr = \dfrac{G r^2}{2\mu} + C_1$, and $C_1 = 0$ so that du/dr stays finite on the axis. Integrate again with u(R) = 0:
+
+$$u = -\frac{G}{4\mu}\left(R^2 - r^2\right),\qquad \bar U = -\frac{G R^2}{8\mu}.$$
+
+So $u = 2\bar U\left(1 - r^2/R^2\right)$, $G = -8\mu\bar U/R^2 = -32\mu\bar U/D^2 = -0.32$ Pa/m, $\tau_w = \mu\,|du/dr|_R = 4\mu\bar U/R = 0.08$ Pa, $u_{max} = 2$ m/s.
+
+**Force balance** on a slice of length Δx: pressure force $-G\,\pi R^2\,\Delta x$ equals friction $\tau_w\,2\pi R\,\Delta x$, so $-G R/(2\tau_w) = 1$.
+
+</TryFirst>
+
+### Domain, boundary conditions and mesh plan
+
+| Boundary | Fluent (2D axisymmetric) | OpenFOAM (wedge) | Why |
+|---|---|---|---|
+| Inlet, x = 0 | velocity-inlet, 1 m/s | `fixedValue (1 0 0)`; p `zeroGradient` | Uniform inflow |
+| Outlet, x = 15 m | pressure-outlet, gauge 0 | p `fixedValue 0`; U `zeroGradient` | |
+| Pipe wall, r = R | wall, no slip | `noSlip` | |
+| Axis, r = 0 | **axis** | collapsed edge of the wedge (no patch) | No flow through the axis, no gradient across it |
+| Front and back | – | `wedge` (2.5° each side of the x–y plane) | A thin slice of the 3D pipe |
+
+Fluent's axisymmetric solver requires the axis to be the **x-axis** and the geometry to lie at **y ≥ 0**. The downloaded meshes follow this.
+
+## Fluent 2025 R2 solution
+
+Track C: read `pipe_axisym_300x20.msh` (zones **inlet**, **outlet**, **wall**, **axis**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Axisymmetric** | Treats y as the radius. Planar would compute flow between two infinite plates (that was P02). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| axis › Type | axis, symmetry, wall | **axis** (the mesh already sets it) | Fluent applies the correct centreline conditions only on an axis-type boundary. | check |
+| inlet › Velocity Magnitude | m/s | **1, Normal to Boundary** | | check |
+| outlet › Gauge Pressure | Pa | **0** | | check |
+| Reference Values › Compute from | – | **inlet** (Velocity 1, Density 1) | Needed for the skin-friction coefficient. | check |
+| Methods › Momentum | First Order Upwind, Second Order Upwind | **Second Order Upwind** | | check |
+| Report › Surface Integrals | Area-Weighted Average of Static Pressure on two lines across the pipe (x = 9 and 13 m) | **create the lines, report, take the difference / 4** | dp/dx for deliverable 2. Note: in axisymmetric cases Fluent's reported areas and forces are per radian unless set otherwise; ratios like dp/dx are not affected. | check |
+| Wall shear stress on wall at x = 12 m | XY Plot of Wall Shear Stress vs x | **read the plateau** | τw for deliverable 2 and the force balance. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+**The wedge mesh.** OpenFOAM is always 3D. An axisymmetric case is a thin wedge, one cell thick, about the x-axis; the two side faces are `wedge` patches and the cells next to the axis collapse to prisms.
+
+```cpp
+// system/blockMeshDict (developing pipe, 20 cells across R)
+vertices
+(
+    (0 0 0)  (15 0 0)                              // on the axis
+    (15 0.5 -0.0218304715)  (0 0.5 -0.0218304715)  // z = -R tan(2.5 deg)
+    (15 0.5  0.0218304715)  (0 0.5  0.0218304715)  // z = +R tan(2.5 deg)
+);
+blocks ( hex (0 1 2 3 0 1 4 5) (300 20 1) simpleGrading (1 1 1) );   // vertices 0 and 1 repeated: collapsed edge
+boundary
+(
+    inlet  { type patch; faces ( (0 3 5 0) ); }
+    outlet { type patch; faces ( (1 4 2 1) ); }
+    wall   { type wall;  faces ( (3 2 4 5) ); }
+    front  { type wedge; faces ( (0 1 2 3) ); }
+    back   { type wedge; faces ( (0 5 4 1) ); }
+);
+```
+
+`checkMesh` reports "Wedge front with angle 2.5 degrees" for each side and 300 prisms next to the axis.
+
+**Two cases are provided:**
+
+| Case | Solver | Result |
+|---|---|---|
+| `developing` (reference) | `icoFoam`, run in time to t = 40 s with Courant number about 0.5 | Matches Hagen–Poiseuille; force balance 1.0007 |
+| `developing-simpleFoam` (the lesson) | `simpleFoam`, steady SIMPLEC | Same profile, but dp/dx = −0.399 Pa/m; force balance 1.23 |
+
+```sh
+cd developing && ./Allrun          # blockMesh, checkMesh, icoFoam, sampleLines (p and U), wall shear
+awk '$1==9 || $1==13' postProcessing/sampleLines/40/centreline_p_U.xy   # p at x = 9 and 13 m
+```
+
+**Test status:** both run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud); icoFoam on 10, 20 and 40 cells across the radius (`tools/run_p03.sh`). v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+One steady case (`foamRun`, `incompressibleFluid`), the Foundation counterpart of the simpleFoam case. **Test status:** not run yet. Foundation has no icoFoam; if its result fails the force balance in the same way, run it in transient mode (PIMPLE) and compare.
+
+</Tab>
+</SoftwareTabs>
+
+### How the simpleFoam offset was tracked down
+
+This is worth reading as a piece of method: every step is a cheap test that removes one suspect.
+
+1. **The symptom.** In a periodic wedge driven by `meanVelocityForce`, the printed pressure gradient settled at 0.3994 Pa/m against the exact 0.32, while the profile matched the exact parabola to 0.3 %.
+2. **Not the forcing.** The developing pipe without any momentum source showed the same slope in its pressure field (Fig. P03-2).
+3. **Not the mesh resolution.** 10, 20 and 40 cells gave 0.398, 0.399 and 0.400: the offset does not shrink, it converges to 0.40, which is 1.25 × 0.32.
+4. **Not the wedge angle or vertex placement.** A 0.5° wedge, and vertices placed at (R cos α, ±R sin α) instead of (R, ±R tan α), gave the same value.
+5. **Not the gradient or Laplacian schemes.** `leastSquares` gradients, `uncorrected` Laplacian and `midPoint` interpolation of the stress term changed nothing.
+6. **It is viscous.** Doubling ν doubled the pressure gradient (0.796 Pa/m): the extra force scales with viscosity.
+7. **Not the collapsed axis.** Replacing the axis by a tiny slip-walled core (r = 0.1 mm) gave the same 0.3994. An annulus with no-slip walls on both sides, however, agrees with its exact solution. The difference: on the axis the velocity is not zero.
+8. **The scalar Laplacian is fine.** `laplacianFoam` solving ν∇²T = −0.32 on the same wedge mesh gives T = 2(1 − r²/R²), the exact answer.
+9. **icoFoam is fine.** icoFoam solves the same momentum equation but without the explicit "transpose" viscous term ∇·(ν(∇U)ᵀ) that simpleFoam's laminar stress model adds (for incompressible flow that term is zero in theory). It gives −0.3198 Pa/m.
+
+So the offset comes from that explicit viscous term, or from how it is evaluated next to the wedge patches. We did not establish the exact mechanism (the conda build of v2412 used here cannot compile the small diagnostic needed). Treat it as an observation with a clear workaround: for axisymmetric laminar flow in OpenFOAM, use icoFoam or pimpleFoam and confirm with the force balance, and report it if it reproduces on v2606.
+
+## Verification and validation
+
+<CsvTable src="L1/P03-laminar-pipe/data/key_quantities_esi-v2412.csv" headers={['Quantity', 'Reference', '10 cells', '20 cells', '40 cells', 'p', 'φext', 'GCI fine %', '40 vs ref %', 'simpleFoam 20']} />
+
+The icoFoam results converge at second order and the extrapolated dp/dx and τw agree with the exact values to better than 0.1 %. The development length converges to 5.78 D.
+
+## Track S checklist
+
+<p class="notice">Pending: generated from the Fluent reference script once it has run.</p>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Planar instead of Axisymmetric (Fluent) | The axis acts as a mirror line, so you compute a plane channel 1 m high (P02): centreline speed 1.5 instead of 2, dp/dx −0.12 instead of −0.32 Pa/m | General › 2D Space › Axisymmetric |
+| Axis zone left as wall | Velocity forced to zero on the centreline: a pipe with a wire in it | Set the zone type to axis |
+| Geometry at y < 0, or axis along y | Fluent refuses the axisymmetric setting or gives nonsense | Rotate/translate the mesh so the axis is the x-axis and y ≥ 0 |
+| Reading dp/dx near the inlet | Steeper slope: the entrance region needs extra pressure to accelerate the core | Fit between x = 9 and 13 m |
+| Trusting the profile alone | The simpleFoam case on this page | Always check the force balance |
+
+**What-if experiments** (predict first, then run):
+
+1. Re = 50 and 200 (change μ). How does the development length scale? Compare with the correlation.
+2. Start with the exact parabola at the inlet instead of a flat profile. What happens to the development length and the inlet pressure overshoot?
+3. Run the simpleFoam case on a full 3D pipe mesh (no wedge). Does the 25 % offset remain?
+
+## References
+
+1. Durst et al. (2005), *J. Fluids Eng.* 127:1154–1160, correlation as quoted in [arXiv:1707.04947](https://arxiv.org/abs/1707.04947), Eq. (2a).
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).
+3. Ansys Fluent 2025 R2 User's Guide, General task page (2D Space): linked above.

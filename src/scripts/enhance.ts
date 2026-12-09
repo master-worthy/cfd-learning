@@ -1,0 +1,114 @@
+// Small progressive enhancements. Every page still reads without JavaScript.
+import { load, setSoftware, setTrack, setDone, doneIds } from './progress';
+
+function copyText(text: string, btn: HTMLElement) {
+  navigator.clipboard?.writeText(text).then(() => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = t), 1200); });
+}
+
+// Copy buttons on code blocks
+document.querySelectorAll<HTMLPreElement>('pre').forEach((pre) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy code');
+  b.addEventListener('click', () => copyText(pre.querySelector('code')?.innerText ?? pre.innerText, b));
+  pre.appendChild(b);
+});
+// Copy buttons on menu paths
+document.querySelectorAll<HTMLElement>('.menupath[data-path]').forEach((m) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy menu path');
+  b.addEventListener('click', () => copyText(m.dataset.path || '', b));
+  m.appendChild(b);
+});
+// Permalinks on headings
+document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]').forEach((h) => {
+  const a = document.createElement('a');
+  a.href = '#' + h.id; a.className = 'heading-link'; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+  h.appendChild(a);
+});
+
+// Scroll spy for the table of contents and the step strip
+const spyLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"], .stepstrip a[href^="#"]'));
+if (spyLinks.length && 'IntersectionObserver' in window) {
+  const byId = new Map<string, HTMLAnchorElement[]>();
+  spyLinks.forEach((a) => { const id = decodeURIComponent(a.hash.slice(1)); byId.set(id, [...(byId.get(id) || []), a]); });
+  const visible = new Set<string>();
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+    const first = Array.from(byId.keys()).find((id) => visible.has(id));
+    if (!first) return;
+    spyLinks.forEach((a) => a.classList.remove('active'));
+    // highlight the matching TOC link, and the step-strip chip whose step contains it
+    byId.get(first)?.forEach((a) => a.classList.add('active'));
+  }, { rootMargin: '-80px 0px -65% 0px' });
+  byId.forEach((_, id) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+}
+
+// Software tabs, synced site-wide (choosing Foundation once shows Foundation everywhere)
+function showSoftware(sw: string) {
+  document.querySelectorAll<HTMLElement>('.sw-tabs').forEach((group) => {
+    const btns = group.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const has = Array.from(btns).some((b) => b.dataset.sw === sw);
+    if (!has) return;
+    btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sw === sw)));
+    group.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach((p) => (p.hidden = p.dataset.sw !== sw));
+  });
+}
+document.querySelectorAll<HTMLElement>('.sw-tabs').forEach((group) => {
+  group.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((b) => b.addEventListener('click', () => {
+    showSoftware(b.dataset.sw || ''); setSoftware(b.dataset.sw || '');
+  }));
+});
+const savedSw = load().software;
+if (savedSw) showSoftware(savedSw);
+
+// Track picker: highlight matching downloads, remember per problem
+document.querySelectorAll<HTMLElement>('.trackpicker').forEach((tp) => {
+  const id = tp.dataset.problem || '';
+  const table = document.querySelector<HTMLElement>('.downloads');
+  const note = document.querySelector<HTMLElement>('.track-note');
+  const notes = JSON.parse(tp.dataset.notes || '{}');
+  const apply = (t: string) => {
+    tp.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.track === t)));
+    table?.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((tr) => {
+      const tracks = (tr.dataset.tracks || '').split(',');
+      const on = !t || tracks.includes(t) || tracks.includes('all');
+      tr.classList.toggle('dim', !on); tr.classList.toggle('hl', !!t && on);
+    });
+    if (note) note.textContent = notes[t] || '';
+  };
+  tp.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => { apply(b.dataset.track || ''); setTrack(id, b.dataset.track || ''); }));
+  const saved = load().tracks[id];
+  if (saved) apply(saved);
+});
+
+// Mark as done
+document.querySelectorAll<HTMLElement>('.markdone').forEach((m) => {
+  const id = m.dataset.problem || '';
+  const btn = m.querySelector<HTMLButtonElement>('button');
+  const render = () => {
+    const done = !!load().problems[id]?.done;
+    if (btn) { btn.textContent = done ? 'Completed ✓' : 'Mark as done'; btn.className = 'btn btn-small ' + (done ? 'btn-primary' : 'btn-ghost'); btn.setAttribute('aria-pressed', String(done)); }
+  };
+  btn?.addEventListener('click', () => {
+    const done = !load().problems[id]?.done;
+    setDone(id, done, done ? { track: load().tracks[id] } : {});
+    render();
+  });
+  render();
+});
+
+// Ticks in sidebars, accordions and level meters
+function paintProgress() {
+  const done = new Set(doneIds());
+  document.querySelectorAll<HTMLElement>('[data-tick]').forEach((el) => el.classList.toggle('done', done.has(el.dataset.tick || '')));
+  document.querySelectorAll<HTMLElement>('[data-progress-of]').forEach((el) => {
+    const ids = (el.dataset.progressOf || '').split(',').filter(Boolean);
+    const n = ids.filter((i) => done.has(i)).length;
+    const label = el.querySelector<HTMLElement>('[data-progress-label]');
+    const bar = el.querySelector<HTMLElement>('.meter span');
+    if (label) label.textContent = `${n} of ${ids.length}`;
+    if (bar) bar.style.width = ids.length ? `${(100 * n) / ids.length}%` : '0';
+  });
+}
+paintProgress();
+window.addEventListener('cfdl:progress', paintProgress);

@@ -1,0 +1,76 @@
+---
+problem: L1-P02
+check:
+  - {key: pois_dpdx, value: -0.12, tolerance: 0.005, mode: rel, note: "exact: -12 mu Ubar / H^2"}
+  - {key: pois_tau_w, value: 0.06, tolerance: 0.005, mode: rel, note: "exact: 6 mu Ubar / H"}
+  - {key: pois_umax, value: 1.5, tolerance: 0.005, mode: rel, note: "exact: 1.5 Ubar"}
+  - {key: couette_tau, value: 0.01, tolerance: 0.001, mode: rel, note: "exact: mu U / H"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+Every graded value here is exact. It comes from solving the Navier–Stokes equations by hand for fully developed flow (the derivation is on the Solution tab). No benchmark table, no uncertainty in the reference: any difference is your simulation's error.
+
+</div>
+
+## Exact solutions
+
+With η = y/H:
+
+| Case | Velocity profile | Key quantities (given data) |
+|---|---|---|
+| (a) Poiseuille | $u = 6\,\bar U\,\eta(1-\eta)$ | $\dfrac{dp}{dx} = -\dfrac{12\mu\bar U}{H^2} = -0.12$ Pa/m · $\tau_w = \dfrac{6\mu\bar U}{H} = 0.06$ Pa · $u_{max} = 1.5\,\bar U = 1.5$ m/s |
+| (b) Couette | $u = U\,\eta$ | $\tau = \mu U/H = 0.01$ Pa everywhere · $\bar U = U/2 = 0.5$ m/s |
+
+Useful cross-checks: the skin-friction coefficient for (a) is $C_f = \tau_w / (\tfrac12\rho\bar U^2) = 12/Re = 0.12$, and the flow rate per metre of depth is $q = \bar U H = 1$ m²/s. A force balance on the whole segment gives $-\,dp/dx \cdot H = 2\tau_w$, which is $0.12 = 2 \times 0.06$.
+
+## Results from the reference runs
+
+Run with OpenFOAM ESI v2412 on 2026-12-09 (cloud, the downloadable cases unchanged except the cell count), with 20, 40 and 80 cells across the channel.
+
+| Quantity | Exact | 20 cells | 40 cells | 80 cells | Observed p | GCI₈₀ |
+|---|---|---|---|---|---|---|
+| (a) dp/dx [Pa/m] | −0.12 | −0.119403 | −0.119850 | −0.119963 | 1.99 | 0.039 % |
+| (a) τw [Pa] | 0.06 | 0.059701 | 0.059925 | 0.059981 | 1.99 | 0.039 % |
+| (a) umax [m/s] | 1.5 | 1.49254 | 1.49813 | 1.49953 | 1.99 | 0.039 % |
+| (a) max \|u − u_exact\| [m/s] | 0 | 0.0110 | 0.0028 | 0.0007 | – | – |
+| (b) τ [Pa] | 0.01 | 0.01 | 0.01 | 0.01 | exact | – |
+| (b) max \|u − u_exact\| [m/s] | 0 | 0 | 0 | 2×10⁻⁸ | – | – |
+| (c) distance to 99 % of the developed centreline speed [m] | – | 4.678 | 4.679 | 4.679 | – | – |
+
+Source files: `data/key_quantities_esi-v2412.csv` and `data/run_esi-v2412.csv`, written by `tools/plot_p02.py` from the run logs and sampled data in `cases/L1-P02/runs/esi-v2412`.
+
+Three things to notice:
+
+- **(a) is second order, cleanly.** Halving the cell size cuts the error by 4 (0.50 % → 0.125 % → 0.031 %). The three quantities share the same relative error. In these runs the computed profile behaves like the exact parabola scaled down by one factor (200/201 with 20 cells, 800/801 with 40), so the peak, the wall slope and the pressure gradient all come out low by the same amount.
+- **(b) is exact on every mesh.** The exact profile is a straight line, and a second-order scheme reproduces a straight line without error. If your Couette result is not exact to round-off, something in the setup is wrong (usually the wall velocity or a leftover pressure gradient).
+- **(c) is not graded.** It is a computed value from these runs, mesh-independent to 3 digits. The 99 % length depends on the inlet profile and on how you define "developed", so published correlations vary; compare your number with ours, not with a formula from memory. For orientation: the channel correlation of Durst et al. (2005), as quoted in [arXiv:1707.04947](https://arxiv.org/abs/1707.04947) (Eq. 2b, with the hydraulic diameter 2H and Re = 200 on that basis), gives 2.27 × 2H = 4.54 m, 3 % shorter than our 4.68 m. The original paper was not opened, which is one more reason this row is not graded.
+
+<Figure src="L1/P02-couette-poiseuille/fig/p02-profiles.svg" alt="Two plots of y against u. Left: OpenFOAM points with 20 cells sit on the exact parabola, peak 1.5 m/s at mid-height. Right: the Couette points sit exactly on the straight line from 0 to 1 m/s." caption="Fig. P02-2. Velocity profiles with 20 cells across (every 4th sample point shown) against the exact solutions. OpenFOAM ESI v2412." />
+
+<Figure src="L1/P02-couette-poiseuille/fig/p02-convergence.svg" alt="Log-log plot of error against cell height: three points on a straight line parallel to the slope-2 reference, from 0.498 % at 20 cells to 0.031 % at 80 cells." caption="Fig. P02-3. Poiseuille: relative error of dp/dx, τw and umax against cell height. The points lie on a line of slope 2, the signature of a second-order scheme." />
+
+<Figure src="L1/P02-couette-poiseuille/fig/p02-developing.svg" alt="Centreline speed against x for three meshes: it rises from 1 m/s at the inlet, quickly at first, and levels off at 1.5 m/s. The three curves nearly coincide; a vertical line marks 99 % at x about 4.68 m." caption="Fig. P02-4. Developing channel (c): centreline speed along the channel on three meshes. It reaches 99 % of its outlet value at x ≈ 4.68 m, i.e. about 4.7 H at Re = 100." />
+
+<Collapse title="Exact profiles at 21 points (also in the reference zip)">
+<CsvTable src="L1/P02-couette-poiseuille/data/exact_profiles.csv" headers={['y [m]', 'u Poiseuille [m/s]', 'u Couette [m/s]']} />
+</Collapse>
+
+<Collapse title="OpenFOAM ESI v2412: all run results">
+<CsvTable src="L1/P02-couette-poiseuille/data/run_esi-v2412.csv" headers={['Cells across', '(a) max |Δu|', '(a) dp/dx', '(a) τw', '(a) umax', '(b) max |Δu|', '(b) τ', '(c) max |Δu| at x = 15', '(c) umax at outlet', '(c) 99 % length']} />
+</Collapse>
+
+<div class="passbox">
+
+### Why these pass bands
+
+The reference is exact, so the bands only allow for discretisation error. With 40 cells a second-order scheme lands about 0.13 % from the exact Poiseuille values; 0.5 % leaves room for a different scheme or mesh without letting a wrong setup through (a wrong viscosity or a missing wall is off by far more). Couette gets 0.1 % because the scheme should be exact there.
+
+</div>
+
+## Sources
+
+The exact solutions are derived on the Solution tab from the Navier–Stokes equations; they appear in every viscous-flow textbook. GCI: I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

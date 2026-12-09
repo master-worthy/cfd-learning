@@ -1,0 +1,50 @@
+---
+problem: L3-P05
+check:
+  - {key: Q_top, value: 23297.2, tolerance: 0.01, mode: rel, note: "Exact: sigma (Th^4 - Tc^4) (sqrt 2 - 1) x 1 m"}
+  - {key: q_top_mid, value: 25153.3, tolerance: 0.02, mode: rel, note: "Exact: sigma (Th^4 - Tc^4) / sqrt 5"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+With black walls each wall emits σT⁴ and absorbs everything that reaches it, so the net flux absorbed at any point of a cold wall is σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) times the view factor from that point to the hot wall. The 2D view factors are exact (derivation on the Solution tab, values from `tools/l3p05_exact.py`).
+
+</div>
+
+## Exact values
+
+<CsvTable src="L3/P05-radiation-enclosure/data/exact_values.csv" headers={['Quantity', 'Value', 'Unit']} />
+
+The hot wall loses σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) × 1 m = 56 244 W per metre; 41.4 % reaches the top wall and 29.3 % each side wall.
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): the fvDOM discrete-ordinates model (4 nPhi rays in the plane, `bounded Gauss linearUpwind` for the ray transport), driven by buoyantSimpleFoam with gravity off and the gas at rest. Wall flux `qr` read from the last iteration.
+
+<CsvTable src="L3/P05-radiation-enclosure/data/run_esi-v2412.csv" headers={['Run', 'Cells per side', 'nPhi', 'Rays', 'Q hot (W/m)', 'Q top (W/m)', 'Error %', 'Q side (W/m)', 'Error %', 'q top middle (W/m²)', 'Error %', 'Max profile error %']} />
+
+What the numbers say:
+
+- **Wall totals are almost exact from 8 rays on:** within 0.15 % on 40² cells and finer, 0.4 % on 20². The hot wall is exact with any ray count: it emits σT<sub>h</sub>⁴ and receives σT<sub>c</sub>⁴ from all directions, whatever the quadrature.
+- **4 rays fail completely:** the rays run at 45°, so the hot wall sends almost nothing to the top wall (1 113 W/m instead of 23 297).
+- **The local flux shows the ray effect** (Fig. L3P05-1): the hot wall's radiation travels only along the discrete ray directions, so the top-wall flux becomes a series of steps and bumps. At 32 rays the middle value is 7 % low; at 64 rays it is within 0.1 %.
+- **Refining the mesh makes the ray effect worse, not better** (Fig. L3P05-2): with 32 rays the largest profile error grows from 1.2 % on 20² cells to 7.4 % on 160²; with 128 rays from 0.1 % (40²) to 0.7 % (160²). On a coarse mesh the numerical diffusion of the ray transport (false scattering) smears the rays and hides the error. Mesh and angular resolution must be refined together.
+
+<Figure src="L3/P05-radiation-enclosure/fig/l3p05-rays.svg" alt="Absorbed flux along the top wall for 4 to 128 rays on a 40 by 40 mesh, against the exact smooth curve that rises from 19.9 kW/m² at the corners to 25.2 at the middle. 4 rays give about zero (even slightly negative) except next to the corners; 8 rays a single central peak of 41 kW/m²; 16 rays two peaks near x = 0.25 and 0.75 with a dip in the middle; 32 rays smaller waves around the exact curve; 64 and 128 rays lie on it." caption="Fig. L3P05-1. Ray effect: top-wall flux on 40 × 40 cells for 4 to 128 rays." />
+
+<Figure src="L3/P05-radiation-enclosure/fig/l3p05-mesh.svg" alt="Top-wall flux with 32 rays on meshes from 20 by 20 to 160 by 160: the coarse mesh is closest to the exact curve; finer meshes show sharper peaks and dips, up to about 27 kW/m² and down to 21." caption="Fig. L3P05-2. Same ray count (32), finer meshes: the waves sharpen." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The total reaching the top wall is within 0.1 % for any reasonable ray count, so 1 % only catches set-up errors: wrong temperatures or emissivity, a medium left absorbing, or the 4-ray default. The middle-of-wall flux needs enough rays: 2 % fails the ray-effect-dominated runs (32 rays or fewer on 40² cells) and passes 64 rays and up.
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab, `tools/l3p05_exact.py` (this site). The crossed-string method is due to H. C. Hottel (standard in radiation textbooks; not opened here).
+2. σ: CODATA 2018 value (exact under the 2019 SI definition of the kelvin).

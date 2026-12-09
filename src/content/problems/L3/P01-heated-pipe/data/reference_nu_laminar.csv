@@ -1,0 +1,7 @@
+# Fully developed laminar Nu_D in a circular pipe, derived by tools/l3p01_graetz.py (H: closed form 48/11; T: eigenvalue problem by shooting)
+boundary_condition,Pe_D,Nu_D
+constant heat flux,any,4.363636
+constant wall temperature,no axial conduction,3.656793
+constant wall temperature,1000,3.656798
+constant wall temperature,200,3.656906
+constant wall temperature,100,3.657241

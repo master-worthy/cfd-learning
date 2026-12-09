@@ -1,0 +1,82 @@
+---
+type: problem
+id: L1-P01
+title: 2D lid-driven cavity flow, Re = 100 and 1000
+level: 1
+domain: [fluid]
+physics: [laminar, steady, incompressible]
+competencies: [C1, C3, C4, C6, C8, C9, C10, C11]
+topics: [moving wall, closed-domain pressure, mesh study, GCI, benchmark]
+time: 3-5 h
+difficulty: 1
+tracks: [A, B, C, S]
+source: {name: "U. Ghia, K. N. Ghia, C. T. Shin (1982), J. Comput. Phys. 48:387–411, Tables I and II", doi: "10.1016/0021-9991(82)90058-4"}
+badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+notes:
+  answer: "Re = 1000: Ghia Tables I–II and the Botella & Peyret values cross-checked against the NaSt3DGP validation table (2026-12-09). Re = 100: Ghia Tables I–II and the Table III vortex values are as transcribed in the pilot, still to re-check against the paper."
+  fluent_paths: "Rows linked to the Fluent 2025 R2 help where confirmed; rows marked 'check' wait for confirmation on the owner's screen."
+  fluent_script: "Fluent batch run on the owner's PC pending."
+  esi: "Cases run unchanged with OpenFOAM ESI v2412 (cloud, 2026-12-09): all six meshes converge and reproduce the answer key. Run on the newest release (v2606) on the owner's PC pending."
+  foundation: "Case files prepared for v13/v14; not run yet."
+fluent_student_ok: true
+added: 2026-12-09
+downloads:
+  - {file: P01_geometry.zip, label: "1 m × 1 m surface on the XY plane, z = 0 (STEP and IGES)", tracks: [A, B], type: STEP/IGES}
+  - {file: P01_fluent_meshes.zip, label: "2D Fluent meshes, uniform 32², 64², 128², 256²; zones fluid, lid, walls, interior-fluid", tracks: [C, S], type: Fluent .msh}
+  - {file: P01_openfoam_ESI.zip, label: "Ready cases for Re = 100 and 1000, openfoam.com syntax, with Allrun", tracks: [C, S], type: OpenFOAM case}
+  - {file: P01_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: P01_reference_data.zip, label: "Ghia tables as CSV and as Fluent XY files (for Load File), run results, GCI script", tracks: [all], type: CSV / XY / Python}
+check:
+  - {key: Re100_psi_min, label: "Re = 100: ψmin on your 128² mesh"}
+  - {key: Re1000_psi_min, label: "Re = 1000: ψmin on your 128² mesh"}
+  - {key: Re1000_u_min, label: "Re = 1000: umin/U on x = 0.5 L"}
+  - {key: Re1000_vortex_x, label: "Re = 1000: vortex centre x/L"}
+  - {key: Re1000_vortex_y, label: "Re = 1000: vortex centre y/L"}
+related: [methods/gci, methods/convergence, methods/case-sheet]
+---
+
+<div class="q-grid">
+<div>
+
+**Problem.** A square cavity of side *L* is completely filled with an incompressible Newtonian fluid. The top wall (the *lid*) slides to the right at constant speed *U*. The other three walls are fixed. Gravity is neglected. The flow is two-dimensional, laminar and steady.
+
+Compute the steady flow at **Re = UL/ν = 100** and **Re = 1000** and report the quantities listed below.
+
+## Given data
+
+| Item | Value | Unit |
+|---|---|---|
+| Cavity side L | 1 (square, on the XY plane, origin at the bottom-left corner) | m |
+| Lid velocity U | 1, in +x, at y = L | m/s |
+| Density ρ | 1 | kg/m³ |
+| Dynamic viscosity μ | Re = 100: 0.01 · Re = 1000: 0.001 | kg/(m·s) |
+| Kinematic viscosity ν = μ/ρ | 0.01 and 0.001 | m²/s |
+| Walls | No slip on all four walls (the lid moves tangentially) | – |
+| Pressure | Closed domain: only pressure differences matter | – |
+
+## Deliverables
+
+1. u/U along the vertical centreline x = 0.5 L, and v/U along the horizontal centreline y = 0.5 L, at the 17 stations of Ghia et al. Plot them against the reference.
+2. Minimum stream function ψmin (relative to ψ = 0 on the walls) and the location (x, y) of the primary vortex centre.
+3. umin on x = 0.5 L, and vmax and vmin on y = 0.5 L.
+4. A 3-mesh study (uniform N × N with N = 64, 128 and 256): observed order p, Richardson-extrapolated value and GCI for ψmin at both Re.
+5. Streamline plots for both Re showing the secondary corner vortices.
+
+</div>
+<div class="q-aside">
+
+![Square cavity of side 1 m. The lid moves at 1 m/s in +x along the top; the other three walls are stationary no-slip walls. Dashed report lines at x = 0.5 L and y = 0.5 L.](./fig/p01-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. P01-1. Geometry, boundary conditions and the two report lines (drawn by tools/plot_p01.py from the given dimensions).</p>
+
+<div class="passbox">
+
+### Pass criteria
+
+- **Centreline velocities vs Ghia:** max |Δ| ≤ 0.010 (Re = 100) and ≤ 0.020 (Re = 1000) on your 128² mesh. Why: Ghia's table is itself a 129² solution, off by up to 0.016 at Re = 1000.
+- **ψmin on 128²:** within 0.5% of the extrapolated value in the answer key. Why: about twice the 128² discretisation error of a second-order scheme.
+- **Vortex centre:** within ±0.01 L. Why: about one cell on 128².
+
+</div>
+</div>
+</div>

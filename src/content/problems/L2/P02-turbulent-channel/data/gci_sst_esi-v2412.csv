@@ -1,0 +1,3 @@
+# k-omega SST, u_tau on ny = 40/80/160 (grading 60), GCI after Celik et al. 2008
+quantity,DNS,ny40,ny80,ny160,observed_order,extrapolated,GCI_fine_percent
+u_tau,1,0.99075,1.00274,1.00896,0.95,1.01568,0.83

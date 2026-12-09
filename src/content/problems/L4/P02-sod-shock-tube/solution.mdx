@@ -1,0 +1,116 @@
+---
+problem: L4-P02
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The structure of the solution
+
+<TryFirst title="Sketch the three waves and say which quantities jump across each, then reveal">
+
+- **Rarefaction fan** (moving left, into the high-pressure gas): ρ, u, p change smoothly; the gas is accelerated and expands isentropically.
+- **Contact discontinuity** (moving right with the gas at u*): ρ and T (and e) jump, **p and u do not**. It separates the gas that started on the left from the gas that started on the right.
+- **Shock** (moving right, faster than the contact): ρ, u, p, T all jump; entropy increases.
+- Between the fan and the shock, p = p* and u = u* everywhere (the "star region"), with two different densities either side of the contact.
+
+</TryFirst>
+
+### How the exact solution is computed
+
+<TryFirst title="How would you find p*? Reveal">
+
+- Across the left wave the velocity is u* = u_L − f_L(p*), across the right wave u* = u_R + f_R(p*). Each f_K is the shock relation (Rankine–Hugoniot) if p* > p_K, the isentropic rarefaction relation otherwise.
+- Eliminating u* gives one equation, f_L(p*) + f_R(p*) + u_R − u_L = 0, solved by Newton iteration (a few iterations to machine precision).
+- With p* and u* known, the densities follow (shock adiabat on the right, isentrope on the left), and so do the wave speeds. Inside the fan the solution is a function of x/t only.
+- `tools/sod_exact.py` does exactly this in about 100 lines. Result: p* = 0.30313, u* = 0.92745, shock speed 1.7522.
+
+</TryFirst>
+
+### Time step
+
+<TryFirst title="Estimate the time step for Courant number 0.1 on 400 cells, then reveal">
+
+- The fastest signal is |u| + c. In the left gas c = √(γp/ρ) = 1.18; behind the shock u + c ≈ 0.93 + 1.10 ≈ 2.0. Explicit schemes need Δt ≤ Co·Δx/(|u| + c).
+- On 400 cells (Δx = 0.0025) with Co = 0.1 and |u| + c ≈ 2: Δt ≈ 1.2×10⁻⁴ s, about 1700 steps to t = 0.2. Solvers define the Courant number in slightly different ways (rhoCentralFoam uses a face-based estimate), so expect the same order, not the same count: the reference run took 892 steps.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `shock_tube_400x1.msh` (zones **inlet**, **outlet**, **top**, **bottom**). Set inlet and outlet as walls (closed ends) and top and bottom as symmetry.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Solver Type | Pressure-Based / Density-Based | **Density-Based** | Designed for compressible flows with shocks; the pressure-based solver also works but needs care. | check |
+| General › Time | Steady / Transient | **Transient** | | check |
+| Models › Energy | on/off | **on** | | check |
+| Models › Viscous | Inviscid, Laminar, … | **Inviscid** | The Euler equations; the exact solution has no viscosity. | check |
+| Materials › Density | ideal-gas | **ideal-gas** | | check |
+| Materials › Cp, Molecular Weight | values | **cp = 3.5, molecular weight = 8314.46** | Gives R = 1 J/(kg K) and γ = 1.4 (Fluent uses its own universal gas constant; check R = 8314.46/M). | check |
+| Operating Conditions › Operating Pressure | value | **0** | Then the pressures you enter are absolute. | check |
+| Initialization › Patch | regions | **x < 0.5: p = 1, T = 1; x > 0.5: p = 0.1, T = 0.8** | Mark the region with Adapt › Region, then Patch. | check |
+| Methods › Flux Type | Roe-FDS, AUSM, … | **Roe-FDS** or **AUSM** | Both capture shocks without oscillation. | check |
+| Methods › Transient Formulation | Explicit / Implicit | **Explicit** | Keep the Courant number small and test it: halve it once and check that the profiles do not change (the lesson of Fig. L4P02-3). | check |
+| Run Calculation › time | | **until t = 0.2** | Then export ρ, u, p along y = 0.005. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `sod`, 400 × 1 × 1 cells (1D):
+
+| File | Content |
+|---|---|
+| `constant/thermophysicalProperties` | `hePsiThermo`, `perfectGas`, `molWeight 8314.47` (R = 1), `Cp 3.5`, `mu 0` |
+| `system/setFieldsDict` | default p = 1, T = 1; `boxToCell` for x > 0.5: p = 0.1, T = 0.8 (ρ = p/(RT) = 0.125) |
+| `system/fvSchemes` | `fluxScheme Kurganov;` `reconstruct(rho) vanLeer; reconstruct(U) vanLeerV; reconstruct(T) vanLeer;` |
+| `system/controlDict` | `endTime 0.2; adjustTimeStep yes; maxCo 0.1;` and a line sample at each write |
+| `0.orig/` | p, T, U with zeroGradient ends (copied to 0/ by Allrun) |
+
+```sh
+./Allrun        # blockMesh, setFields, rhoCentralFoam; profiles in postProcessing/line/0.2
+```
+
+rhoCentralFoam is a density-based solver with central-upwind fluxes (Kurganov and Tadmor). It is fully explicit for the inviscid terms, so the Courant number controls both stability and accuracy. `tools/run_l4p02.sh` runs 100–800 cells plus the first-order and maxCo 0.2 variants in a few seconds.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.** openfoam.org v11+ has `foamRun -solver shockFluid` for this; the case needs its own files and a test run.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Courant number too large for the explicit scheme | Oscillations behind the shock and at the contact (Fig. L4P02-3), or divergence | Lower maxCo (0.1 here), or use a scheme with a larger stable range |
+| Gauge pressure with a non-zero operating pressure (Fluent) | Wrong densities from the ideal-gas law, wrong waves | Operating pressure 0, absolute pressures |
+| Initial state given as ρ but the solver expects T | Right pressure, wrong density on one side: the contact moves | T = p/(ρR) on each side |
+| Reading p* next to the contact | Values off by the smearing | Read in the middle of the plateau |
+| Running past t ≈ 0.28 | The shock reflects from the right end (x = 1) and the comparison is no longer valid | Stop at 0.2, or lengthen the tube |
+
+**What-if experiments** (predict first, then run):
+
+1. Replace vanLeer by Minmod (more diffusive) and by `linear` (no limiter). Which one oscillates?
+2. Strong case: p_L/p_R = 10⁵ (the "123 problem" family). Does the solver stay positive?
+3. Viscosity μ = 10⁻³: how thick is the shock now, compared with a cell?
+
+## References
+
+1. Exact solver: `tools/sod_exact.py` (this site).
+2. G. A. Sod (1978), *J. Comput. Phys.* 27:1–31, [doi:10.1016/0021-9991(78)90023-2](https://doi.org/10.1016/0021-9991(78)90023-2).
+3. A. Kurganov, E. Tadmor (2000), New high-resolution central schemes for nonlinear conservation laws and convection–diffusion equations, *J. Comput. Phys.* 160:241–282, [doi:10.1006/jcph.2000.6459](https://doi.org/10.1006/jcph.2000.6459) (the scheme behind rhoCentralFoam; reference details checked on Crossref, article not opened).

@@ -1,0 +1,6 @@
+# Exact values from the mass balance (no mesh or mixing model enters)
+quantity,value,meaning
+Mass flow ratio branch / main,0.5,(1 m/s x 0.5 m) / (1 m/s x 1 m) per metre depth at equal density
+Outlet mixing-cup mass fraction of A,0.333333,0.5 / (1 + 0.5): conserved; graded
+Outlet area-weighted mass fraction of A,no exact value,depends on the velocity and concentration profiles; not conserved
+Outlet coefficient of variation,no exact value,depends on the mixing; 0 means fully mixed

@@ -1,0 +1,37 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar pipe flow (axisymmetric wedge) - CFD Learning (MWI), L1-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+convertToMeters 1;
+
+// x = pipe axis, y = radius. Vertices 0 and 1 lie on the axis; the block is a hex with collapsed axis edge.
+vertices
+(
+    (0 0 0)                 // 0  axis, inlet end
+    (15 0 0)               // 1  axis, outlet end
+    (15 0.5 -0.0218304715)   // 2
+    (0 0.5 -0.0218304715)       // 3
+    (15 0.5 0.0218304715)    // 4
+    (0 0.5 0.0218304715)        // 5
+);
+
+blocks   ( hex (0 1 2 3 0 1 4 5) (300 20 1) simpleGrading (1 1 1) );
+
+boundary
+(
+    inlet  { type patch; faces ( (0 3 5 0) ); }
+    outlet { type patch; faces ( (1 4 2 1) ); }
+    wall  { type wall;  faces ( (3 2 4 5) ); }
+    front { type wedge; faces ( (0 1 2 3) ); }
+    back  { type wedge; faces ( (0 5 4 1) ); }
+);
+
+// ************************************************************************* //

@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     buoyantSimpleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         5;              // the radiation field is solved to 1e-8 in every iteration; a few iterations suffice
+deltaT          1;
+writeControl    timeStep;
+writeInterval   5;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+// ************************************************************************* //

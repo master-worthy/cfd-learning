@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar flat plate (Blasius) - CFD Learning (MWI), L1-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     simpleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         20000;     // max SIMPLE iterations; residualControl stops earlier
+deltaT          1;
+writeControl    timeStep;
+writeInterval   20000;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+// ************************************************************************* //

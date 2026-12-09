@@ -1,0 +1,10 @@
+#!/bin/sh
+# L1-P02 developing: OpenFOAM Foundation (openfoam.org v13/v14) syntax.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.foamRun 2>&1
+foamPostProcess -func "graphUniform(start=(15 0 0.05), end=(15 1 0.05), nPoints=101, fields=(U))" -latestTime > log.graph 2>&1
+foamPostProcess -solver incompressibleFluid -func wallShearStress -latestTime > log.wallShearStress 2>&1
+touch case.foam
+grep "converged in" log.foamRun || echo "Not converged within endTime - check log.foamRun"

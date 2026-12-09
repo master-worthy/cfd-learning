@@ -1,0 +1,5 @@
+# Max |delta| over Ghia's 15 interior stations: OpenFOAM esi-v2412 sampleLines (201 points, cellPoint) interpolated to the stations. Botella columns: Re = 1000 against Botella & Peyret.
+mesh,Re100_u,Re100_v,Re1000_u,Re1000_v,Re1000_u_Botella,Re1000_v_Botella
+64,0.0055,0.0085,0.0183,0.0158,0.0203,0.0343
+128,0.0052,0.0090,0.0076,0.0102,0.0051,0.0086
+256,0.0051,0.0091,0.0072,0.0163,0.0013,0.0025

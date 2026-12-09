@@ -1,0 +1,11 @@
+---
+import { problemUrl } from '../lib/url';
+interface Props { id: string; current: 'question' | 'answer-key' | 'solution' | 'results'; hasKey: boolean; hasSolution: boolean }
+const { id, current, hasKey, hasSolution } = Astro.props;
+const tabs = [
+  ['question', 'Question', ''], ['answer-key', 'Answer key', 'answer-key'], ['solution', 'Solution', 'solution'], ['results', 'Results', 'results'],
+].filter(([k]) => (k !== 'answer-key' || hasKey) && (k !== 'solution' || hasSolution));
+---
+<nav class="tabs" aria-label="Problem sections">
+  {tabs.map(([k, label, seg]) => <a href={problemUrl(id, seg)} aria-current={k === current ? 'page' : undefined}>{label}</a>)}
+</nav>

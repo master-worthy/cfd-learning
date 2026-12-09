@@ -1,0 +1,9 @@
+# rhoCentralFoam (OpenFOAM ESI v2412) at t = 0.2; p*, u* at x = 0.586; positions from density level crossings; L1 = sum |rho - rho_exact| dx
+run,cells,scheme,p_star,u_star,x_shock,x_contact,L1_rho
+exact,,,0.30313,0.92745,0.85043,0.68549,0.00000
+nx100,100,Kurganov + vanLeer; maxCo 0.1,0.30255,0.92869,0.85201,0.68339,0.00557
+nx200,200,Kurganov + vanLeer; maxCo 0.1,0.30293,0.92785,0.85113,0.68470,0.00275
+nx400,400,Kurganov + vanLeer; maxCo 0.1,0.30324,0.92715,0.85073,0.68521,0.00155
+nx800,800,Kurganov + vanLeer; maxCo 0.1,0.30314,0.92742,0.85064,0.68545,0.00092
+nx400_firstorder,400,first order (upwind),0.30307,0.92770,0.85236,0.68170,0.00834
+nx800_co0.2,800,Kurganov + vanLeer; maxCo 0.2,0.30303,0.92765,0.85072,0.68546,0.00193

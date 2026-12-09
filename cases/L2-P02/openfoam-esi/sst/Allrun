@@ -1,0 +1,10 @@
+#!/bin/sh
+# L2-P02 turbulent channel: OpenFOAM ESI syntax.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+simpleFoam > log.simpleFoam 2>&1
+simpleFoam -postProcess -func wallShearStress -latestTime > log.wallShearStress 2>&1
+postProcess -func writeCellCentres -latestTime > log.writeCellCentres 2>&1
+grep "pressure gradient =" log.simpleFoam | tail -1     # = u_tau^2 / h; the DNS gives 1
+touch case.foam

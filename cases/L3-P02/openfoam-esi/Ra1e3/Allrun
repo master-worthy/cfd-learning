@@ -1,0 +1,10 @@
+#!/bin/sh
+# L3-P02 differentially heated cavity, OpenFOAM ESI. Nu = average of -dT/dx on the hot wall (L = 1, Delta T = 1).
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+buoyantBoussinesqSimpleFoam > log.solver 2>&1
+postProcess -func sampleLines -latestTime > log.sample 2>&1
+postProcess -func "grad(T)" -latestTime > log.gradT 2>&1
+touch case.foam
+grep "converged in" log.solver || echo "Not converged within endTime - check log.solver"

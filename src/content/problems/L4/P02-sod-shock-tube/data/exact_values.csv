@@ -1,0 +1,13 @@
+# Exact Riemann solution for Sod: left (rho, u, p) = (1, 0, 1), right (0.125, 0, 0.1), gamma = 1.4, diaphragm x = 0.5; tools/sod_exact.py
+quantity,value,meaning
+p_star,0.303130,pressure between the rarefaction and the shock
+u_star,0.927453,velocity of the contact (and of the whole star region)
+rho_star_L,0.426319,density left of the contact
+rho_star_R,0.265574,density right of the contact (behind the shock)
+shock_speed,1.752156,
+rarefaction_head_speed,-1.183216,
+rarefaction_tail_speed,-0.070273,
+x_shock_t0.2,0.850431,shock position at t = 0.2
+x_contact_t0.2,0.685491,contact position at t = 0.2
+x_head_t0.2,0.263357,rarefaction head at t = 0.2
+x_tail_t0.2,0.485945,rarefaction tail at t = 0.2

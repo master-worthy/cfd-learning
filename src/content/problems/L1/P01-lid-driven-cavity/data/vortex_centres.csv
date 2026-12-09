@@ -1,0 +1,9 @@
+# Primary-vortex centre (x, y) in units of L. Ghia: Table III as quoted in the pilot edition (Re 100 not re-checked against the paper). Botella & Peyret (1998). OpenFOAM: pilot edition, OpenFOAM ESI v1912, psi from the cell-centre velocity field.
+Re,source,x,y
+100,Ghia 1982,0.6172,0.7344
+100,OpenFOAM 128,0.6158,0.7373
+100,OpenFOAM 256,0.6158,0.7373
+1000,Ghia 1982,0.5313,0.5625
+1000,Botella & Peyret 1998,0.5308,0.5652
+1000,OpenFOAM 128,0.5307,0.5657
+1000,OpenFOAM 256,0.5308,0.5654

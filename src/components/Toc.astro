@@ -1,0 +1,13 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length > 2 && (
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-in">
+      <b>On this page</b>
+      {items.map((h) => <a href={`#${h.slug}`} class={`d${h.depth}`}>{h.text.replace(/#$/, '')}</a>)}
+    </div>
+  </aside>
+)}

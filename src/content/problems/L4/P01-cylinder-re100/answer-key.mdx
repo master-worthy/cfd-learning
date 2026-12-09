@@ -1,0 +1,47 @@
+---
+problem: L4-P01
+check:
+  - {key: cd_max, value: 3.2200, tolerance: 0.01, mode: rel, note: "FEATFLOW DFG 2D-2, level 6, k = 1/200"}
+  - {key: cl_max, value: 0.9859, tolerance: 0.03, mode: rel, note: "FEATFLOW DFG 2D-2, level 6, k = 1/200"}
+  - {key: st, value: 0.30188, tolerance: 0.02, mode: rel, note: "FEATFLOW DFG 2D-2, level 6, k = 1/200 (period 0.33125 s)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+Reference values from the FEATFLOW page for the DFG benchmark 2D-2: the finest row of each table (level 6, 133 120 elements, time step 1/200). The page defines the cycle from one lift minimum to the next, mean = (max + min)/2 and amplitude = max − min; the same definitions are used here.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): pimpleFoam, `backward` in time, `Gauss linear` for convection, maxCo 0.5. Mesh N1 has 4 200 cells; N2 and N3 multiply every cell count by 2 and 3. N1 and N2 start from rest; N3 starts from the N2 field at t = 10 s (mapped with `mapFields`) to save time, and runs 4 s more. Values from the last complete cycle; St from the mean period of the last 10 cycles.
+
+<CsvTable src="L4/P01-cylinder-re100/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'Cd max', 'Cd min', 'Cd mean', 'Cl max', 'Cl min', 'St', 'Cd amp', 'Cl amp', 'p diff max', 'p diff min', 'End time (s)']} />
+
+<CsvTable src="L4/P01-cylinder-re100/data/gci_esi-v2412.csv" headers={['Quantity', 'Reference', 'N1', 'N2', 'N3', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **The finest mesh is within 0.2 % on C<sub>D,max</sub>, 0.5 % on C<sub>L,max</sub> and 1.1 % on St**, and all three converge at about second order. The extrapolated values are within 0.2 %, 0.7 % and 0.4 % of the reference.
+- **The coarse mesh fails** the lift and St bands (−10 % and −7 %): 4 200 cells do not resolve the shear layers that roll up into the vortices. Its drag curve is also visibly noisy.
+- **The lift is the sensitive quantity.** Drag changes by 2.5 % from N1 to N3; the lift amplitude changes by 11 %.
+- **The shedding needs time to build up** (Fig. L4P01-2): from rest it grows for about 4 s (12 cycles) before the amplitude is steady. Measuring too early is the most common mistake in this problem.
+
+<Figure src="L4/P01-cylinder-re100/fig/l4p01-cycle.svg" alt="Drag and lift over one shedding cycle on the three meshes. The drag oscillates twice per cycle between about 3.15 and 3.21 on the two finer meshes, close to the dashed reference limits 3.157 and 3.220; the coarse mesh sits lower, near 3.10 to 3.13. The lift swings from about −1 to +1 on the finer meshes, matching the reference limits; the coarse mesh reaches only ±0.9." caption="Fig. L4P01-1. C_D and C_L over the last complete cycle (t₀ = time of a lift minimum). Dashed: reference minimum and maximum." />
+
+<Figure src="L4/P01-cylinder-re100/fig/l4p01-history.svg" alt="Lift coefficient against time on mesh N2: zero at first, small oscillations growing from about t = 0.5 s, reaching a steady amplitude of about ±1 by t = 4 s and staying periodic to t = 10 s." caption="Fig. L4P01-2. Lift history from rest on mesh N2 (16 800 cells)." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+Mesh N2 (16 800 cells, a size any student licence can run) is inside all three bands: −0.6 % on C<sub>D,max</sub>, −2.0 % on C<sub>L,max</sub>, −2.0 % on St, so the bands are tight but reachable. The coarse mesh N1 fails two of them, and so would a measurement taken before the amplitude has settled.
+
+</div>
+
+## Sources
+
+1. FEATFLOW, DFG flow around cylinder benchmark 2D-2, time-periodic case (Re = 100), [benchmark page](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark2_re100.html) (opened 2026-12-09 through the wwwold mirror; the www.featflow.de host failed the TLS handshake). The benchmark was defined by M. Schäfer and S. Turek (1996) in *Notes on Numerical Fluid Mechanics* 52; that paper was not opened.
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953) (GCI with unequal refinement ratios).

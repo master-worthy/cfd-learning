@@ -1,0 +1,7 @@
+# Max |delta| over Ghia's 15 interior stations, pilot edition OpenFOAM ESI v1912 runs (u on x = 0.5, v on y = 0.5, normalised by U).
+mesh,Re100_u,Re100_v,Re1000_u,Re1000_v,verdict
+32,0.0042,0.0087,0.0837,0.0861,fail at Re 1000
+64,0.0041,0.0087,0.0181,0.0105,pass
+128,0.0050,0.0091,0.0055,0.0105,pass
+256,0.0050,0.0092,0.0061,0.0164,pass
+256 vs Botella (Re 1000),,,0.0013,0.0020,spectral reference

@@ -1,0 +1,24 @@
+---
+// Renders a reference CSV at build time, so the same file feeds the table, the plot and the download.
+// src is relative to src/content/problems. Lines starting with # are comments (shown as the source note).
+interface Props { src: string; caption?: string; columns?: string[]; headers?: string[]; digits?: number }
+const { src, caption, columns, headers } = Astro.props;
+const files = import.meta.glob<string>('/src/content/problems/**/data/*.csv', { eager: true, query: '?raw', import: 'default' });
+const raw = files[`/src/content/problems/${src}`];
+if (raw === undefined) throw new Error(`CSV not found: ${src}`);
+const lines = raw.split(/\r?\n/).filter((l) => l.trim() !== '');
+const comments = lines.filter((l) => l.startsWith('#')).map((l) => l.replace(/^#\s?/, ''));
+const rows = lines.filter((l) => !l.startsWith('#')).map((l) => l.split(','));
+const head = rows.shift() || [];
+const idx = columns ? columns.map((c) => { const i = head.indexOf(c); if (i < 0) throw new Error(`Column ${c} not in ${src}`); return i; }) : head.map((_, i) => i);
+const labels = headers || idx.map((i) => head[i]);
+const isNum = (s: string) => s !== '' && !isNaN(Number(s));
+---
+<div class="table-scroll">
+  <table>
+    {caption && <caption class="visually-hidden">{caption}</caption>}
+    <thead><tr>{labels.map((h) => <th>{h}</th>)}</tr></thead>
+    <tbody>{rows.map((r) => <tr>{idx.map((i) => <td class={isNum(r[i] ?? '') ? 'num' : ''}>{r[i] === '' || r[i] === undefined ? '–' : r[i]}</td>)}</tr>)}</tbody>
+  </table>
+</div>
+{(caption || comments.length > 0) && <p class="muted" style="font-size:13px;margin-top:-4px">{caption}{caption && comments.length > 0 ? ' ' : ''}{comments.join(' ')}</p>}

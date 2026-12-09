@@ -1,0 +1,28 @@
+---
+// Pagefind static search. The index is written by `pagefind --site dist` after `astro build`,
+// so in `npm run dev` the box explains that search works only on a build.
+import { url } from '../lib/url';
+const bundle = url('/pagefind/');
+---
+<div class="search-wrap" id="search" data-bundle={bundle}>
+  <noscript><span class="search-fallback">Search needs JavaScript</span></noscript>
+</div>
+<script>
+  const el = document.getElementById('search');
+  if (el) {
+    const bundle = el.dataset.bundle || '/pagefind/';
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = bundle + 'pagefind-ui.css';
+    const s = document.createElement('script');
+    s.src = bundle + 'pagefind-ui.js';
+    s.onload = () => {
+      // @ts-ignore PagefindUI is a global from the bundle
+      new window.PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false,
+        translations: { placeholder: 'Search problems, notes, settings' } });
+    };
+    s.onerror = () => {
+      el.innerHTML = '<span class="search-fallback" title="Run npm run build then npm run preview">Search works on the built site</span>';
+    };
+    document.head.append(css, s);
+  }
+</script>

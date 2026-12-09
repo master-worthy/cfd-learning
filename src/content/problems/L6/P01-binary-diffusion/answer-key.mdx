@@ -1,0 +1,51 @@
+---
+problem: L6-P01
+check:
+  - {key: c_wall_x5, value: 0.88625, tolerance: 0.01, mode: rel, note: "Exact Fourier solution with axial diffusion (tools/l6p01_exact.py)"}
+  - {key: c_wall_x10, value: 0.73747, tolerance: 0.01, mode: rel, note: "Exact Fourier solution with axial diffusion (tools/l6p01_exact.py)"}
+  - {key: l_mix, value: 42.126, tolerance: 0.02, mode: rel, note: "Exact: wall value 0.51 at x = 42.13 m"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact solution of the steady diffusion–convection equation for plug flow, derived on the Solution tab as a Fourier cosine series and evaluated with 1000 modes by `tools/l6p01_exact.py`. The graded values include axial diffusion; the version without it is listed to show how small that effect is at Pe = 100.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L6/P01-binary-diffusion/data/exact_values.csv" headers={['Quantity', 'With axial diffusion (graded)', 'Without axial diffusion', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), steady scalarTransportFoam with the velocity fixed at (1, 0, 0), `bounded Gauss linearUpwind` for convection; inlet split by `setExprBoundaryFields`. Wall values from a face sample on the lower wall.
+
+<CsvTable src="L6/P01-binary-diffusion/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'c at x = 5', 'c at x = 10', 'c at x = 20', 'Mixing length']} />
+
+<CsvTable src="L6/P01-binary-diffusion/data/gci_esi-v2412.csv" headers={['Quantity', 'Exact', '20 cells', '40 cells', '80 cells', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **All three meshes pass easily.** Wall values are within 0.3 % even on 20 cells across the channel, and the extrapolated value at x = 10 m equals the exact 0.73747 to all five digits.
+- **The convergence is first order** (p = 1.0–1.2), not second. The wall value is the value in the wall cell (zero gradient), so it carries a half-cell offset, and near the inlet the step in concentration is not smooth. A first-order quantity can still be very accurate; the mesh study tells you how accurate.
+- **The mixing length is 42 channel heights** (42.12 to 42.14 m on all meshes). That is the point of the problem: at Pe = 100, diffusion alone needs about 0.42·Pe channel heights to mix two streams. Real mixers do not rely on diffusion.
+- **Axial diffusion is negligible here:** including it changes the wall values by less than 0.04 % (exact table). At Pe = 100 the flow carries A downstream far faster than diffusion can carry it back.
+
+<Figure src="L6/P01-binary-diffusion/fig/l6p01-field.svg" alt="Mass fraction in the 50 by 1 channel: dark (1) in the lower half and white (0) in the upper half at the inlet, blending through a wedge-shaped mixing zone that fills the channel by x about 20 and fades to a uniform mid-blue (0.5) by x about 40." caption="Fig. L6P01-1. Mass fraction of A on the finest mesh (2000 × 80). Drawn to scale: the channel really is 50 times longer than it is tall." />
+
+<Figure src="L6/P01-binary-diffusion/fig/l6p01-wall.svg" alt="Mass fraction on the walls against x: the lower wall starts at 1, stays near 1 for about 2 m, then falls towards 0.5; the upper wall rises from 0 symmetrically. The three mesh curves lie on top of the exact curve." caption="Fig. L6P01-2. Lower-wall mass fraction on the three meshes and the exact solution. The upper wall is the mirror image (1 − c)." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+Only discretisation error is left, and it is below 0.3 % on a 20-cell mesh. A 1 % band catches the common set-up mistakes: D entered as the kinematic viscosity or off by a factor 10, a first-order upwind scheme on a coarse mesh (its numerical diffusion adds roughly UΔx/2 = 0.05 m²/s on the 20-cell mesh with Δx = 0.1 m, five times the physical D; it acts along the flow, so the cross-stream error is smaller, but it is still a large error you can avoid), or a split inlet that is not exactly at y = 0.5. The mixing length is read where the curve is nearly flat, so it gets 2 %.
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab, `tools/l6p01_exact.py` (this site).
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

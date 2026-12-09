@@ -1,0 +1,7 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<span class="markdone no-print" data-problem={id}>
+  <button type="button" class="btn btn-small btn-ghost" aria-pressed="false">Mark as done</button>
+</span>

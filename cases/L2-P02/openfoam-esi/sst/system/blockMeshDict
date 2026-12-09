@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Turbulent channel Re_tau = 395 (Moser, Kim & Mansour) - CFD Learning (MWI), L2-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 1;
+
+// half channel: wall at y = 0, symmetry plane at y = h = 1; one cell in x (cyclic), one in z (empty)
+vertices ( (0 0 0) (0.1 0 0) (0.1 1 0) (0 1 0)  (0 0 0.1) (0.1 0 0.1) (0.1 1 0.1) (0 1 0.1) );
+
+blocks   ( hex (0 1 2 3 4 5 6 7) (1 80 1) simpleGrading (1 60 1) );   // last/first cell height = 60
+
+boundary
+(
+    left         { type cyclic; neighbourPatch right; faces ( (0 4 7 3) ); }
+    right        { type cyclic; neighbourPatch left;  faces ( (1 2 6 5) ); }
+    bottom       { type wall;          faces ( (1 5 4 0) ); }
+    top          { type symmetryPlane; faces ( (3 7 6 2) ); }
+    frontAndBack { type empty;         faces ( (0 3 2 1) (4 5 6 7) ); }
+);
+
+// ************************************************************************* //

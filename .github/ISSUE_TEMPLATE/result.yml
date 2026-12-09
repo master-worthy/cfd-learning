@@ -1,0 +1,38 @@
+name: Practitioner result
+description: Add your practice run to a problem's Results tab.
+title: "Result: <problem id>, <software>"
+labels: [result]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for practising! Results outside the pass band are welcome too, with their cause. Screenshots must be your own, cropped, with licence and account details out of frame.
+  - type: input
+    id: problem
+    attributes: { label: Problem id, placeholder: L1-P01 }
+    validations: { required: true }
+  - type: input
+    id: contributor
+    attributes: { label: Name or handle to credit }
+    validations: { required: true }
+  - type: input
+    id: software
+    attributes: { label: Software and version, placeholder: "Fluent 2025 R2 Student / OpenFOAM v2606 / OpenFOAM 14" }
+    validations: { required: true }
+  - type: dropdown
+    id: track
+    attributes: { label: Track, options: [A · Full, B · Mesh, C · Solver, S · Setup drill] }
+    validations: { required: true }
+  - type: input
+    id: mesh
+    attributes: { label: Mesh, placeholder: 128x128 uniform }
+    validations: { required: true }
+  - type: textarea
+    id: values
+    attributes: { label: Key values (one per line, key = value), placeholder: "Re1000_psi_min = -0.1180" }
+    validations: { required: true }
+  - type: textarea
+    id: issue
+    attributes: { label: What tripped you up on the first attempt? }
+  - type: input
+    id: time
+    attributes: { label: Time spent, placeholder: 2 h }

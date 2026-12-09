@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 0.5;
+
+boundaryField
+{
+    hot          { type fixedValue; value uniform 1; }
+    cold         { type fixedValue; value uniform 0; }
+    adiabatic    { type zeroGradient; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

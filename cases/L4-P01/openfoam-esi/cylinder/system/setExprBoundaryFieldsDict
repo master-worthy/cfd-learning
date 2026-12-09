@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder in a channel, Re = 100 (DFG 2D-2) - CFD Learning (MWI), L4-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setExprBoundaryFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+inletProfile
+{
+    field   U;
+
+    expressions
+    (
+        {
+            patch      inlet;
+            target     value;
+            expression #{ vector(4*1.5*pos().y()*(0.41 - pos().y())/sqr(0.41), 0, 0) #};   // maximum 1.5, mean 1.0
+        }
+    );
+}
+
+// ************************************************************************* //

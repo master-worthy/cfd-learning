@@ -1,0 +1,27 @@
+---
+// "Course content" sidebar: levels as collapsible sections, problems with tick boxes.
+import { getCatalogue, levelOf } from '../lib/problems';
+import { problemUrl } from '../lib/url';
+interface Props { currentId?: string }
+const { currentId } = Astro.props;
+const levels = await getCatalogue();
+const curLevel = currentId ? levelOf(currentId) : '1';
+---
+<nav class="sidebar" aria-label="Course content">
+  <div class="sidebar-in">
+    <h2>Course content</h2>
+    {levels.map((l) => (
+      <details open={l.key === curLevel}>
+        <summary>{l.name}<span class="n">{l.problems.filter((p) => p.entry).length}/{l.problems.length}</span></summary>
+        {l.problems.map((p) => p.entry ? (
+          <a class="side-item" href={problemUrl(p.id)} aria-current={p.id === currentId ? 'page' : undefined}>
+            <span class="box" data-tick={p.id} aria-hidden="true"></span>
+            <span>{p.id} · {p.title}<small>{p.ref}</small></span>
+          </a>
+        ) : (
+          <span class="side-item planned"><span class="box" aria-hidden="true" style="border-style:dashed"></span><span>{p.id} · {p.title}<small>planned</small></span></span>
+        ))}
+      </details>
+    ))}
+  </div>
+</nav>

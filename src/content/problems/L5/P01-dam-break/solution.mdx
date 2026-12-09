@@ -1,0 +1,104 @@
+---
+problem: L5-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Scales
+
+<TryFirst title="Estimate the time scale and the front speed, then reveal">
+
+- Time scale √(a/g) = √(0.05715/9.81) = 76 ms; T = 3 is t = 0.23 s. The whole event is over in a quarter of a second.
+- Shallow-water theory (Ritter's dam-break solution) gives a front speed 2√(g a) = 1.5 m/s, that is dZ/dT = 2. Expect less: friction at the floor and the vertical motion of the column slow the front.
+- Reynolds number of the front: 1.5 m/s × 0.02 m (layer depth) / 10⁻⁶ m²/s ≈ 30 000. The flow is fast and thin; a laminar model is the usual choice for this benchmark, but the floor boundary layer is not resolved on these meshes.
+
+</TryFirst>
+
+### Comparing with the experiment
+
+<TryFirst title="How do you compare times when the experiment's t = 0 is unknown? Reveal">
+
+- The paper normalised its times so that T = 0.80 at Z = 1.44. Find the T at which your front reaches Z = 1.44 and shift your whole curve by 0.80 minus that value.
+- Then compare at larger Z. The shift itself (about 0.14 here) is a result: it says how much later than the paper's normalised time the real release must have been, if the simulation is right.
+
+</TryFirst>
+
+### Locating the front
+
+<TryFirst title="How do you define the front position on a VOF field? Reveal">
+
+- Along the first cell row above the floor, find the last cell with α ≥ 0.5 and interpolate to α = 0.5 between it and the next cell.
+- Write α often enough: at 80 cells per a the front moves about one cell per 0.5 ms. Writing every 2 ms and interpolating in time is enough for T to two decimals.
+- Small droplets ahead of the front would make a "largest x with α > 0" definition jump; the α = 0.5 crossing on the floor row is robust.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `dambreak_240x80.msh` (zones **floor**, **walls**, **atmosphere**; lengths in metres).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General | Transient; Gravity | **Transient; gravity y = −9.81 m/s²** | | check |
+| Models › Multiphase | VOF | **VOF, explicit formulation, 2 phases (air primary, water secondary)** | | check |
+| Phases › Interaction | Surface Tension | **0.07 N/m** | Part of the problem data. | check |
+| Operating Conditions | Operating Density | **specified, 1 kg/m³ (air)** | Standard for VOF with an open boundary. | check |
+| atmosphere | Pressure Outlet | **0 Pa gauge, backflow volume fraction of water 0** | | check |
+| Patch | water volume fraction | **1 in a region 0 ≤ x ≤ 0.05715, 0 ≤ y ≤ 0.05715** | Mark the region (Adapt › Region), then Patch. | check |
+| Methods | Volume Fraction | **Geo-Reconstruct** (or Compressive) | | check |
+| Run Calculation | Time Step | **variable, Courant 0.25; save data every 0.002 s** | | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `damBreak`, 120 × 40 cells (20 per a):
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | lengths in units of a (`scale 0.05715`), tank 6a × 2a |
+| `system/setFieldsDict` | `boxToCell` 0 ≤ x, y ≤ a sets `alpha.water` to 1 (cell faces lie on the column edges) |
+| `0/U`, `0/p_rgh` | walls `noSlip` / `fixedFluxPressure`; atmosphere `pressureInletOutletVelocity` / `totalPressure` |
+| `constant/transportProperties` | water and air, `sigma 0.07` |
+| `system/controlDict` | interFoam, maxCo 0.25, end 0.3 s, fields every 0.002 s |
+
+```sh
+./Allrun    # blockMesh, setFields, interFoam; then python tools/plot_l5p01.py
+```
+
+`tools/run_l5p01.sh 1 2 4` runs the three meshes (the finest takes about 15 minutes on one core).
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| No time shift before comparing | Runs about 10 % early at Z = 3 | Shift to T = 0.80 at Z = 1.44, as the paper did |
+| Column height 2a (the n² = 2 case) | Front much faster | n² = 1: height = width |
+| Front taken as the largest x with α > 0 | Jumps when droplets break off | α = 0.5 crossing on the floor row |
+| Tank too short | The front hits the end wall before Z = 5 | Tank at least 6a long |
+
+**What-if experiments** (predict first, then run):
+
+1. Switch the floor to slip. Does the front speed approach 2?
+2. Run the n² = 2 column (height 2a) and compare with table 2 of the paper.
+3. Turn surface tension off. Does anything change at this scale?

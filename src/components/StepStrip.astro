@@ -1,0 +1,10 @@
+---
+// Step progress strip (F1 … F12, O1 … O6). Highlights the step in view while scrolling.
+interface Props { steps: { id: string; slug: string }[] }
+const { steps } = Astro.props;
+---
+{steps.length > 0 && (
+  <nav class="stepstrip" aria-label="Steps">
+    {steps.map((s) => <a href={`#${s.slug}`}>{s.id}</a>)}
+  </nav>
+)}

@@ -1,0 +1,8 @@
+# OpenFOAM esi-v2412, flat plate Re_L = 1e4; meshes coarse/medium/fine (each direction x2); GCI after Celik et al. 2008 (r = 2)
+# Cf_sqrtRex = Cf * sqrt(U x / nu); dstar_scaled and theta_scaled = thickness / sqrt(nu x / U), integrated to eta = 8 with u_e = u(eta = 8). Blasius from Hatta et al. 1985 Table 1 constants
+quantity,Blasius,coarse,medium,fine,observed_order,extrapolated,GCI_fine_percent,fine_vs_Blasius_percent
+Cf_sqrtRex_x0.5,0.664115,0.66717,0.66802,0.66804,5.07,0.66804,0.000,+0.59
+Cf_sqrtRex_x0.8,0.664115,0.65921,0.66086,0.66128,1.96,0.66143,0.028,-0.43
+dstar_scaled_x0.8,1.720788,1.72051,1.72346,1.72416,2.08,1.72438,0.016,+0.20
+theta_scaled_x0.8,0.664115,0.66094,0.66116,0.66106,1.08 (oscillatory),0.66097,0.018,-0.46
+edge_velocity_x0.8,1.000000,1.01258,1.01275,1.01283,1.07,1.01290,0.009,+1.28

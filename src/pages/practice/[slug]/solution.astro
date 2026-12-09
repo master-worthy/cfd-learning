@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProblemLayout from '../../../layouts/ProblemLayout.astro';
+import StepStrip from '../../../components/StepStrip.astro';
+import { getProblems } from '../../../lib/problems';
+import { slugOf } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const probs = await getProblems();
+  const keys = await getCollection('answerKeys');
+  const sols = await getCollection('solutions');
+  return sols.flatMap((s) => {
+    const p = probs.find((x) => x.data.id === s.data.problem);
+    if (!p) return [];
+    return [{ params: { slug: slugOf(p.data.id) }, props: { p, s, hasKey: keys.some((k) => k.data.problem === p.data.id) } }];
+  });
+}
+const { p, s, hasKey } = Astro.props;
+const { Content, headings } = await render(s);
+// Step strip from headings that start with a step id (F0…F12, O1…O6)
+const steps = headings.filter((h) => h.depth === 3 && /^[FO]\d+\b/.test(h.text)).map((h) => ({ id: h.text.match(/^[FO]\d+/)![0], slug: h.slug }));
+---
+<ProblemLayout p={p} tab="solution" hasKey={hasKey} hasSolution={true} headings={headings}>
+  <StepStrip steps={steps} />
+  <article class="prose solution"><Content /></article>
+</ProblemLayout>

@@ -1,0 +1,104 @@
+---
+problem: L4-P03
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact answer
+
+<TryFirst title="Find β, p₂/p₁ and M₂ for M₁ = 2, θ = 10°, then reveal">
+
+- Split the velocity into components normal and tangential to the shock. The tangential component does not change; the normal component sees a **normal shock** at Mn₁ = M₁ sin β.
+- Requiring the flow behind the shock to be parallel to the ramp gives the θ–β–M relation: tan θ = 2 cot β (M₁² sin²β − 1) / (M₁²(γ + cos 2β) + 2).
+- Solve it for β (two solutions; the **weak** one, closer to the Mach angle, is what forms on a ramp): β = 39.31°. Then Mn₁ = 1.267.
+- Normal-shock relations: p₂/p₁ = 1 + 2γ/(γ+1)(Mn₁² − 1) = 1.7066; ρ₂/ρ₁ = 1.4584; Mn₂ = 0.8032, M₂ = Mn₂ / sin(β − θ) = 1.6405.
+- `tools/oblique_shock.py` does this to machine precision.
+
+</TryFirst>
+
+### Boundary conditions for supersonic flow
+
+<TryFirst title="Which quantities can you fix at a supersonic inlet and outlet? Reveal">
+
+- Information travels only downstream in supersonic flow. At a **supersonic inlet** all characteristics enter the domain, so fix everything: velocity (or Mach number), pressure and temperature.
+- At a **supersonic outlet** all characteristics leave: fix nothing, extrapolate everything (zero gradient). A fixed outlet pressure would be ignored by a correct solver, or produce a spurious wave in a sloppy one.
+- The **top** boundary: the shock must not hit it. With β = 39.3° the shock from the corner reaches y = 1.5 at x = 1.83, beyond the outlet at x = 1.5. A symmetry plane is fine there; a free-stream (far-field) condition also works.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `ramp_80x60.msh` (zones **inlet**, **outlet**, **top**, **runin**, **ramp**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Solver Type | Pressure-Based / Density-Based | **Density-Based** | Supersonic flow with shocks. | check |
+| General › Time | Steady / Transient | **Steady** (Fluent marches in pseudo-time internally) | | check |
+| Models › Energy, Viscous | | **Energy on, Inviscid** | | check |
+| Materials | ideal-gas, cp, molecular weight | **ideal-gas, cp = 3.5, M = 8314.46** | R = 1, γ = 1.4 as in L4-P02. | check |
+| Operating Conditions › Operating Pressure | value | **0** | Absolute pressures. | check |
+| inlet | Pressure Far-Field | **Gauge Pressure 1, Mach 2, direction (1, 0), T = 1** | Fixes the whole state for a supersonic inflow. | check |
+| outlet | Pressure Outlet | **any back pressure, e.g. 1** | Ignored for supersonic outflow; Fluent extrapolates. | check |
+| top, runin | Symmetry | **symmetry** | | check |
+| ramp | Wall | **wall** (no viscosity, so it acts as slip) | | check |
+| Methods › Flux Type | Roe-FDS, AUSM | **Roe-FDS**, second-order upwind | | check |
+| Monitors | Surface report on ramp | **area-weighted average static pressure** | Converged when it changes by less than 0.1 % over a few hundred iterations. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `wedge`: two blocks (run-in and ramp), 80 × 60 cells, cell columns following the ramp:
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | run-in −0.5…0, ramp 0…1.5 at 10° (vertex (1.5, 0.264490)), top y = 1.5; `nRunIn`, `nRamp`, `nHeight` set the mesh |
+| `0/U`, `0/p`, `0/T` | inlet fixedValue (2.36643 0 0), 1, 1; outlet zeroGradient; ramp `slip` (U) and zeroGradient (p, T); runIn and top symmetryPlane |
+| `constant/thermophysicalProperties` | R = 1 (`molWeight 8314.47`), `Cp 3.5`, `mu 0` |
+| `system/controlDict` | `endTime 6` (about 7 flow-through times), `maxCo 0.2`, ramp-pressure monitor (`surfaceFieldValue`) |
+
+```sh
+./Allrun        # blockMesh, rhoCentralFoam; prints the final mean ramp pressure
+```
+
+rhoCentralFoam has no steady mode; it marches the transient until nothing changes. The ramp-pressure monitor in `postProcessing/rampPressure` shows when that happens: after about t = 2 here, the mean ramp pressure only wanders by ±0.0004 (0.02 %). `tools/run_l4p03.sh` runs the three meshes; the finest (320 × 240) takes about 20 minutes on one core.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.** openfoam.org v11+ uses `foamRun -solver shockFluid`; the case needs its own files and a test run.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Fixed pressure at a supersonic outlet (in a solver that enforces it) | A spurious shock or expansion near the outlet | Zero-gradient (extrapolated) outlet |
+| Top boundary too low | The shock reflects off the top and comes back onto the ramp | Make the domain taller, or check where the shock meets the boundary |
+| Ramp as a no-slip wall in an inviscid run | Usually harmless in Fluent (inviscid ignores it); in OpenFOAM `noSlip` creates a spurious layer | `slip` for inviscid flow |
+| Stopping too early | β and p₂/p₁ still drifting | Monitor the ramp pressure |
+| Ramp angle above the maximum deflection (about 23° at M = 2) | A detached, curved bow shock instead of a straight one | That is physics, not an error: the oblique-shock relations no longer apply |
+
+**What-if experiments** (predict first, then run):
+
+1. θ = 25° at M = 2. What happens to the shock? (Check with `tools/oblique_shock.py`: it reports a detached shock.)
+2. M₁ = 5, θ = 15° (the classic textbook case). How does β compare with the Mach angle?
+3. Turn viscosity on (μ = 10⁻⁴) with a no-slip ramp. Where does the boundary layer change the pressure?
+
+## References
+
+1. Exact relations: `tools/oblique_shock.py` (this site); the θ–β–M relation and normal-shock relations are in every gas dynamics textbook.

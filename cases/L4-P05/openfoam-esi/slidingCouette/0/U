@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sliding mesh (AMI) in circular Couette flow - CFD Learning (MWI), L4-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inner        { type movingWallVelocity; value uniform (0 0 0); }
+    outer        { type noSlip; }
+    "AMI.*"      { type cyclicAMI; value $internalField; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

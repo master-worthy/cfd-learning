@@ -1,0 +1,34 @@
+---
+// Question tab (index.md). Never shows answers.
+import { render } from 'astro:content';
+import ProblemLayout from '../../../layouts/ProblemLayout.astro';
+import TrackPicker from '../../../components/TrackPicker.astro';
+import Downloads from '../../../components/Downloads.astro';
+import AnswerCheck from '../../../components/AnswerCheck.astro';
+import { getProblems } from '../../../lib/problems';
+import { getCollection } from 'astro:content';
+import { slugOf, problemUrl } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const probs = await getProblems();
+  const keys = await getCollection('answerKeys');
+  const sols = await getCollection('solutions');
+  return probs.map((p) => ({ params: { slug: slugOf(p.data.id) }, props: {
+    p, hasKey: keys.some((k) => k.data.problem === p.data.id), hasSolution: sols.some((s) => s.data.problem === p.data.id) } }));
+}
+const { p, hasKey, hasSolution } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+<ProblemLayout p={p} tab="question" hasKey={hasKey} hasSolution={hasSolution}>
+  <div class="prose question" style="max-width:none">
+    <Content />
+  </div>
+  <h2>Downloads</h2>
+  <TrackPicker id={d.id} tracks={d.tracks} />
+  <Downloads p={p} />
+  <h2>Source</h2>
+  <p>{d.source.name}{d.source.doi && <>, <a href={`https://doi.org/${d.source.doi}`}>doi:{d.source.doi}</a></>}{d.source.url && <>, <a href={d.source.url}>dataset</a></>}.</p>
+  <AnswerCheck id={d.id} fields={d.check} />
+  {hasKey && <p><a class="btn btn-primary" href={problemUrl(d.id, 'answer-key')}>I've done it → open the answer key</a></p>}
+</ProblemLayout>

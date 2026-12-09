@@ -1,0 +1,65 @@
+---
+problem: L1-P03
+check:
+  - {key: pipe_dpdx, value: -0.32, tolerance: 0.01, mode: rel, note: "exact: -32 mu Ubar / D^2"}
+  - {key: pipe_tau_w, value: 0.08, tolerance: 0.01, mode: rel, note: "exact: 8 mu Ubar / D"}
+  - {key: pipe_umax, value: 2.0, tolerance: 0.01, mode: rel, note: "exact: 2 Ubar"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+The fully developed values are exact (Hagen–Poiseuille, derived on the Solution tab). The development length has no exact value; it is compared with a published correlation and not graded.
+
+</div>
+
+## Exact solution (fully developed)
+
+| Quantity | Formula | Value |
+|---|---|---|
+| Velocity profile | $u = 2\bar U\left(1 - (r/R)^2\right)$ | – |
+| Centreline speed | $u_{max} = 2\bar U$ | 2 m/s |
+| Pressure gradient | $dp/dx = -32\mu\bar U/D^2$ | −0.32 Pa/m |
+| Wall shear stress | $\tau_w = 8\mu\bar U/D$ | 0.08 Pa |
+| Darcy friction factor | $f = -\dfrac{dp}{dx}\dfrac{D}{\tfrac12\rho\bar U^2} = 64/Re$ | 0.64 |
+| Force balance | $-\dfrac{dp}{dx}\,\pi R^2 = \tau_w\,2\pi R$ | 0.32 × 0.5 = 2 × 0.08 ✓ |
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09). The reference case is **icoFoam** on a 5° wedge, 10, 20 and 40 cells across the radius (15 times as many along the pipe), run in time to a steady state. The last column is **simpleFoam** on the 20-cell mesh, with everything else the same.
+
+| Quantity | Exact | icoFoam 10 | icoFoam 20 | icoFoam 40 | Observed p | GCI₄₀ | simpleFoam 20 |
+|---|---|---|---|---|---|---|---|
+| dp/dx [Pa/m] | −0.32 | −0.31866 | −0.31984 | −0.32014 | 1.99 | 0.04 % | **−0.39946** |
+| τw [Pa] | 0.08 | 0.07961 | 0.07990 | 0.07998 | 1.98 | 0.04 % | 0.08090 |
+| Centreline speed [m/s] | 2 | 1.9756 | 1.9930 | 1.9978 | 1.85 | 0.12 % | 1.9921 |
+| Force balance (−dp/dx)R/(2τw) | 1 | 1.0007 | 1.0007 | 1.0007 | – | – | **1.234** |
+| Development length L99 / D | 5.77 (correlation) | 5.73 | 5.77 | 5.78 | 1.88 | 0.08 % | 4.86 |
+
+Source file: `data/key_quantities_esi-v2412.csv`, written by `tools/plot_p03.py` from `cases/L1-P03/runs/esi-v2412`. dp/dx is a straight-line fit to the axis pressure between x = 9 and 13 m; τw is the fully developed wall value; L99 uses 99 % of the centreline speed at x = 12 m.
+
+**icoFoam** reproduces Hagen–Poiseuille to within 0.04 % on the fine mesh, closes the force balance, and its development length agrees with the Durst et al. correlation to 0.1 %.
+
+**simpleFoam on the same wedge mesh** produces a velocity profile you cannot tell apart from the exact one (Fig. P03-1), a wall shear stress 1 % high, and a pressure gradient **25 % too steep**. Its force balance is 1.23: the pressure pushes harder than the walls resist. The Solution tab shows how this was tracked down. The lesson stands whatever the cause: check the force balance, not just the profile.
+
+<Figure width={460} src="L1/P03-laminar-pipe/fig/p03-profile.svg" alt="Radius against velocity at x = 12 m: icoFoam circles and simpleFoam crosses both sit on the exact parabola from 2 m/s on the axis to 0 at the wall." caption="Fig. P03-1. Velocity profile at x = 12 m. Both solvers give the exact parabola." />
+
+<Figure src="L1/P03-laminar-pipe/fig/p03-pressure.svg" alt="Axis pressure against x: the icoFoam line follows the exact slope after the entrance region; the simpleFoam line is steeper all the way and starts more than 1 Pa higher at the inlet." caption="Fig. P03-2. Pressure along the axis on the same mesh. icoFoam follows the exact slope of −0.32 Pa/m once the flow is developed; simpleFoam's slope is −0.40 Pa/m." />
+
+<Figure src="L1/P03-laminar-pipe/fig/p03-developing.svg" alt="Centreline speed against x for three meshes: it rises from 1 at the inlet and levels off near 2; a vertical line at 5.78 D marks 99 percent, right at the Durst correlation diamond at 5.77 D." caption="Fig. P03-3. Development of the centreline speed (icoFoam). 99 % of the developed value is reached at 5.78 D, against 5.77 D from the Durst et al. (2005) correlation." />
+
+<Collapse title="Exact profile at 21 radii (also in the reference zip)">
+<CsvTable src="L1/P03-laminar-pipe/data/exact_profile.csv" headers={['r [m]', 'u [m/s]']} />
+</Collapse>
+
+## About the development-length comparison
+
+Durst et al. (2005) fitted their computations with $L/D = \left[0.619^{1.6} + (0.0567\,Re)^{1.6}\right]^{1/1.6}$, which gives 5.77 at Re = 100. This form is taken from the way a later paper quotes it (arXiv:1707.04947, Eq. 2a); the original paper was not opened for this page, so the comparison is shown but not graded.
+
+## Sources
+
+1. Hagen–Poiseuille: derived on the Solution tab from the Navier–Stokes equations in cylindrical coordinates.
+2. F. Durst et al. (2005), The development lengths of laminar pipe and channel flows, *J. Fluids Eng.* 127:1154–1160; correlation as quoted in [arXiv:1707.04947](https://arxiv.org/abs/1707.04947), Eq. (2a). Original not opened.
+3. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

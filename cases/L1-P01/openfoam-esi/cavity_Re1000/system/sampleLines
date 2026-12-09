@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Centreline sampling for comparison with Ghia et al. (1982)
+  run:     postProcess -func sampleLines -latestTime
+  output:  postProcessing/sampleLines/<time>/  (one .xy file per line)
+\*---------------------------------------------------------------------------*/
+type                sets;
+libs                (sampling);
+interpolationScheme cellPoint;
+setFormat           raw;
+fields              (U);
+
+sets
+{
+    vertical          // x = 0.5 : compare U_x with Ghia Table I
+    {
+        type        uniform;
+        axis        y;
+        start       (0.5 0 0.05);
+        end         (0.5 1 0.05);
+        nPoints     201;
+    }
+    horizontal        // y = 0.5 : compare U_y with Ghia Table II
+    {
+        type        uniform;
+        axis        x;
+        start       (0 0.5 0.05);
+        end         (1 0.5 0.05);
+        nPoints     201;
+    }
+}
+
+// ************************************************************************* //

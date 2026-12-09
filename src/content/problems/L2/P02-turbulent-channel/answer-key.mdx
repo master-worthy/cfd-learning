@@ -1,0 +1,70 @@
+---
+problem: L2-P02
+check:
+  - {key: utau_ratio, value: 1.0, tolerance: 0.03, mode: rel, note: "DNS: u_tau = 1 in these units (wall-resolved band)"}
+  - {key: cf_bulk, value: 0.006497, tolerance: 0.06, mode: rel, note: "DNS: Cf = 2 / Ub+^2 with Ub+ = 17.5448"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+The reference is the DNS of Moser, Kim & Mansour at Reτ = 392.24, taken straight from their data files (mean velocity and Reynolds stresses on 129 points across the half channel). In the units of this problem the DNS friction velocity is 1 m/s, so a model's uτ is its own error.
+
+</div>
+
+## Reference values (from the DNS files)
+
+| Quantity | How it is obtained | Value |
+|---|---|---|
+| uτ | by construction (h = 1, ν = 1/392.24, Ub = Ub+) | 1 m/s |
+| Bulk velocity in wall units Ub+ | trapezoidal integral of U+ over 0 ≤ y/h ≤ 1 (chan395.means) | 17.545 |
+| Centreline velocity Uc+ | last row of chan395.means | 20.133 |
+| Uc / Ub | | 1.1475 |
+| Cf = τw/(½ρUb²) = 2/Ub+² | | 6.497×10⁻³ |
+| Peak of k+ | max of (R_uu + R_vv + R_ww)/2, chan395.reystress | 4.57, at y+ ≈ 17 |
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), simpleFoam on a periodic half channel with `meanVelocityForce` holding Ub. uτ is the square root of the pressure gradient the force settles at (the force balance on the half channel gives G·h = τw); the wall shear stress gives the same value to 4 digits.
+
+| Model, mesh | First cell y+ | uτ | Error | Cf | Uc/Ub |
+|---|---|---|---|---|---|
+| DNS | – | 1 | – | 0.006497 | 1.1475 |
+| k-ω SST, 40 cells (graded) | 0.33 | 0.9908 | −0.9 % | 0.006378 | 1.126 |
+| k-ω SST, 80 cells | 0.17 | 1.0027 | +0.3 % | 0.006533 | 1.127 |
+| k-ω SST, 160 cells | 0.085 | 1.0090 | +0.9 % | 0.006614 | 1.127 |
+| k-ε + wall functions, 3 cells | 62 | 0.9533 | −4.7 % | 0.005905 | 1.098 |
+| k-ε + wall functions, 6 cells | 31 | 0.9600 | −4.0 % | 0.005987 | 1.118 |
+| k-ε + wall functions, 12 cells | 16 | 0.9593 | −4.1 % | 0.005979 | 1.124 |
+
+Source file: `data/run_esi-v2412.csv`, written by `tools/plot_l2p02.py`. First-cell y+ is at the cell centre, using the model's own uτ.
+
+What the numbers say:
+
+- **SST lands within 1 % of the DNS** on every mesh, but its uτ keeps rising slowly as the mesh is refined (observed order 0.95, extrapolated 1.016, GCI on the fine mesh 0.8 %; `data/gci_sst_esi-v2412.csv`). The converged SST answer is about 1.6 % above the DNS: that is the *model* error, and it only shows once the mesh error is gone.
+- **k-ε with wall functions under-predicts the wall friction by 4–5 %**, and moving the first cell from y+ ≈ 62 to 16 barely changes it. In this range the result is limited by the k-ε model and the log-law assumption behind the wall function, not by where the first cell sits. Pushing the first cell further into the buffer layer is still bad practice: the standard guidance is to keep it in the log region.
+- **Neither model gets the centreline-to-bulk ratio** (1.127 against 1.1475): the RANS profiles are slightly too flat in the core.
+- **k+ is where RANS visibly departs from the DNS** (Fig. L2P02-2). SST puts its peak at about 2.6, further from the wall, against the DNS 4.57 at y+ ≈ 17. The mean velocity is still close because the models are tuned to get the shear stress right, not k.
+
+<Figure src="L2/P02-turbulent-channel/fig/l2p02-uplus.svg" alt="U plus against y plus on a log axis: the DNS curve rises linearly up to y+ about 5 and then follows a gently curving log region to about 20 at the centre; the SST curve follows it closely, a little low in the buffer region; the wall-function points start at y+ 31 and 62 slightly above the DNS." caption="Fig. L2P02-1. Mean velocity in wall units, each model scaled with its own uτ. SST resolves the viscous sublayer and buffer layer; the wall-function runs have no cells there at all." />
+
+<Figure src="L2/P02-turbulent-channel/fig/l2p02-kplus.svg" alt="k plus against y plus: the DNS peaks at about 4.6 near y+ 15; the SST curve peaks lower, about 2.6, near y+ 40; the k-epsilon points lie near the DNS away from the wall." caption="Fig. L2P02-2. Turbulent kinetic energy. The near-wall peak of k is the clearest sign that RANS is a model, not a resolved simulation." />
+
+<Collapse title="DNS data used (Moser, Kim & Mansour, 129 points)">
+<CsvTable src="L2/P02-turbulent-channel/data/mkm_chan395.csv" headers={['y/h', 'y+', 'U+', 'R_uu', 'R_vv', 'R_ww', 'R_uv', 'k+']} />
+</Collapse>
+
+<div class="passbox">
+
+### Why these pass bands
+
+There is no mesh on which a RANS model reproduces the DNS exactly; the bands measure whether your setup gives what a correctly set-up model gives. SST lands within 1 % here and other well-tested models differ by a few percent, so 3 % catches setup mistakes (wrong ν, wrong Ub, missing wall treatment), which typically give errors of 10 % or more. Wall functions get twice the band because the log law they assume is only approximately valid at Reτ ≈ 400.
+
+</div>
+
+## Sources
+
+1. R. D. Moser, J. Kim, N. N. Mansour, DNS of turbulent channel flow up to Reτ = 590 (the data file header cites it as "to appear in Physics of Fluids", 1998; the article itself was not opened for this page). Data files `chan395.means` and `chan395.reystress`, AGARD-AR-345 database, [torroja.dmt.upm.es](https://torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan395/profiles/), downloaded 2026-12-09 and included unchanged in the reference zip.
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

@@ -1,0 +1,30 @@
+---
+import Difficulty from './Difficulty.astro';
+import Badges from './Badges.astro';
+import { problemUrl } from '../lib/url';
+import type { CatItem } from '../lib/problems';
+interface Props { item: CatItem; level: string }
+const { item, level } = Astro.props;
+const d = item.entry?.data;
+const filter = d ? {
+  level, physics: d.physics.join(' '), tracks: d.tracks.join(' '), difficulty: String(d.difficulty),
+  verified: [d.badges.esi === 'pass' || d.badges.esi === 'amber' ? 'esi' : '', d.badges.foundation === 'pass' || d.badges.foundation === 'amber' ? 'foundation' : '', d.badges.fluent_script === 'pass' || d.badges.fluent_script === 'amber' ? 'fluent' : ''].join(' ').trim(),
+  hours: String(parseFloat(d.time) || 0), added: d.added ? d.added.toISOString().slice(0, 10) : '',
+} : { level, physics: '', tracks: '', difficulty: '', verified: '', hours: '', added: '' };
+---
+{d ? (
+  <a class="pcard" href={problemUrl(item.id)} data-card data-id={item.id} data-level={filter.level} data-physics={filter.physics} data-tracks={filter.tracks}
+     data-difficulty={filter.difficulty} data-verified={filter.verified} data-hours={filter.hours} data-added={filter.added}>
+    <div class="row"><span class="id">{item.id}</span><span class="box" data-tick={item.id} aria-hidden="true" style="width:14px;height:14px;border:2px solid #8a94a6;border-radius:3px"></span></div>
+    <h3>{d.title}</h3>
+    <div class="row"><span>Level {d.level}</span><Difficulty n={d.difficulty} /><span>{d.time}</span>{d.fluent_student_ok && <span class="student">Student-licence friendly</span>}</div>
+    <div class="chips">{d.physics.map((x) => <span class="chip">{x}</span>)}</div>
+    <Badges data={d} compact />
+  </a>
+) : (
+  <div class="pcard planned" data-card data-id={item.id} data-level={level} data-planned="1">
+    <div class="row"><span class="id">{item.id}</span><span>planned</span></div>
+    <h3>{item.title}</h3>
+    <div class="row"><span>Reference: {item.ref}</span></div>
+  </div>
+)}

@@ -1,0 +1,49 @@
+---
+problem: L5-P01
+check:
+  - {key: T_Z3, value: 1.94, tolerance: 0.05, mode: rel, note: "Martin & Moyce 1952 table 1, a = 4 1/2 in, mean (T normalised to 0.80 at Z = 1.44)"}
+  - {key: T_Z4, value: 2.46, tolerance: 0.05, mode: rel, note: "Martin & Moyce 1952 table 1, a = 4 1/2 in, mean; linear between Z = 3.89 (2.38) and 4.56 (2.85)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is table 1 of Martin & Moyce (1952), Part IV: the square column (n² = 1), two column sizes (a = 2¼ in and 4½ in), each the mean of several repeated runs. The paper states that the start of motion could not be recorded, so its times are normalised to T = 0.80 at Z = 1.44. The graded values use the larger column. The paper's T at Z = 4 is not tabulated: it is interpolated linearly between Z = 3.89 and Z = 4.56.
+
+</div>
+
+## Experimental data
+
+<CsvTable src="L5/P01-dam-break/data/martin_moyce_table1.csv" headers={['Z', 'T, a = 2¼ in', 'T, a = 4½ in']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): interFoam (VOF with interface compression), 20, 40 and 80 cells per column width, maxCo 0.25. Front = the α = 0.5 point along the first cell row above the floor, from fields written every 0.002 s (`tools/plot_l5p01.py`).
+
+<CsvTable src="L5/P01-dam-break/data/run_esi-v2412.csv" headers={['Run', 'Cells per a', 'T at Z = 3 (raw)', 'Time shift', 'T at Z = 3', 'T at Z = 4', 'T at Z = 5', 'Front speed dZ/dT']} />
+
+What the numbers say:
+
+- **The runs agree with the larger column within 3 %** (T at Z = 3: 1.889 against 1.94; at Z = 4: 2.479 against 2.46), and the three meshes agree with each other within 1 %. The 40 and 80 cells per a results are the same to three digits, so the remaining difference is not a mesh error.
+- **The time shift is 0.14 in T** (about 11 ms). The raw runs (Fig. L5P01-3) lead the experiment by that much. The experiment's time origin is a normalisation, not the instant of release, so only the shifted comparison is meaningful.
+- **The smaller column is slower** than both the runs and the larger column beyond Z ≈ 3 (front speed 1.40 against 1.65–1.72). The paper itself warns that its results scale only if viscosity and surface tension do not matter much; at 57 mm they likely matter more (and so might the release of the diaphragm). The simulation of the 57 mm column, with real water properties, follows the larger column, so a 2D laminar model with a clean no-slip floor does not capture the difference. This is why the grading uses the larger column and a 5 % band.
+- **The front speed** of the runs, 1.7 in Z per unit T, is below the value 2 of the classic shallow-water dam-break solution (Ritter: front speed 2√(g a)), as expected from friction and the vertical acceleration of the collapsing column.
+
+<Figure src="L5/P01-dam-break/fig/l5p01-front-shifted.svg" alt="Front position Z against T. The three interFoam curves nearly coincide and pass through the open squares of the 4½ in experiment from Z = 1.2 to 5.5. The filled circles of the 2¼ in experiment agree up to Z = 3, then fall behind, reaching Z = 5 at T = 3.32 while the runs reach it near T = 3.06." caption="Fig. L5P01-1. Front position, runs shifted in time like the experiment (T = 0.80 at Z = 1.44)." />
+
+<Figure src="L5/P01-dam-break/fig/l5p01-surface.svg" alt="Free surface at T = 0, 1, 2 and 3 on the finest mesh: the square column collapses into a thin layer; the front reaches about x = 1.8a at T = 1, 3.4a at T = 2 and 5.1a at T = 3, while the water at the wall drops from a to about 0.37a." caption="Fig. L5P01-2. Free surface (α = 0.5) on the finest mesh, drawn to scale." />
+
+<Figure src="L5/P01-dam-break/fig/l5p01-front-raw.svg" alt="The same comparison without the time shift: the interFoam curves lie about 0.14 to the left of the experimental points throughout." caption="Fig. L5P01-3. Runs without the time shift (t = 0 at release)." />
+
+<div class="passbox">
+
+### Why this pass band
+
+In table 1 the repeated runs at a point such as Z = 3.89 scatter by about ±2 % (2.32 to 2.42 for the larger column), and the time normalisation adds its own uncertainty. A 5 % band covers that and still catches real errors: no time shift (about 10 % at Z = 3), the wrong column height, or gravity or density entered wrongly.
+
+</div>
+
+## Sources
+
+1. J. C. Martin, W. J. Moyce (1952), Part IV. An experimental study of the collapse of liquid columns on a rigid horizontal plane, *Phil. Trans. R. Soc. Lond. A* 244:312–324, [doi:10.1098/rsta.1952.0006](https://doi.org/10.1098/rsta.1952.0006), table 1 (opened 2026-12-09; values read from the printed table).

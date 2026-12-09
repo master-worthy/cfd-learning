@@ -1,0 +1,100 @@
+---
+problem: L6-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact solution
+
+<TryFirst title="Derive the wall concentration along the channel, then reveal">
+
+- Steady species equation with uniform velocity: U ∂c/∂x = D(∂²c/∂x² + ∂²c/∂y²), with ∂c/∂y = 0 on both walls.
+- Separate variables: c = 1/2 + Σ aₙ cos(nπy/H) e^(−kₙx). The cosines satisfy the wall conditions; the inlet step fixes aₙ = 2 sin(nπ/2)/(nπ), so only odd n appear (a₁ = 2/π).
+- Each mode must satisfy the equation: D kₙ² + U kₙ − D(nπ/H)² = 0. If axial diffusion is ignored, kₙ = D(nπ/H)²/U. Including it changes k₁ by only (π/Pe)², about 0.1 %.
+- Far downstream only the first mode is left: c_wall − 1/2 ≈ (2/π) e^(−π²x/(Pe H)). Setting this to 0.01 gives x ≈ (Pe H/π²) ln(200/π) = 42.1 m.
+
+</TryFirst>
+
+### Mesh and scheme
+
+<TryFirst title="Will a first-order upwind scheme do on a 20-cell mesh? Reveal">
+
+- Cell Péclet number UΔx/D: with Δx = 0.1 m it is 10. Central differencing for convection then oscillates; first-order upwind does not oscillate but adds numerical diffusion of about UΔx/2 = 0.05 m²/s, five times the physical D, along the flow.
+- A bounded second-order scheme (linearUpwind in OpenFOAM, Second Order Upwind in Fluent) avoids both. The reference runs use it.
+- Cross-stream resolution matters most here: the mixing layer starts infinitely thin at the inlet edge, so the first few metres need fine cells across the channel.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `mixing_channel_1000x40.msh` (zones **inlet**, **outlet**, **top**, **bottom**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Models › Species | Species Transport | **on**, mixture with two species (A and carrier) | | check |
+| Materials › Mixture › Mass Diffusivity | constant-dilute-appx, … | **constant-dilute-appx, 0.01 m²/s** | One binary coefficient for a dilute species. | check |
+| Models › Viscous | Inviscid / Laminar | **Inviscid** | Gives plug flow with slip walls, as in the problem. | check |
+| inlet | Velocity Inlet | **1 m/s; species mass fraction by expression: if y < 0.5 then 1 else 0** | Or split the inlet into two zones in the mesher. | check |
+| top, bottom | Wall | **wall** (zero diffusive flux is the default species condition) | | check |
+| Methods › Species | First / Second Order Upwind | **Second Order Upwind** | See the pre-analysis. | check |
+| Results | XY plot of mass fraction on bottom | **export along x** | Read x = 5 and 10 m and the 0.51 crossing. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `mixing`, 1000 × 40 cells:
+
+| File | Content |
+|---|---|
+| `0/U` | uniform (1 0 0), inlet fixedValue, walls `slip` (held fixed: scalarTransportFoam does not solve for U) |
+| `0/T` | the mass fraction of A (scalarTransportFoam always calls its scalar T); walls zeroGradient (no flux) |
+| `system/setExprBoundaryFieldsDict` | inlet value `(pos().y() < 0.5) ? 1 : 0` |
+| `constant/transportProperties` | `DT 0.01;` (D) |
+| `system/controlDict` | steady iterations to residual 10⁻¹⁰ (about 25), face sample on the lower wall |
+
+```sh
+./Allrun        # blockMesh, setExprBoundaryFields, scalarTransportFoam; wall values in postProcessing/wallLine
+```
+
+`tools/run_l6p01.sh` runs the three meshes in about a minute.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| ν entered instead of D | Mixing length off by the Schmidt number | Check which property the panel asks for |
+| First-order upwind on a coarse mesh | Wall values reach 0.5 too early | Second-order bounded scheme, or refine |
+| Odd number of cells across the channel | The inlet step falls inside a cell; the inlet profile is smeared by half a cell | Even cell count, or a face line at y = 0.5 |
+| No-slip walls (laminar flow) | A different, slower-mixing problem near the walls: the exact solution no longer applies | Slip walls for this problem; Poiseuille flow is a what-if |
+
+**What-if experiments** (predict first, then run):
+
+1. Halve D. How does the mixing length change? (The pre-analysis says it doubles.)
+2. Use a parabolic (Poiseuille) velocity profile with the same mean. Does the wall mix faster or slower, and why?
+3. Put the species stream in the middle third of the inlet instead of the lower half. Which Fourier mode decays last now?
+
+## References
+
+1. Derivation above; script `tools/l6p01_exact.py`.
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

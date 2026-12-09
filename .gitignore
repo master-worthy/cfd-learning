@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+__pycache__/
+*.pyc
+runs/
+cases/*/runs/
+cases/L5-P02/featflow/*.txt
+
+# Laptop run logs and in-progress result tables
+cases/*.log
+cases/runs_*.csv

@@ -1,0 +1,25 @@
+---
+// Shared pages and notes: /start/…, /learn/…, /methods/…, /resources/…, /about/…
+// Adding a page = adding a Markdown file in src/content/<folder>/. The sidebar updates itself.
+import { getCollection, render } from 'astro:content';
+import NoteLayout from '../../layouts/NoteLayout.astro';
+const SECTIONS: Record<string, { title: string; tab: string }> = {
+  start: { title: 'Start here', tab: 'practice' }, learn: { title: 'Learn', tab: 'learn' }, methods: { title: 'Methods', tab: 'methods' },
+  resources: { title: 'Resources', tab: 'resources' }, about: { title: 'About', tab: 'about' },
+};
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((p) => {
+    const [folder, ...rest] = p.id.split('/');
+    const slug = rest.join('/').replace(/(^|\/)index$/, '') || undefined;
+    return { params: { folder, slug }, props: { page: p, folder } };
+  });
+}
+const { page, folder } = Astro.props;
+const { Content, headings } = await render(page);
+const s = SECTIONS[folder];
+---
+<NoteLayout title={page.data.title} description={page.data.description} section={s.tab} folder={folder} sectionTitle={s.title}
+  current={page.id} headings={headings} topics={page.data.topics} draft={page.data.status === 'draft'}>
+  <Content />
+</NoteLayout>

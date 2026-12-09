@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar plane jet mixing (Bickley jet, two scalars) - CFD Learning (MWI), L6-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     simpleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         20000;      // stops earlier when the residual controls are met
+deltaT          1;
+
+writeControl    timeStep;
+writeInterval   20000;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    s1                  // passive scalar, Sc = 1
+    {
+        type            scalarTransport;
+        libs            (solverFunctionObjects);
+        field           s1;
+        D               0.01;
+        resetOnStartUp  false;
+        writeControl    writeTime;      // otherwise the field is written every iteration
+    }
+    s2                  // passive scalar, Sc = 2
+    {
+        $s1;
+        field           s2;
+        D               0.005;
+    }
+}
+
+// ************************************************************************* //

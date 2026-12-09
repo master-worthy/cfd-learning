@@ -1,0 +1,3 @@
+# Outlet coefficient of variation, cell sizes 0.1 / 0.05 / 0.025 m, GCI after Celik et al. 2008 (no exact value)
+quantity,N1,N2,N4,observed_order,extrapolated,GCI_fine_percent
+outlet CoV,1.10614,1.12019,1.12266,2.51,1.12319,0.059

@@ -1,0 +1,101 @@
+---
+problem: L5-P03
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact solution
+
+<TryFirst title="Write the particle's equation of motion and solve it, then reveal">
+
+- Forces on the sphere (mass m = ρ_p πd³/6): weight m g, buoyancy −(ρ/ρ_p) m g, Stokes drag −3πμ d v.
+- m dv/dt = (1 − ρ/ρ_p) m g − 3πμ d v. Divide by m: dv/dt = (1 − ρ/ρ_p) g − v/τ, with τ = ρ_p d²/(18μ).
+- From rest: v(t) = v_t (1 − e^(−t/τ)), v_t = (1 − ρ/ρ_p) g τ.
+- Numbers: τ = 2500 × (10⁻⁵)² / (18 × 10⁻³) = 1.389×10⁻⁵ s; v_t = 0.6 × 9.81 × 1.389×10⁻⁵ = 8.175×10⁻⁵ m/s (about 0.3 m per hour).
+- Check Stokes flow: Re_p = ρ v_t d/μ = 8×10⁻⁴ ≪ 1. Valid.
+
+</TryFirst>
+
+### Time step
+
+<TryFirst title="Pick the particle time step, then reveal">
+
+- The only time scale is τ ≈ 14 µs. The particle reaches terminal velocity within about 5τ = 70 µs.
+- To resolve the acceleration, Δt ≲ τ/10 ≈ 1 µs. For the terminal velocity alone any Δt works with a scheme that handles stiff drag, but a scheme that is only stable for Δt < 2τ (explicit Euler) will oscillate or diverge with larger steps.
+- In a real flow simulation the fluid time step is usually far larger than τ for small particles. That is why particle solvers sub-step, or integrate the drag term analytically.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `box_1mm_10x10.msh` (any small domain of still water). Solve nothing for the water (initialise it at rest), then track one particle.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Gravity | | **on, Y = −9.81** | | check |
+| Materials › water | ρ, μ | **1000, 0.001** | | check |
+| Models › Discrete Phase | Interaction with Continuous Phase | **off** (one-way coupling) | The particle must not disturb the water. | check |
+| Discrete Phase › Tracking › Max. Number of Steps, Step Length Factor | | **small length scale, many steps** | The particle moves less than a micrometre per microsecond; set the tracking length scale accordingly. | check |
+| Discrete Phase › Physical Models › Drag Law | spherical, … | **spherical** | Reduces to Stokes drag at this Re. | check |
+| Injections › Type | single | **single, inert, diameter 1e-5 m, velocity 0, density 2500** | | check |
+| Unsteady particle tracking | on/off | **on, particle time step 1e-6 s** | To see the acceleration; steady tracking gives the trajectory only. | check |
+| Results › Particle Tracks › Report | velocity vs time | **export the particle velocity** | | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `settling`: a one-cell 1 mm box of still water and one parcel.
+
+| File | Content |
+|---|---|
+| `constant/transportProperties` | `rhoInf 1000; nu 1e-06;` (water) |
+| `constant/kinematicCloudProperties` | `coupled false;` `rho0 2500;` forces `sphereDrag; gravity;` (gravity includes buoyancy); `manualInjection`, `nParticle 1`, diameter `1e-5`, `U0 (0 0 0)`; integration scheme `analytical` |
+| `constant/kinematicCloudPositions` | one position, the box centre |
+| `system/controlDict` | `deltaT 1e-6; endTime 1e-4;` write every step |
+
+```sh
+./Allrun        # blockMesh, icoUncoupledKinematicParcelFoam; particle velocity in <time>/lagrangian/kinematicCloud/U
+```
+
+`tools/run_l5p03.sh` runs both integration schemes with Δt = 1, 2, 5, 10 and 20 µs in a few seconds and writes the velocity histories.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Radius entered as diameter | v_t four times too large | Check what the injection asks for |
+| Buoyancy left out | v_t 67 % too large | Use a gravity model that includes (1 − ρ/ρ_p), or add a buoyancy force |
+| Particle time step much larger than τ | Acceleration not resolved; with explicit integration, oscillation | Δt ≲ τ/10, or an analytical/implicit drag integration |
+| Comparing t = 0 with the injection step | Transient shifted by one step (see the Answer key) | Check when the particle actually starts |
+| Two-way coupling on | The particle pushes the water; tiny here, but it changes the problem | One-way coupling for this test |
+
+**What-if experiments** (predict first, then run):
+
+1. d = 100 µm. What are Re_p and v_t now, and how far is the result from Stokes? (Hint: Re_p approaches 1 and the drag-law correction exceeds 10 %.)
+2. Add the virtual-mass force (`virtualMass` in OpenFOAM). How does τ change? (Effective mass m + ½ ρ V.)
+3. Release the particle in a uniform upward flow of exactly v_t. What should it do?
+
+## References
+
+1. Derivation above.

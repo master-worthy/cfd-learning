@@ -1,0 +1,52 @@
+---
+problem: L4-P02
+check:
+  - {key: p_star, value: 0.30313, tolerance: 0.01, mode: rel, note: "Exact Riemann solution (tools/sod_exact.py)"}
+  - {key: u_star, value: 0.92745, tolerance: 0.01, mode: rel, note: "Exact Riemann solution (tools/sod_exact.py)"}
+  - {key: x_shock, value: 0.85043, tolerance: 0.005, mode: abs, note: "x = 0.5 + 1.75216 × 0.2"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact solution of the Riemann problem for the Euler equations, computed with `tools/sod_exact.py`. The script solves for the star pressure by Newton iteration and then applies the shock and rarefaction relations; the method is on the Solution tab. The values are the well-known Sod numbers, so any textbook implementation will reproduce them.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L4/P02-sod-shock-tube/data/exact_values.csv" headers={['Quantity', 'Value', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), rhoCentralFoam (Kurganov–Tadmor central scheme, vanLeer reconstruction, explicit Euler time stepping, maxCo 0.1). All values at t = 0.2.
+
+<CsvTable src="L4/P02-sod-shock-tube/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'Scheme', 'p*', 'u*', 'Shock x', 'Contact x', 'L1 error of ρ']} />
+
+What the numbers say:
+
+- **The plateaus are right on every mesh.** p* and u* are within 0.2 % even on 100 cells and within 0.01 % on 800. Conservation fixes them, whatever the resolution.
+- **The shock is in the right place** to within one cell on every mesh (0.0016 on 100 cells, 0.0002 on 800). Its speed comes from the Rankine–Hugoniot relations, which a conservative scheme satisfies automatically.
+- **Convergence is slower than second order.** The L1 error of ρ falls by 2.0, 1.8 and 1.7 per halving of Δx (order 1.0, 0.8, 0.8). Near discontinuities every scheme drops to first order or worse, and the contact, which nothing sharpens, smears the most. The design order of a scheme only shows on smooth solutions.
+- **First order on 400 cells is worse than second order on 100 cells** (L1 = 0.0083 against 0.0056): the contact and the fan corners are smeared over many cells (Fig. L4P02-1).
+- **Courant number matters, even below 1.** With maxCo = 0.2 on 800 cells the velocity behind the shock oscillates by up to ±5 % (Fig. L4P02-3) and the L1 error doubles, although the run is stable. For this scheme with explicit Euler time stepping, maxCo 0.1 gives clean profiles.
+
+<Figure src="L4/P02-sod-shock-tube/fig/l4p02-profiles.svg" alt="Four panels of density, velocity, pressure and internal energy against x at t = 0.2: the exact solution shows a rarefaction fan from x 0.26 to 0.49, a contact at 0.69 and a shock at 0.85; the 400-cell second-order result follows it closely with a slightly rounded contact; the first-order result smears the contact over about 0.05 and rounds all corners." caption="Fig. L4P02-1. Solution at t = 0.2 against the exact solution. The contact (a jump in ρ and e but not in p or u) is the hardest feature to keep sharp." />
+
+<Figure src="L4/P02-sod-shock-tube/fig/l4p02-l1error.svg" alt="Log-log plot of the L1 density error against cell size: the second-order points fall from 0.0056 at 1/100 to 0.0009 at 1/800, slightly flatter than a slope-1 guide line; the first-order point at 1/400 lies above the 1/100 second-order point; the maxCo 0.2 point at 1/800 is twice the maxCo 0.1 value." caption="Fig. L4P02-2. L1 error of density against cell size." />
+
+<Figure src="L4/P02-sod-shock-tube/fig/l4p02-courant.svg" alt="Velocity between x 0.66 and 0.9 on 800 cells: with maxCo 0.1 the plateau at 0.927 has ripples below 0.3 percent; with maxCo 0.2 it oscillates between about 0.88 and 0.97, growing towards the shock." caption="Fig. L4P02-3. Same mesh, same scheme, different time step: the oscillations come from the time integration, not the mesh." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The plateau values are fixed by conservation and are within 0.2 % on any reasonable mesh, so 1 % catches only a wrong set-up (γ = 5/3 instead of 1.4, for example, lowers p* by 3 % and u* by 9 %; computed with the same script). The shock-position band is two cells of a 400-cell mesh: a non-conservative scheme puts the shock several cells off.
+
+</div>
+
+## Sources
+
+1. Exact solution: `tools/sod_exact.py` (this site), method on the Solution tab.
+2. G. A. Sod (1978), A survey of several finite difference methods for systems of nonlinear hyperbolic conservation laws, *J. Comput. Phys.* 27:1–31, [doi:10.1016/0021-9991(78)90023-2](https://doi.org/10.1016/0021-9991(78)90023-2) (origin of the test case; not opened, the initial data are the standard ones).

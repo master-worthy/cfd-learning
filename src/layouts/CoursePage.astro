@@ -1,0 +1,18 @@
+---
+// Course page: left sidebar (slot "sidebar"), main column, right "On this page" TOC.
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import type { MarkdownHeading } from 'astro';
+interface Props { title: string; description?: string; section: string; headings?: MarkdownHeading[] }
+const { title, description, section, headings = [] } = Astro.props;
+const hasToc = headings.filter((h) => h.depth <= 3).length > 2;
+---
+<BaseLayout title={title} description={description} section={section}>
+  <div class={`course ${hasToc ? '' : 'no-toc'}`}>
+    <slot name="sidebar" />
+    <main id="content" class="course-main" data-pagefind-body>
+      <slot />
+    </main>
+    {hasToc && <Toc headings={headings} />}
+  </div>
+</BaseLayout>

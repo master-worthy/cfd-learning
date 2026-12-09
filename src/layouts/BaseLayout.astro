@@ -1,0 +1,35 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import TopBar from '../components/TopBar.astro';
+import Footer from '../components/Footer.astro';
+import { url } from '../lib/url';
+
+interface Props { title: string; description?: string; section?: string; noindex?: boolean }
+const { title, description = 'CFD Learning by MWI: Fluent and OpenFOAM practice problems with published answer keys and reasoned solutions.', section = '', noindex = false } = Astro.props;
+const fullTitle = title === 'CFD Learning' ? 'CFD Learning · MWI' : `${title} · CFD Learning`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta name="generator" content={Astro.generator} />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <TopBar section={section} />
+  <slot />
+  <Footer />
+  <script>
+    import '../scripts/enhance';
+  </script>
+</body>
+</html>

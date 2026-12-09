@@ -1,0 +1,56 @@
+---
+problem: L3-P03
+check:
+  - {key: U_mid, value: 88.9328, tolerance: 0.01, mode: rel, note: "Exact fully developed value: 1/U = 2H/(3k) + t/k_w"}
+  - {key: theta_mid, value: 0.505929, tolerance: 0.01, mode: rel, note: "Exact fully developed value: theta = 1 - U H/(3k)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+In the middle of a balanced counterflow exchanger every temperature falls at the same rate along x, so the wall heat flux is the same everywhere there and each layer's temperature profile across y is fixed. For plug flow heated through one side, the bulk-to-wall temperature difference is exactly qH/(3k). The three resistances add in series (derivation on the Solution tab, values from `tools/l3p03_exact.py`).
+
+</div>
+
+## Exact values
+
+<CsvTable src="L3/P03-counterflow-exchanger/data/exact_values.csv" headers={['Quantity', 'Value', 'Unit']} />
+
+Each water layer has 42 times the resistance of the steel wall: 98.8 % of the temperature drop between the two bulk temperatures is in the water. A thinner or more conductive wall would change U by less than 1.2 %.
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09): chtMultiRegionSimpleFoam with three regions (`fluidA`, `solid`, `fluidB`) split from one blockMesh, coupled walls `compressible::turbulentTemperatureCoupledBaffleMixed`, plug flow kept fixed with `frozenFlow yes` (only the energy equation is solved), `bounded Gauss linearUpwind` for the enthalpy. Middle values are taken at x = 0.5 m: q from the straight-line temperature profile in the steel, bulk temperatures as the averages across each channel.
+
+<CsvTable src="L3/P03-counterflow-exchanger/data/run_esi-v2412.csv" headers={['Run', 'Cells', 'U middle', 'Error %', 'θ middle', 'Error %', 'q middle (W/m²)', 'T out A (K)', 'T out B (K)', 'ε', 'ε vs ideal %', 'Iteration change']} />
+
+<CsvTable src="L3/P03-counterflow-exchanger/data/gci_esi-v2412.csv" headers={['Quantity', 'Finest', 'Extrapolated', 'Observed order', 'GCI fine %', 'Exact or ideal']} />
+
+What the numbers say:
+
+- **U converges to the exact value at second order:** errors −0.49 %, −0.12 %, −0.03 % on the three meshes (observed order 1.99). Richardson extrapolation gives 88.934 W/(m² K), 0.002 % from the exact 88.933.
+- **θ is right on every mesh** (within 0.006 %): the parabola-plus-line profile is captured even on 10 cells across each channel (Fig. L3P03-3).
+- **The effectiveness is 1.6 % higher than ε-NTU predicts:** 0.7011 against 0.6898. The ε-NTU formula assumes U is the same along the whole exchanger. Near each inlet the incoming water has a uniform temperature, so the temperature gradient at the wall is steep and the local U is higher: 133 W/(m² K) at x = 12 mm, 104 at 50 mm, within about 0.5 % of the fully developed value from 0.2 m on (Fig. L3P03-2). That entrance effect is real physics, not a numerical error: the mesh study changes ε by less than 0.1 %.
+- **Energy balance:** stream A gives up 40 × (350 − 314.95) = 1 402 W per metre of depth, and stream B gains the same to 4 significant figures.
+- **Convergence:** results at half and full iteration count agree to better than 10⁻⁷.
+
+<Figure src="L3/P03-counterflow-exchanger/fig/l3p03-bulk.svg" alt="Bulk temperatures along the exchanger: the hot stream falls from 350 K at x = 0 to 315 K at x = 1 m, the cold stream rises from 300 K at x = 1 m to 335 K at x = 0. In the middle both are straight parallel lines 15 K apart; the wall surface temperature on the hot side lies roughly halfway between them, bending towards each inlet temperature near the ends." caption="Fig. L3P03-1. Bulk temperatures and the hot-side wall temperature along the exchanger (N = 4)." />
+
+<Figure src="L3/P03-counterflow-exchanger/fig/l3p03-local-U.svg" alt="Local overall coefficient along the exchanger for three meshes: about 240 W/(m² K) at each end, falling quickly to the exact fully developed value 88.93 by about x = 0.2 m and rising again in the last 0.2 m. The three meshes lie on top of each other." caption="Fig. L3P03-2. Local U = q / (T_bA − T_bB): high near both inlets, exact in the middle." />
+
+<Figure src="L3/P03-counterflow-exchanger/fig/l3p03-profile.svg" alt="Temperature across the three layers at x = 0.5 m: a downward parabola in the hot stream from 336 K at the outer wall to 325 K at the steel, a small straight drop of 0.2 K across the steel, and a parabola in the cold stream down to 314 K at its outer wall. The exact parabola drawn with the same flux lies on the computed curve." caption="Fig. L3P03-3. Temperature across the exchanger at x = 0.5 m (N = 4)." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+U and θ have exact values, and the coarsest reference mesh (10 cells across each channel) is already within 0.5 %. A 1 % band leaves room for other meshes and codes but fails the usual set-up errors: a wall that is not coupled (no heat crosses), the wrong conductivity in the solid or the water, or the cold stream entering at the wrong end (parallel flow has no fully developed middle with a uniform flux). The effectiveness is not graded because the entrance effect has no exact value here; ε-NTU is an approximation that neglects it.
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab, `tools/l3p03_exact.py` (this site).
+2. The ε-NTU relation for balanced counterflow, ε = NTU/(1 + NTU), is standard heat-exchanger theory; it is derived on the Solution tab rather than quoted.
+3. GCI: I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953), as in `tools/gci_celik2008.py`.

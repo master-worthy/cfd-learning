@@ -1,0 +1,6 @@
+# twoPhaseEulerFoam (OpenFOAM ESI v2412), Wen-Yu drag, 1D column; alpha_d = mean solid fraction for 0.1 < y < 0.25 m at the end of the run (30 s; N4 15 s); spread = max - min there; bed height where alpha_d falls to half the bed value; dp = p_in - p_out - rho_c g (0.6 m) averaged over the last 5 s; rise speed = slope of the bed height for 1 < t < 4 s; t99 = first written time (every 0.5 s) within 1 % of the final expansion
+run,cells,alpha_d,alpha_d_err_pct,spread,alpha_d_inlet_cell,dp_bed,dp_err_pct,H_bed,H_err_pct,rise_speed,t99_s,solid_volume
+exact,,0.343341,0,0,0.343341,1764.96,0,0.3495,0,0.03273,4.57,0.1200
+N1,60,0.342989,-0.103,0.00084,0.33572,1765.19,0.013,0.3507,0.35,0.03270,5.0,0.120000
+N2,120,0.343318,-0.007,0.00007,0.33866,1765.05,0.005,0.3499,0.13,0.03261,5.0,0.120000
+N4,240,0.343315,-0.008,0.00005,0.34041,1765.00,0.002,0.3497,0.06,0.03276,5.0,0.120000

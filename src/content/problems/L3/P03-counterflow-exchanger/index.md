@@ -1,0 +1,79 @@
+---
+type: problem
+id: L3-P03
+title: Counterflow heat exchanger (conjugate heat transfer)
+level: 3
+domain: [thermal, fluid]
+physics: [conjugate heat transfer, steady, laminar, plug flow, multi-region]
+competencies: [C4, C5, C6]
+topics: [conjugate heat transfer, overall heat transfer coefficient, thermal resistance, effectiveness, NTU, counterflow, solid zone, coupled wall, entrance effect, multi-region mesh]
+time: 3 h
+difficulty: 2
+tracks: [C, S]
+source: {name: "Exact fully developed relations (thermal resistances in series), derived on the Solution tab and computed by tools/l3p03_exact.py. The epsilon-NTU formula is used only as a comparison, not as the answer"}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+notes:
+  answer: "Exact solution derived on the page (script included). Redefined from the plan's concentric-tube version so the answer is exact; reversible, see DECISIONS.md."
+  fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
+  fluent_script: "Fluent batch run on the owner's PC pending."
+  esi: "chtMultiRegionSimpleFoam, 4 meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
+  foundation: "Not prepared yet."
+fluent_student_ok: true
+added: 2026-12-09
+downloads:
+  - {file: L3P03_fluent_meshes.zip, label: "Exchanger 1 m × 22 mm, 2 400 and 9 600 cells; cell zones fluidA, solid, fluidB; coupled walls fluidA_to_solid and solid_to_fluidB", tracks: [C, S], type: Fluent .msh}
+  - {file: L3P03_openfoam_ESI.zip, label: "Exchanger case, openfoam.com syntax (chtMultiRegionSimpleFoam, three regions, frozen plug flow)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L3P03_reference_data.zip, label: "Exact values, run results for every mesh, GCI table, the exact-solution and GCI scripts", tracks: [all], type: CSV / Python}
+check:
+  - {key: U_mid, label: "Overall heat transfer coefficient U in the middle of the exchanger (W/(m² K))"}
+  - {key: theta_mid, label: "Wall-surface temperature ratio θ on the hot side, middle of the exchanger (–)"}
+related: [L3-P01, L1-P03]
+---
+
+<div class="q-grid">
+<div>
+
+**Problem.** Hot water flows through a flat channel. Cold water flows the other way through an identical channel beside it, separated by a thin steel wall. The outer walls are insulated. How well does heat cross from one stream to the other, and how much of the possible temperature change does each stream get?
+
+To keep the answer exact, the water moves as plug flow: the same speed everywhere across each channel (think of slip walls). The heat still has to conduct across the water to reach the wall, and that is where most of the resistance lies.
+
+## Given data
+
+| Item | Value | Unit |
+|---|---|---|
+| Length L | 1 | m |
+| Channel height H (each) | 10 | mm |
+| Wall thickness t | 2 | mm |
+| Wall conductivity k<sub>w</sub> (steel) | 15 | W/(m K) |
+| Water: ρ, c<sub>p</sub>, k | 1000, 4000, 0.6 | kg/m³, J/(kg K), W/(m K) |
+| Velocity (plug flow), both streams | 1 | mm/s |
+| Hot inlet (stream A, at x = 0) | 350 | K |
+| Cold inlet (stream B, at x = L) | 300 | K |
+| Outer walls | adiabatic | – |
+
+Treat it as 2D (per metre of depth).
+
+## Deliverables
+
+1. The overall heat transfer coefficient U in the middle of the exchanger, from the computed wall heat flux and the two bulk temperatures.
+2. The temperature of the wall surface on the hot side, as the ratio θ = (T<sub>wall,A</sub> − T<sub>b,B</sub>) / (T<sub>b,A</sub> − T<sub>b,B</sub>), at the same place.
+3. The outlet temperatures and the effectiveness ε. Compare with the ε-NTU formula and explain the difference.
+
+</div>
+<div class="q-aside">
+
+<div class="passbox">
+
+### Pass criteria
+
+- **U in the middle:** within 1 %.
+- **θ in the middle:** within 1 %.
+
+Why: both have exact values in the fully developed middle part of the exchanger. The effectiveness is not graded; see the Answer key.
+
+</div>
+
+<p class="muted" style="font-size:13px">Bulk temperature: with plug flow it is simply the average temperature across the channel.</p>
+
+</div>
+</div>

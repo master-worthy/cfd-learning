@@ -1,0 +1,105 @@
+---
+problem: L4-P05
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact answer
+
+<TryFirst title="Why does the exact solution not change when the mesh rotates? Reveal">
+
+- The mesh is only a way of storing the solution. The fluid does not know whether the cells move; the boundary conditions (inner wall at Ω R₁, outer wall at rest) are the same.
+- So the steady solution is still u<sub>θ</sub> = A r + B/r with A = −1/3 s⁻¹, B = 1/3 m²/s; the torque per metre is 4πμΩR₁²R₂²/(R₂² − R₁²) = π/15 = 0.20944 N·m/m.
+- What can go wrong is numerical: interpolation across a non-conformal interface, the mesh-flux (space conservation) terms of the moving cells, and the wall velocity of a moving wall.
+
+</TryFirst>
+
+### Time step
+
+<TryFirst title="How fast does the flow reach steady state, and what time step is reasonable? Reveal">
+
+- Diffusion time across the gap: (R₂ − R₁)²/ν = 0.25/0.05 = 5 s. The slowest transient decays roughly like exp(−ν(π/(R₂ − R₁))² t) = exp(−2t): after 10 s it is gone.
+- The interface moves at Ω × 0.75 = 0.75 m/s. With Δt = 0.01 s it moves 7.5 mm per step, about a third of a cell at N1 (24 cells per quarter at r = 0.75 m are 49 mm long). Halve Δt with each mesh refinement.
+
+</TryFirst>
+
+### Interface checks
+
+<TryFirst title="What would show that the interface is working? Reveal">
+
+- Mass: the flux leaving one side equals the flux entering the other; with a pure rotation it is zero in total, but the local fluxes must match.
+- The weights of the AMI (the fraction of each face covered by the other side) should sum to 1 on every face; OpenFOAM prints their minimum and maximum each step.
+- The torque must become steady and stay steady while the cells slide.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `sliding_couette_N1_2160cells.msh` (the OpenFOAM N1 mesh: inner ring 0.5–0.75 m with 96 cells round, outer ring 0.75–1 m with 120, 10 cells across each). Cell zones **rotor** and **stator**; walls **inner** and **outer**; the two r = 0.75 m boundaries are interface zones **AMI1** (rotor side) and **AMI2** (stator side).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Transient | **Transient** | | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 5. | check |
+| Materials | fluid | **ρ = 1 kg/m³, μ = 0.05 kg/(m s)** | | check |
+| Cell Zone Conditions › rotor | Mesh Motion | **on, rotation about z at 1 rad/s** | Sliding mesh. Frame Motion (MRF) would be the steady alternative. | check |
+| Mesh Interfaces | interface pair | **create from AMI1 and AMI2** | Non-conformal interface. | check |
+| inner wall | Wall › Moving Wall | **Relative to Adjacent Cell Zone, speed 0** | Moves with the rotating zone. | check |
+| outer wall | Wall | **Stationary** | | check |
+| Run Calculation | Time Step | **0.005 s, 2000 steps** | | check |
+| Report Definitions | Moment on the inner wall about z | **every 10 steps** | Per metre of depth in 2D. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `slidingCouette`, two rings of four blocks each:
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | inner ring blocks in cellZone `rotor`, outer ring in `stator`; separate vertices at r = 0.75; patches `AMI1`, `AMI2` of type `cyclicAMI` (`transform noOrdering`) |
+| `constant/dynamicMeshDict` | `dynamicMotionSolverFvMesh`, `solidBody`, cellZone `rotor`, `rotatingMotion` with omega 1 |
+| `0/U` | inner wall `movingWallVelocity` (velocity of the moving mesh), outer `noSlip`, AMI patches `cyclicAMI` |
+| `system/fvSolution` | `correctPhi yes`, `pcorr` solver; `pRefPoint` (closed domain) |
+| `system/controlDict` | pimpleFoam, Δt 0.01 s, end 10 s; `forces` on `inner` every 10 steps |
+
+```sh
+./Allrun    # blockMesh, checkMesh, pimpleFoam; torque in postProcessing/torque/0/moment.dat (per 0.1 m depth)
+```
+
+`tools/run_l4p05.sh` runs all five variants on the Answer key tab (the N4 run takes about 40 minutes on one core).
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Inner wall set as a stationary wall in the rotating zone | It moves with the zone in some codes and not in others; torque wrong or zero | Wall velocity relative to the adjacent zone = 0 (Fluent) / movingWallVelocity (OpenFOAM) |
+| Interface patches not paired, or the rings overlap or leave a gap | Mass imbalance, AMI weights far from 1, torque that oscillates | Exact same radius on both sides; check the weights |
+| Time step too large for the interface motion | Wiggles in the torque | The interface should move a fraction of a cell per step |
+| Torque read before steady state | Too high (spin-up) | Run 10 s; check that the torque has stopped changing |
+
+**What-if experiments** (predict first, then run):
+
+1. Rotate the outer ring instead (outer wall at rest relative to the ground). What changes in the set-up, and in the answer?
+2. Replace the sliding mesh by a moving reference frame (MRF) in the inner ring, steady. Same torque?
+3. Make the cell counts 24 and 25 per quarter. Does the interface error grow?

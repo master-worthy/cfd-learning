@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProblemLayout from '../../../layouts/ProblemLayout.astro';
+import { getProblems } from '../../../lib/problems';
+import { slugOf, problemUrl } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const probs = await getProblems();
+  const keys = await getCollection('answerKeys');
+  const sols = await getCollection('solutions');
+  return keys.flatMap((k) => {
+    const p = probs.find((x) => x.data.id === k.data.problem);
+    if (!p) return [];
+    return [{ params: { slug: slugOf(p.data.id) }, props: { p, k, hasSolution: sols.some((s) => s.data.problem === p.data.id) } }];
+  });
+}
+const { p, k, hasSolution } = Astro.props;
+const { Content, headings } = await render(k);
+---
+<ProblemLayout p={p} tab="answer-key" hasKey={true} hasSolution={hasSolution} headings={headings}>
+  <article class="prose answer-key"><Content /></article>
+  {hasSolution && <p><a class="btn btn-primary" href={problemUrl(p.data.id, 'solution')}>Open the step-by-step solution</a></p>}
+</ProblemLayout>

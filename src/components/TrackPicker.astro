@@ -1,0 +1,11 @@
+---
+import { trackInfo } from '../lib/problems';
+interface Props { id: string; tracks: string[] }
+const { id, tracks } = Astro.props;
+const notes = Object.fromEntries(tracks.map((t) => [t, `Track ${trackInfo[t].name}: start from ${trackInfo[t].from}; practise ${trackInfo[t].practises}.`]));
+---
+<div class="trackpicker" data-problem={id} data-notes={JSON.stringify(notes)} role="group" aria-label="Choose a track">
+  <span class="muted" style="font-size:14px">Your track:</span>
+  {tracks.map((t) => <button type="button" data-track={t} aria-pressed="false">{trackInfo[t].name}</button>)}
+</div>
+<p class="track-note" aria-live="polite"></p>

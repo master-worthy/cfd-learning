@@ -1,0 +1,105 @@
+---
+problem: L6-P02
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The mass balance
+
+<TryFirst title="Find the outlet average without solving anything, then reveal">
+
+- Per metre of depth at constant density: main inflow 1 m/s × 1 m = 1 m²/s, branch inflow 1 m/s × 0.5 m = 0.5 m²/s, outflow 1.5 m²/s.
+- Species A enters only with the branch: 0.5 × 1 = 0.5. No A crosses the walls. At steady state it all leaves through the outlet.
+- So the flux-weighted (mixing-cup) average there is c̄ = ∫ u c dy / ∫ u dy = 0.5 / 1.5 = 1/3, whatever the mixing.
+- Diffusion across the outlet adds a term D ∂c/∂x to the flux. It is zero with a zero-gradient outlet condition, and small anyway (Pe = 1.5 × 1 / 0.002 = 750).
+
+</TryFirst>
+
+### Which average, and how mixed?
+
+<TryFirst title="Will the area-weighted average be higher or lower than 1/3? Reveal">
+
+- The branch fluid turns the corner and stays near the lower wall, where the no-slip velocity is small. Slow fluid occupies more area per unit of mass flow, so the area average over-weights it: higher than 1/3.
+- Mixing quality: compare the diffusion distance √(D x / U) over the 6 m to the outlet with the channel width. With D = 0.002, x = 6 and U ≈ 1.5 it is about 0.09 m, much less than 1 m: expect a thin mixing layer and an outlet that is far from uniform.
+- A coefficient of variation CoV = σ/c̄ (both flux-weighted) is a common single number for it: 0 when fully mixed, about 1.4 for the completely segregated 1/3–2/3 split.
+
+</TryFirst>
+
+### Two steps
+
+<TryFirst title="Why can you solve the flow first and the species afterwards? Reveal">
+
+- A is dilute: it changes neither the density nor the viscosity, so the flow does not depend on it (one-way coupling).
+- Solve the steady flow, freeze it, then solve one linear transport equation for A on the converged face fluxes. The face fluxes must be the solver's own (conservative) ones, not an interpolated velocity, or the outlet average will drift from 1/3.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `tjunction_0.05m.msh` (zones **inletMain**, **inletBranch**, **outlet**, **walls**), the mesh of the reference run with 0.05 m cells converted from OpenFOAM.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Models › Viscous | Laminar | **Laminar** | Re = 50. | check |
+| Models › Species | Species Transport | **on**, mixture of A and the carrier with equal properties | Dilute, passive. | check |
+| Materials › Mixture › Mass Diffusivity | constant-dilute-appx | **0.002 m²/s** | | check |
+| Materials › density, viscosity | constant | **1 kg/m³, 0.02 kg/(m s)** | Gives ν = 0.02 m²/s. | check |
+| inletMain, inletBranch | Velocity Inlet | **1 m/s normal; mass fraction 0 and 1** | | check |
+| outlet | Pressure Outlet | **0 Pa gauge** | | check |
+| Methods | Coupled, Second Order Upwind | **Second Order Upwind for momentum and species** | | check |
+| Report Definitions › Surface | Mass-Weighted Average / Area-Weighted Average | **both, of the mass fraction of A on outlet** | Only the mass-weighted one checks against 1/3. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `tjunction`, four blocks (upstream main, junction, downstream main, branch), cell size 0.1 m:
+
+| File | Content |
+|---|---|
+| `0/U`, `0/p` | inlets fixedValue (1 0 0) and (0 1 0); outlet p = 0; walls noSlip |
+| `0/T` | the mass fraction of A (scalarTransportFoam calls it T): 0 at the main inlet, 1 at the branch inlet, zeroGradient elsewhere |
+| `constant/transportProperties` | `nu 0.02;` and `DT 0.002;` (D) |
+| `system/fvSchemes` | steady; `bounded Gauss linearUpwind` for U and T |
+| `Allrun` | blockMesh, simpleFoam, copy `0/T` to the converged time, scalarTransportFoam (reads that U and phi), writeCellCentres |
+
+```sh
+./Allrun    # then: python tools/plot_l6p02.py for the outlet averages
+```
+
+`tools/run_l6p02.sh` runs the three meshes (cell sizes 0.1, 0.05, 0.025 m) in a few minutes. The outlet averages are computed from the written face flux `phi` on the outlet and the outlet cell values.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Area-weighted average reported | 0.38 instead of 0.333 | Weight by mass flow (mixing-cup) |
+| Scalar stopped early | Mixing-cup average off 1/3 by more than the tolerance | Converge the scalar to a tight residual; check the species balance |
+| ν entered for D | Much better mixing: the outlet CoV drops | D = ν / Sc |
+| Velocity interpolated instead of the solver's flux | Average drifts from 1/3 | Transport on the conservative face fluxes |
+
+**What-if experiments** (predict first, then run):
+
+1. Make the branch velocity 2 m/s. What is the new mixing-cup average? (1 / (1 + 1) = 0.5.)
+2. Raise D tenfold (Sc = 1). Does the mixing-cup average change? Does the CoV?
+3. Put the outlet at x = 3 m. Which outlet number changes, and which cannot?

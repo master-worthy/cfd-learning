@@ -1,0 +1,20 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D rising bubble (benchmark test case 1) - CFD Learning (MWI), L5-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setAlphaFieldDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+field     "alpha.bubble";
+type      cylinder;
+direction (0 0 1);
+radius    0.25;
+origin    (0.5 0.5 0);
+
+// ************************************************************************* //

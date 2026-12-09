@@ -1,0 +1,82 @@
+---
+problem: L1-P01
+check:
+  - {key: Re100_psi_min, value: -0.103512, tolerance: 0.005, mode: rel, note: "Richardson-extrapolated, pilot runs"}
+  - {key: Re1000_psi_min, value: -0.118941, tolerance: 0.005, mode: rel, note: "Richardson-extrapolated; Botella & Peyret -0.1189366"}
+  - {key: Re1000_u_min, value: -0.388632, tolerance: 0.02, mode: abs}
+  - {key: Re1000_vortex_x, value: 0.5308, tolerance: 0.01, mode: abs, note: "Botella & Peyret"}
+  - {key: Re1000_vortex_y, value: 0.5652, tolerance: 0.01, mode: abs, note: "Botella & Peyret"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+import Collapse from '../../../../components/Collapse.astro';
+
+<div class="panel-key">
+
+There are two reference sets. **Ghia et al. (1982)** is the classic benchmark everyone compares against. It is a second-order solution on a 129 × 129 grid, so it carries its own error of a few thousandths. **Botella & Peyret (1998)** is a spectral solution at Re = 1000, accurate to many digits. The pilot edition's OpenFOAM runs on 64², 128² and 256² meshes, extrapolated with Richardson's method, reproduce the spectral value closely (ψmin −0.118941 against −0.1189366), so the extrapolated values are the ones to grade ψmin against.
+
+</div>
+
+## Key quantities
+
+| Quantity | Ghia (1982) | Botella (1998) | OpenFOAM 128² | OpenFOAM 256² | Extrapolated | GCI₂₅₆ |
+|---|---|---|---|---|---|---|
+| **Re = 100** | | | | | | |
+| ψmin | −0.103423\* | – | −0.103457 | −0.103500 | −0.103512 | 0.015% |
+| Vortex centre (x, y) | (0.6172, 0.7344)\* | – | (0.6158, 0.7373) | (0.6158, 0.7373) | – | – |
+| umin on x = 0.5 | – | – | −0.21383 | −0.21397 | −0.21400 | 0.021% |
+| vmax on y = 0.5 | – | – | 0.17937 | 0.17949 | 0.17951 | 0.018% |
+| vmin on y = 0.5 | – | – | −0.25360 | −0.25372 | −0.25375 | 0.015% |
+| **Re = 1000** | | | | | | |
+| ψmin | −0.117929 | −0.1189366 | −0.118281 | −0.118747 | −0.118941 | 0.204% |
+| Vortex centre (x, y) | (0.5313, 0.5625) | (0.5308, 0.5652) | (0.5307, 0.5657) | (0.5308, 0.5654) | – | – |
+| umin on x = 0.5 | – | – | −0.38634 | −0.38794 | −0.38863 | 0.223% |
+| vmax on y = 0.5 | – | – | 0.37462 | 0.37630 | 0.37692 | 0.205% |
+| vmin on y = 0.5 | – | – | −0.52316 | −0.52578 | −0.52640 | 0.146% |
+
+ψ is computed from the velocity field with ψ = 0 on the walls (u = ∂ψ/∂y), so a clockwise primary vortex gives ψmin < 0. GCI follows Celik et al. (2008) with refinement ratio 2 and safety factor 1.25. OpenFOAM columns: pilot edition runs with OpenFOAM ESI v1912 (source file: `data/key_quantities.csv`, `data/vortex_centres.csv`).
+\*The Re = 100 Ghia vortex values are as commonly quoted from the paper's Table III and have not yet been re-checked against the paper; grade against the extrapolated value.
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-centreline-re100.svg" alt="Re = 100 centreline velocities on three meshes: the three OpenFOAM curves lie almost on top of each other and pass through or next to Ghia's open circles in both u and v." caption="Fig. P01-2. Re = 100. Centreline velocities from OpenFOAM ESI v2412 on 64², 128² and 256² (201 sample points each) against Ghia et al. The three curves lie almost on top of each other; the largest difference from Ghia, about 0.009 in v near x = 0.86, is Ghia's own grid error." />
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-centreline-re1000.svg" alt="Re = 1000 centreline velocities on three meshes: the coarse 64 squared curve undershoots the extremes, the 256 squared curve follows the Botella and Peyret diamonds, and Ghia's circles sit apart near the right wall." caption="Fig. P01-3. Re = 1000. OpenFOAM ESI v2412 on 64², 128² and 256² (light to dark). Ghia (open circles) and the spectral solution of Botella & Peyret (diamonds) differ near the right wall (x > 0.94) by up to 0.016. The fine OpenFOAM solution follows the spectral values." />
+
+<Figure src="L1/P01-lid-driven-cavity/fig/p01-streamlines.svg" alt="Streamlines at Re = 100 and 1000 on 256 squared: one clockwise primary vortex, centred near (0.616, 0.737) at Re = 100 and (0.531, 0.565) at Re = 1000, with counter-rotating eddies in the bottom corners that grow with Re." caption="Fig. P01-4. Streamlines from the OpenFOAM ESI v2412 velocity field on 256². Blue: primary vortex. Orange: counter-rotating corner eddies. The primary vortex moves towards the centre and the bottom eddies grow as Re rises." />
+
+## Centreline values at Ghia's stations
+
+Ghia values are Tables I and II of the paper. "OpenFOAM 256" is the pilot's result interpolated to the same stations. At Re = 1000 the Botella & Peyret values at the same stations come from the validation table of the NaSt3DGP code (University of Bonn), which tabulates both references side by side; all 30 transcribed values were re-checked against that table on 2026-12-09.
+
+<Collapse title="Re = 100: u on x = 0.5 and v on y = 0.5 (17 stations)">
+<CsvTable src="L1/P01-lid-driven-cavity/data/centreline_reference_Re100.csv" headers={['y', 'u Ghia', 'u OpenFOAM 256', 'x', 'v Ghia', 'v OpenFOAM 256']} />
+</Collapse>
+
+<Collapse title="Re = 1000: u on x = 0.5 and v on y = 0.5, with Botella & Peyret" open>
+<CsvTable src="L1/P01-lid-driven-cavity/data/centreline_reference_Re1000.csv" headers={['y', 'u Ghia', 'u OpenFOAM 256', 'u Botella', 'x', 'v Ghia', 'v OpenFOAM 256', 'v Botella']} />
+</Collapse>
+
+## Re-run on a current release (2026-12-09)
+
+The downloadable ESI cases were re-run unchanged with **OpenFOAM ESI v2412** (conda-forge build) on all six meshes. Every case converged in the same number of SIMPLEC iterations as the pilot's v1912 runs (128²: 1577 at Re 100, 1430 at Re 1000), and the key quantities agree with the pilot to the 5th digit: the extrapolated ψmin at Re = 1000 is −0.118940 (pilot −0.118941, Botella & Peyret −0.1189366). ψ here is integrated from the cell-centre velocities with a quadratic fit at the minimum, so the last digit can differ from the pilot's spline method.
+
+<Collapse title="OpenFOAM ESI v2412: key quantities and GCI">
+<CsvTable src="L1/P01-lid-driven-cavity/data/key_quantities_esi-v2412.csv" headers={['Re', 'Quantity', '64²', '128²', '256²', 'φext', 'p', 'GCI fine %']} />
+</Collapse>
+
+<Collapse title="OpenFOAM ESI v2412: max deviation from Ghia and from Botella & Peyret at the stations">
+<CsvTable src="L1/P01-lid-driven-cavity/data/validation_esi-v2412.csv" headers={['Mesh', 'Re 100, u', 'Re 100, v', 'Re 1000, u', 'Re 1000, v', 'Re 1000, u vs Botella', 'Re 1000, v vs Botella']} />
+</Collapse>
+
+<div class="passbox">
+
+### Why the pass band is ±0.01 / ±0.02 and not tighter
+
+Ghia's table is itself a 129² finite-difference solution. At Re = 1000 a fully converged answer differs from Ghia by up to 0.016 near x ≈ 0.95, and by 0.004–0.009 in v at Re = 100. A perfect simulation cannot match Ghia better than that, so do not tune settings to hit the circles. Compare against the extrapolated or spectral values when you want to judge accuracy finely.
+
+</div>
+
+## Sources
+
+1. U. Ghia, K. N. Ghia, C. T. Shin (1982). High-Re solutions for incompressible flow using the Navier–Stokes equations and a multigrid method. *J. Comput. Phys.* 48:387–411. [doi:10.1016/0021-9991(82)90058-4](https://doi.org/10.1016/0021-9991(82)90058-4). Tables I and II (centreline u, v); Table III (vortex values).
+2. O. Botella, R. Peyret (1998). Benchmark spectral results on the lid-driven cavity flow. *Computers & Fluids* 27:421–433. [doi:10.1016/S0045-7930(98)00002-4](https://doi.org/10.1016/S0045-7930(98)00002-4). Values at Ghia's stations as tabulated by the [NaSt3DGP project](https://www.ins.uni-bonn.de/media/public/u/griebel/NaSt3DGP/applications.html).
+3. I. B. Celik et al. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. *J. Fluids Eng.* 130:078001. [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

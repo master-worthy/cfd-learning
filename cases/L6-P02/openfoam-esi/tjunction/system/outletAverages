@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  T-junction mixing (laminar, 2D) - CFD Learning (MWI), L6-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      outletAverages;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+functions
+{
+    outletMassWeighted
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            outlet;
+        operation       weightedAverage;   // mixing-cup (flux-weighted) average
+        weightField     phi;
+        fields          (T);
+        writeFields     false;
+    }
+    outletAreaWeighted
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            outlet;
+        operation       areaAverage;
+        fields          (T);
+        writeFields     false;
+    }
+    flowRates
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            outlet;
+        operation       sum;
+        fields          (phi);
+        writeFields     false;
+    }
+}
+
+// ************************************************************************* //

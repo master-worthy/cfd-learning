@@ -1,0 +1,21 @@
+---
+import Badges from './Badges.astro';
+import Difficulty from './Difficulty.astro';
+import MarkDone from './MarkDone.astro';
+import type { Problem } from '../lib/problems';
+interface Props { p: Problem }
+const d = Astro.props.p.data;
+---
+<div class="p-head">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <span class="id">{d.id}</span>
+    <MarkDone id={d.id} />
+  </div>
+  <h1>{d.title}</h1>
+  <p class="meta">
+    Competencies {d.competencies.join(' ')} · {d.time} · Difficulty <Difficulty n={d.difficulty} />
+    {d.fluent_student_ok && <> · <span class="student">Fits the Ansys Student limit</span></>}
+  </p>
+  <div class="chips">{d.physics.map((x) => <span class="chip">{x}</span>)}</div>
+  <Badges data={d} />
+</div>

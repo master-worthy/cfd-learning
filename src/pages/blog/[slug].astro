@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { url } from '../../lib/url';
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+<BaseLayout title={p.data.title} section="blog" description={p.data.description}>
+  <div class="wrap" style="padding:28px 24px 48px;max-width:860px">
+    <main id="content" class="prose" data-pagefind-body>
+      <p class="muted" style="font-size:13px;margin:0"><a href={url('/blog/')}>Blog</a> · {p.data.date.toISOString().slice(0, 10)}</p>
+      <h1>{p.data.title}</h1>
+      <Content />
+    </main>
+  </div>
+</BaseLayout>

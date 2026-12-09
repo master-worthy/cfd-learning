@@ -1,0 +1,6 @@
+# Key quantities, OpenFOAM esi-v2412, meshes ny = 20/40/80, GCI after Celik et al. 2008 (r = 2, Fs = 1.25)
+quantity,exact,ny20,ny40,ny80,observed_order,extrapolated,GCI_fine_percent,error_ny80_percent
+pois_dpdx,-0.12,-0.11940299,-0.11985019,-0.11996251,1.99,-0.1200002,0.0393,0.0312
+pois_tau_w,0.06,0.059701493,0.059925094,0.059981256,1.99,0.06000009,0.0393,0.0312
+pois_umax,1.5,1.4925373,1.4981273,1.4995314,1.99,1.500002,0.0393,0.0312
+couette_tau,0.01,0.01,0.01,0.0099999994,exact on every mesh,,,5.9e-06

@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Binary diffusion of two streams in a channel - CFD Learning (MWI), L6-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setExprBoundaryFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+inletSplit
+{
+    field   T;
+
+    expressions
+    (
+        {
+            patch      inlet;
+            target     value;
+            expression #{ (pos().y() < 0.5) ? 1 : 0 #};   // species A enters in the lower half only
+        }
+    );
+}
+
+// ************************************************************************* //

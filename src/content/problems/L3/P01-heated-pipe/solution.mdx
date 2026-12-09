@@ -1,0 +1,112 @@
+---
+problem: L3-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. The axisymmetric setup is the one from <a href="../../l1-p03/solution/">L1-P03</a>.</p>
+
+## Pre-analysis
+
+### The constant-flux value in closed form
+
+<TryFirst title="Derive Nu = 48/11 for constant wall heat flux, then reveal">
+
+- Far downstream with constant q″ the temperature rises at the same rate everywhere: ∂T/∂x = dT_b/dx = 4q″/(ρ c_p U_b D) (energy balance on a slice of pipe).
+- The energy equation becomes u ∂T/∂x = α (1/r) d/dr(r dT/dr) with u = 2U_b(1 − r²/R²) and ∂T/∂x a constant. Integrate twice: T − T_c = (2U_b R² /α)(dT_b/dx)(r̂²/4 − r̂⁴/16), with r̂ = r/R and T_c the centreline temperature.
+- Bulk temperature: T_b = ∫ u T r dr / ∫ u r dr. Working it through gives T_w − T_b = (11/96)(2U_b R²/α)(dT_b/dx).
+- With q″ = k ∂T/∂r at the wall, Nu_D = q″D/(k(T_w − T_b)) = **48/11 = 4.3636**.
+
+</TryFirst>
+
+### Constant wall temperature: an eigenvalue problem
+
+<TryFirst title="Why is there no closed form for constant wall temperature? Reveal">
+
+- Now T − T_w decays exponentially along the pipe, T − T_w = θ(r) e^(−βx), and θ satisfies θ″ + θ′/r + (2βPe_R(1 − r̂²) + β²)θ = 0, with θ′(0) = 0 and θ(1) = 0 (lengths scaled by R, Pe_R = U_b R/α).
+- Only special values of β allow a solution (an eigenvalue problem). `tools/l3p01_graetz.py` finds the first one by shooting: it integrates from the axis and adjusts β until θ(1) = 0.
+- Then Nu_D = 2|θ′(1)|/|θ_b| = **3.6568**. That holds without axial conduction (the β² term); with it, the value is 3.6572 at Pe_D = 100.
+
+</TryFirst>
+
+### Entry length
+
+<TryFirst title="Estimate how far the heating must run before Nu is constant, then reveal">
+
+- The thermal boundary layer grows by diffusion: it fills the pipe when √(αx/U_b) ~ D/2, so x ~ U_b D²/(4α) = D·Pe/4. That is a crude upper bound.
+- In practice Nu is within 1 % of its constant at x ≈ 0.05 D Pe (constant wall temperature) and 0.07 D Pe (constant flux). At Pe = 100 that is 5 D and 7 D.
+- In oils (Pr ~ 1000) at Re = 100, Pe = 10⁵. The entry length is then thousands of diameters, and most real laminar oil coolers never reach fully developed heat transfer.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `heated_pipe_axisym_800x20.msh` (zones **inlet**, **outlet**, **wall**, **axis**). Fluent solves the flow too. With a fully developed inlet profile it stays parabolic.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Axisymmetric** | Same as L1-P03; x is the axis. | check |
+| Models › Energy | on/off | **on** | | check |
+| Models › Viscous | Laminar, … | **Laminar** | | check |
+| Materials | ρ, cp, k, μ | **1, 1, 0.01, 0.01** | α = 0.01 → Pe = 100; Re = 100, Pr = 1. | check |
+| inlet › Velocity | constant, profile, expression | **expression 2·(1 − (y/0.5)²)** for x-velocity | A uniform inlet would add a hydrodynamic entry region on top of the thermal one. | check |
+| inlet › Thermal › Temperature | value | **0 °C** (273.15 K) | | check |
+| wall › Thermal | Temperature / Heat Flux | **Temperature = 1 °C** (case A) or **Heat Flux = 0.01 W/m²** (case B) | | check |
+| Results › local Nu | Surface Nusselt Number, or your own calculation | **your own calculation** | The built-in report is based on a reference temperature set under Reference Values, not on the local bulk temperature. Export wall heat flux and wall temperature along x and compute T_b as a mass-weighted average on lines x = const. | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Two cases, `cwt` (constant wall temperature) and `chf` (constant heat flux), on the 5° wedge of L1-P03 (800 × 20 cells, 40 D long):
+
+| File | Content |
+|---|---|
+| `system/setExprFieldsDict` | U = (2(1 − (y/0.5)²), 0, 0) in every cell |
+| `system/setExprBoundaryFieldsDict` | the same profile on the inlet patch (otherwise the inlet stays at zero velocity and T never converges) |
+| `constant/transportProperties` | `DT 0.01;` (α) |
+| `0/T` | inlet fixedValue 0, outlet zeroGradient; wall `fixedValue 1` (cwt) or `fixedGradient 1` (chf: ∂T/∂r = q″/k = 1) |
+| `system/fvSchemes` | `steadyState`, `bounded Gauss linearUpwind grad(T)` |
+
+```sh
+./Allrun        # blockMesh, setExprFields, setExprBoundaryFields, scalarTransportFoam, cell centres
+```
+
+Why hold the velocity fixed: the energy equation is linear in T once u is known, so the case converges in about 20 iterations and tests only the thermal part. Fluent (and `buoyantBoussinesqSimpleFoam` with g = 0) solve both; the answer must be the same. `tools/plot_l3p01.py` computes the bulk temperature and the local Nu. `tools/run_l3p01.sh` runs both cases on three meshes in under a minute.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.** openfoam.org v11+ replaced `scalarTransportFoam` by `foamRun -solver functions` with a `scalarTransport` function object; the case needs its own files and a test run.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| h based on the inlet or centreline temperature | Nu keeps changing along the pipe, never settles | Use the bulk (mixing-cup) temperature at each x |
+| Area-averaged instead of mass-weighted (bulk) temperature | Constant, but wrong by tens of percent | Weight by u: T_b = ∫uT dA / ∫u dA |
+| Pipe too short (or Pe too high) | Nu still falling at the outlet | Check that local Nu is flat over the last third |
+| Uniform inlet velocity with a fixed-velocity scalar solver | Mass is not conserved and T is nonsense | Use the parabolic profile everywhere, or solve the flow too |
+| Inlet velocity left at zero (OpenFOAM, setExprFields only) | T residual stalls near 10⁻³ | Also set the inlet patch (setExprBoundaryFields) |
+
+**What-if experiments** (predict first, then run):
+
+1. Pe = 10 (α = 0.1). How much does axial conduction change the constant-wall-temperature value? (`tools/l3p01_graetz.py` can tell you before you run.)
+2. A uniform inlet velocity and solving the flow too (simultaneously developing flow): is the local Nu near the inlet higher or lower?
+3. Grade the radial mesh towards the wall (ratio 0.2). Which case improves more, and why?
+
+## References
+
+1. Derivations above; script `tools/l3p01_graetz.py`.
+2. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

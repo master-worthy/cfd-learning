@@ -1,0 +1,7 @@
+# Exact plug-flow mixing of two streams by diffusion, Pe = U H / D = 100; tools/l6p01_exact.py (Fourier series, 1000 modes)
+quantity,with_axial_diffusion,without_axial_diffusion,meaning
+c_wall_x2,0.987231,0.987581,mass fraction at the lower wall at x = 2 H
+c_wall_x5,0.886246,0.886156,mass fraction at the lower wall at x = 5 H
+c_wall_x10,0.737472,0.737244,mass fraction at the lower wall at x = 10 H
+c_wall_x20,0.588606,0.588434,mass fraction at the lower wall at x = 20 H
+L_mix_1pct,42.126135,42.084640,x/H where the wall value is within 0.01 of the mixed value 0.5

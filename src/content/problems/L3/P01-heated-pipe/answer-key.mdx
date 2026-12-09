@@ -1,0 +1,47 @@
+---
+problem: L3-P01
+check:
+  - {key: nu_cwt, value: 3.6572, tolerance: 0.02, mode: rel, note: "Derived: Graetz eigenvalue problem at Pe_D = 100 (3.6568 without axial conduction)"}
+  - {key: nu_chf, value: 4.3636, tolerance: 0.02, mode: rel, note: "Derived: closed form 48/11"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+Both reference values are derived on this site, not copied from a table: the constant-heat-flux value in closed form (Solution tab), the constant-wall-temperature value by solving the eigenvalue problem numerically with `tools/l3p01_graetz.py` (included in the reference zip, so anyone can re-run it). They are the classic values found in every heat transfer textbook.
+
+</div>
+
+## Reference values
+
+<CsvTable src="L3/P01-heated-pipe/data/reference_nu_laminar.csv" headers={['Wall condition', 'Pe_D', 'Fully developed Nu_D']} />
+
+At Pe = 100 axial conduction raises the constant-wall-temperature value by only 0.01 % (3.6572 against 3.6568). It never changes the constant-flux value, because there the temperature rises linearly along the pipe and ∂²T/∂x² = 0.
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09). 5° wedge, the parabolic velocity profile set once and held fixed (the flow itself was checked in L1-P03), steady scalarTransportFoam for T. Nu from the wall-adjacent cells and the bulk temperature of each axial column of cells, averaged over 30 ≤ x/D ≤ 36 (it varies by less than 10⁻⁶ there).
+
+<CsvTable src="L3/P01-heated-pipe/data/gci_nu_esi-v2412.csv" headers={['Wall condition', 'Exact', '10 radial cells', '20', '40', 'Observed order p', 'Extrapolated', 'GCI fine %']} />
+
+What the numbers say:
+
+- **Constant wall temperature:** −2.2 %, −1.0 %, −0.5 % on 10, 20 and 40 radial cells. The error halves with each halving of the cell size (first order), because the wall gradient (T_w − T_P)/(Δr/2) is a one-sided difference. The extrapolated value 3.6566 is within 0.02 % of the exact 3.6572.
+- **Constant heat flux:** within 0.14 % on every mesh. Here the wall gradient is imposed, so only the wall temperature, extrapolated half a cell from the wall, carries mesh error. The convergence is not in the asymptotic range (p = 0.5), so the GCI (0.13 %) is only a rough guide. The errors are already too small for that to matter.
+- **Entry length** (finest mesh): local Nu within 5 % of the fully developed value at x ≈ 3.3 D for constant wall temperature and 4.4 D for constant flux, and within 1 % at 5.1 D and 7.4 D. That is x/(D Pe) ≈ 0.05 and 0.07. A shorter pipe, or a higher Pe, would not reach the constant (see the Solution tab).
+
+<Figure src="L3/P01-heated-pipe/fig/l3p01-local-nu.svg" alt="Local Nusselt number against x over D Pe on a log axis from 0.001 to 0.4: both curves start high (about 14 and 12) and fall; the constant-heat-flux curve levels off at 4.36 and the constant-wall-temperature curve at 3.66, both reaching their dashed fully developed lines near x/(D Pe) = 0.05 to 0.1." caption="Fig. L3P01-1. Local Nu along the pipe, finest mesh. The constant-flux value is always higher: the temperature profile is fuller near the wall." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The exact values are known to six digits, so the band only has to allow for discretisation error. A first-order wall gradient on 20 radial cells is about 1 % low; 2 % allows for that. Typical mistakes give much bigger errors: using the centreline or area-averaged temperature instead of the bulk temperature gives about 10–30 %, k entered wrong gives a factor, and reading Nu before the profile has developed gives too high a value.
+
+</div>
+
+## Sources
+
+1. Derivations on the Solution tab and `tools/l3p01_graetz.py` (this site).
+2. I. B. Celik et al. (2008), *J. Fluids Eng.* 130:078001, [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

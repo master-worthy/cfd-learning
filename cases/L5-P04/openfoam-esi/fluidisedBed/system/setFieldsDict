@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+defaultFieldValues
+(
+    volScalarFieldValue alpha.water 1
+    volScalarFieldValue alpha.particles 0
+);
+
+regions
+(
+    boxToCell       // packed bed, 0.2 m at alpha 0.6: 0.12 m of solid per unit area
+    {
+        box (-1 0 -1) (1 0.2 1);
+        fieldValues
+        (
+            volScalarFieldValue alpha.water 0.4
+            volScalarFieldValue alpha.particles 0.6
+        );
+    }
+);
+
+// ************************************************************************* //

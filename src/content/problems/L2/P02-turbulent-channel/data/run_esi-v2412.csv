@@ -1,0 +1,9 @@
+# L2-P02 RANS runs, OpenFOAM esi-v2412. DNS (Moser, Kim & Mansour): u_tau = 1, Cf = 0.00650, Uc/Ub = 1.1475
+# utau = sqrt(meanVelocityForce pressure gradient); utau_from_wall = sqrt(wall shear stress); Uc_over_Ub uses the cell nearest the centreline
+case,ny,first_cell_yplus,utau,utau_from_wall,Cf,Uc_over_Ub,utau_err_pct
+sst,40,0.32766,0.99075,0.99075,0.0063777,1.1256,-0.92492
+sst,80,0.1682,1.0027,1.0027,0.0065329,1.1265,0.27374
+sst,160,0.085225,1.009,1.0092,0.0066143,1.1269,0.89613
+kepsWF,3,62.321,0.95331,0.95331,0.0059047,1.0976,-4.6691
+kepsWF,6,31.378,0.95995,0.95995,0.0059873,1.1177,-4.0052
+kepsWF,12,15.678,0.95929,0.95929,0.005979,1.1244,-4.0714

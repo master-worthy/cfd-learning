@@ -1,0 +1,5 @@
+# Published psi_min values (psi = 0 on the walls, clockwise primary vortex gives psi_min < 0). Ghia Re 100: Table III as quoted in the pilot, not re-checked.
+Re,source,psi_min
+100,Ghia 1982,-0.103423
+1000,Ghia 1982,-0.117929
+1000,Botella & Peyret 1998,-0.1189366

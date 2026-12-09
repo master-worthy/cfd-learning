@@ -1,0 +1,44 @@
+---
+problem: L5-P03
+check:
+  - {key: v_terminal, value: 8.175e-5, tolerance: 0.01, mode: rel, note: "Exact Stokes terminal velocity (1 - rho/rho_p) g rho_p d^2 / (18 mu)"}
+  - {key: tau, value: 1.3889e-5, tolerance: 0.05, mode: rel, note: "Exact Stokes relaxation time rho_p d^2 / (18 mu)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact solution for a sphere released from rest under Stokes drag, gravity and buoyancy: v(t) = v_t (1 − e^(−t/τ)), with τ = ρ_p d²/(18μ) and v_t = (1 − ρ/ρ_p) g τ. The time to 63.2 % of v_t is exactly τ. The drag law of the OpenFOAM case is also integrated exactly, to separate model error from time-step error.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L5/P03-particle-settling/data/exact_values.csv" headers={['Quantity', 'Value', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-09), icoUncoupledKinematicParcelFoam, one parcel, `sphereDrag` + `gravity`, water at rest; two particle integration schemes and five time steps.
+
+<CsvTable src="L5/P03-particle-settling/data/run_esi-v2412.csv" headers={['Scheme', 'Δt (µs)', 'Δt/τ', 'v at the end (m/s)', 'vs Stokes v_t (%)', 't₆₃ as written (µs)', 't₆₃ shifted (µs)']} />
+
+What the numbers say:
+
+- **Terminal velocity: all runs pass** (−0.16 % to −0.61 % against the Stokes value). Of that, −0.15 % is the drag law itself: sphereDrag uses C_D = 24/Re (1 + Re^(2/3)/6), slightly more drag than Stokes even at Re = 8×10⁻⁴. A further −0.07 % comes from stopping at 7.2τ instead of infinity.
+- **The release time is one step early.** In this setup the velocity written at time t matches the exact solution at t + Δt (checked value by value for Δt = 5 µs, also with a later start of injection; the t₆₃ values for the other time steps agree with it). Read naively, t₆₃ comes out 1 to 6 µs early (column "as written"); shifted by one step it is 13.87 µs with Δt = 1 µs, against the exact 13.86 µs for this drag law. With a time step comparable to τ, that offset alone is a large error. When a transient matters, check exactly when your particles start.
+- **The `analytical` scheme is exact for constant drag**, so its terminal velocity hardly depends on Δt. The `Euler` scheme loses accuracy as Δt/τ grows (−0.23 % at Δt/τ = 0.07, −0.61 % at 1.44) and smooths the acceleration (Fig. L5P03-1). Keep Δt well below τ for transients, whatever the scheme.
+
+<Figure src="L5/P03-particle-settling/fig/l5p03-velocity.svg" alt="Particle velocity divided by terminal velocity against time divided by tau, from 0 to 7.2: the exact curve rises as 1 minus exp(minus t over tau). The analytical and Euler runs with a 1 microsecond step lie on it; the Euler runs with 10 and 20 microsecond steps have few points and lag below the curve at early times before reaching about 1." caption="Fig. L5P03-1. Velocity history (run times shifted by one step, see text). With Δt larger than τ the acceleration phase is resolved by only a few points." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+Stokes drag is exact at this Reynolds number, and every CFD drag law reduces to it within a fraction of a percent, so 1 % on v_t only allows for the drag-law differences. Typical set-up errors are much larger: a diameter given as a radius (factor 4), buoyancy left out (+67 %), or the wrong viscosity. The 5 % band on τ allows a time step of about τ/10 with the release offset understood.
+
+</div>
+
+## Sources
+
+1. Exact solution: derivation on the Solution tab (Stokes drag on a sphere: in every fluid mechanics textbook).

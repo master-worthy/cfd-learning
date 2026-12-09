@@ -1,0 +1,6 @@
+---
+// Hidden-answer block for the pre-analysis: work it out, then reveal.
+interface Props { title?: string }
+const { title = 'Try it yourself first' } = Astro.props;
+---
+<details class="tryfirst"><summary>{title}</summary><div class="body"><slot /></div></details>

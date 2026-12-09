@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Circular Couette flow (Taylor-Couette, laminar) - CFD Learning (MWI), L4-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-12; relTol 0.01; }
+    U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-13; relTol 0.1; }
+}
+
+SIMPLE
+{
+    consistent        yes;
+    nNonOrthogonalCorrectors 0;
+    pRefCell          0;
+    pRefValue         0;
+    residualControl   { p 1e-9; U 1e-10; }
+}
+
+relaxationFactors { fields { p 1; } equations { U 0.9; } }
+
+// ************************************************************************* //

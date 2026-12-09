@@ -1,0 +1,18 @@
+---
+// Left sidebar for Learn, Methods, Resources, About, Start: built from the folder, ordered by `order`.
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+interface Props { section: string; title: string; current?: string }
+const { section, title, current } = Astro.props;
+const pages = (await getCollection('pages', (p) => p.id.startsWith(section + '/')))
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+---
+<nav class="sidebar" aria-label={title}>
+  <div class="sidebar-in">
+    <h2>{title}</h2>
+    {pages.map((p) => {
+      const slug = p.id.replace(/\/index$/, '');
+      return <a class="side-link" href={url(`/${slug}/`)} aria-current={p.id === current ? 'page' : undefined}>{p.data.title}</a>;
+    })}
+  </div>
+</nav>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTagIndex } from '../../lib/tags';
+import { url } from '../../lib/url';
+const tags = await getTagIndex();
+---
+<BaseLayout title="Topics" section="">
+  <div class="wrap" style="padding:28px 24px 48px">
+    <main id="content">
+      <h1>Topics</h1>
+      <p class="muted" style="margin-top:0">Everything on the site, grouped by the tags in its front matter: problems, notes, methods and posts together.</p>
+      <p class="chips">{[...tags.keys()].sort().map((t) => <a class="chip" href={url(`/tags/${t}/`)}>{t} ({tags.get(t)!.length})</a>)}</p>
+    </main>
+  </div>
+</BaseLayout>

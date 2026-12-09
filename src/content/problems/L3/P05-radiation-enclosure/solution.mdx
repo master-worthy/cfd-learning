@@ -1,0 +1,106 @@
+---
+problem: L3-P05
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Wall totals by crossed strings
+
+<TryFirst title="Find the fraction of the hot wall's radiation that reaches each other wall, then reveal">
+
+- Crossed-string rule (2D): F<sub>1→2</sub> = (sum of the crossed strings − sum of the uncrossed strings) / (2 × length of surface 1).
+- Opposite walls (bottom to top): crossed strings are the two diagonals, √2 each; uncrossed are the two sides, 1 each. F = (2√2 − 2)/2 = √2 − 1 = 0.4142.
+- Adjacent walls: the rest, shared equally: F = (1 − 0.4142)/2 = 0.2929. (Directly: (1 + 1 − √2)/2.)
+- Net heat to the top wall: σ(T<sub>h</sub>⁴ − T<sub>c</sub>⁴) × 1 m × 0.4142 = 23 297 W/m. The cold walls also exchange radiation with each other, but at equal temperature the net is zero.
+
+</TryFirst>
+
+### Local flux
+
+<TryFirst title="Find the flux at a point x on the top wall, then reveal">
+
+- In 2D the view factor from a strip to a finite surface is (sin φ₂ − sin φ₁)/2, with φ the angles to the surface's two edges measured from the strip's normal.
+- At (x, 1) the hot wall's edges are at (0, 0) and (1, 0): sin φ = −x/√(x² + 1) and (1 − x)/√((1 − x)² + 1). So F(x) = [x/√(x² + 1) + (1 − x)/√((1 − x)² + 1)]/2.
+- Middle: F = 1/√5 = 0.4472, q = 25 153 W/m². Corner: F = 1/(2√2) = 0.3536, q = 19 885 W/m².
+
+</TryFirst>
+
+### Rays
+
+<TryFirst title="How many discrete-ordinate rays will a smooth top-wall profile need? Reveal">
+
+- The hot wall is seen from the middle of the top wall under an angle of 2 arctan(0.5) = 53°. With N rays in the plane, rays are 360°/N apart: with 32 rays (11.25°) only four or five rays carry the hot wall's radiation to that point, and the result depends on where the rays happen to fall.
+- Expect the ray effect: wavy wall profiles even though the totals are right. The cure is more rays (and, for a fair test, a mesh that does not smear them).
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `enclosure_40x40.msh` (zones **bottom**, **top**, **sides**).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Models › Energy | on | **on** | | check |
+| Models › Radiation | DO / S2S / P1 / Rosseland | **Discrete Ordinates (DO)** first; then **S2S** for comparison | P1 and Rosseland are for optically thick media and fail here. | check |
+| DO › Angular Discretization | Theta Divisions, Phi Divisions | **Phi 2, then 4, 8, 16** (Theta irrelevant in 2D) | Ray-count study. | check |
+| Materials › fluid | Absorption Coefficient | **0** | Transparent medium. | check |
+| bottom | Wall › Thermal › Temperature | **1000 K, internal emissivity 1** | | check |
+| top, sides | Wall › Thermal › Temperature | **300 K, internal emissivity 1** | | check |
+| Solution | Equations | **only Energy (and DO)** | Flow is not needed; turn it off. | check |
+| Reports | Surface Integrals › Radiation Heat Flux | **per zone; XY plot along top** | | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `enclosure`, 40 × 40 cells:
+
+| File | Content |
+|---|---|
+| `constant/radiationProperties` | `fvDOM`, `nPhi 4` (16 rays in 2D), `solverFreq 1`; `constantAbsorptionEmission` with absorptivity and emissivity 0 |
+| `constant/boundaryRadiationProperties` | all walls emissivity 1 |
+| `0/IDefault` | `greyDiffusiveRadiation` on all walls |
+| `0/T` | 1000 K on `hot`, 300 K on `top`, `left`, `right` |
+| `constant/g` | (0 0 0): no buoyancy, so the gas stays at rest |
+| `system/fvSolution` | ray solver `PBiCG` + `DILU` to 10⁻¹² (GAMG stalled and `smoothSolver` needed thousands of sweeps: with no absorption the ray equations are pure transport) |
+
+```sh
+./Allrun    # blockMesh, buoyantSimpleFoam (5 iterations); wall flux = field qr in 5/
+```
+
+`tools/run_l3p05.sh` runs every ray count and mesh on the Answer key tab; `tools/run_l3p05.sh <n> <nPhi>` runs one.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.**
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| P1 model in a transparent medium | Wrong wall fluxes: P1 assumes the medium is optically thick | DO or S2S |
+| Too few rays | Wavy or spiky wall-flux profile, totals still right | Increase the angular discretisation; check the profile, not only totals |
+| Medium left absorbing (default coefficient) | Less heat reaches the top wall; the gas heats up | Absorption coefficient 0 |
+| Fine mesh, few rays | Ray effect becomes sharper | Refine angles with the mesh |
+
+**What-if experiments** (predict first, then run):
+
+1. Set all emissivities to 0.5. Which totals change? (The hot wall now reflects some of what it receives; the exact solution needs radiosities.)
+2. Give the gas an absorption coefficient of 1 m⁻¹. Does the ray effect get better or worse?
+3. Use S2S (view factors) instead of DO. Is there a ray effect?

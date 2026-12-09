@@ -1,0 +1,7 @@
+# One sphere released from rest: d = 10 um, rho_p = 2500, water rho = 1000, mu = 1e-3, g = 9.81; tools/plot_l5p03.py
+quantity,value,meaning
+tau_s,1.388889e-05,Stokes relaxation time rho_p d^2/(18 mu)
+v_terminal_m_s,8.175000e-05,Stokes terminal velocity (1 - rho/rho_p) g tau
+Re_terminal,8.175e-04,particle Reynolds number at terminal velocity
+v_terminal_sphereDrag_m_s,8.163117e-05,terminal velocity with Cd = 24/Re (1 + Re^(2/3)/6) (the drag law in the OpenFOAM case)
+t63_sphereDrag_s,1.386312e-05,time to 63.2 % of terminal velocity with that drag law

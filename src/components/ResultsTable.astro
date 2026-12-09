@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+interface Props { id: string }
+const { id } = Astro.props;
+const rows = (await getCollection('results', (r) => r.data.problem === id)).sort((a, b) => +a.data.date - +b.data.date);
+const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r.data.values))));
+---
+{rows.length === 0 ? (
+  <p class="muted">No practitioner results yet. Your practice run can be the first: see <a href={import.meta.env.BASE_URL.replace(/\/$/, '') + '/about/contribute/'}>how to contribute a result</a>.</p>
+) : (
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Contributor</th><th>Date</th><th>Software</th><th>Track</th><th>Mesh</th>{keys.map((k) => <th>{k}</th>)}<th>Deviation from key</th><th>First-attempt issue</th></tr></thead>
+      <tbody>{rows.map((r) => (
+        <tr><td>{r.data.contributor}</td><td>{r.data.date.toISOString().slice(0, 10)}</td><td>{r.data.software}</td><td>{r.data.track}</td><td>{r.data.mesh}</td>
+        {keys.map((k) => <td class="num">{r.data.values[k] ?? '–'}</td>)}<td>{r.data.deviation_from_key}</td><td>{r.data.first_attempt_issue ?? ''}</td></tr>
+      ))}</tbody>
+    </table>
+  </div>
+)}

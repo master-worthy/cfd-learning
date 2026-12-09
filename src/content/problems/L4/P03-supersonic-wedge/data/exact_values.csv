@@ -1,0 +1,8 @@
+# Exact weak oblique shock, M1 = 2.0, wedge half-angle (ramp angle) 10.0 deg, gamma = 1.4; tools/oblique_shock.py
+quantity,value,meaning
+beta_deg,39.313932,shock angle from the free-stream direction (deg)
+p2_p1,1.706579,static pressure ratio across the shock
+rho2_rho1,1.458426,density ratio
+T2_T1,1.170151,temperature ratio
+M2,1.640522,Mach number behind the shock
+p02_p01,0.984644,total pressure ratio (loss)

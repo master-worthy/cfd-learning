@@ -1,0 +1,25 @@
+---
+import CoursePage from '../../../layouts/CoursePage.astro';
+import CourseSidebar from '../../../components/CourseSidebar.astro';
+import ProblemCard from '../../../components/ProblemCard.astro';
+import { getCatalogue } from '../../../lib/problems';
+export async function getStaticPaths() {
+  return (await getCatalogue()).map((l) => ({ params: { key: l.key.toLowerCase() }, props: { l } }));
+}
+const { l } = Astro.props;
+---
+<CoursePage title={l.name} section="practice">
+  <CourseSidebar slot="sidebar" currentId={l.problems[0]?.id} />
+  <h1>{l.name}</h1>
+  <p class="muted" style="margin-top:0">Competencies {l.competencies} · {l.physics}</p>
+  {l.goals ? (
+    <>
+      <h2>What you will be able to do</h2>
+      <ul>{l.goals.map((g: string) => <li>{g}</li>)}</ul>
+      {l.order && <><h2>Recommended order</h2><p>{l.order}</p></>}
+    </>
+  ) : (
+    <p class="notice">Learning goals and the recommended order for this level are written when the level is built (PLAN.md, Phases 1–6).</p>
+  )}
+  <div class="cards">{l.problems.map((p) => <ProblemCard item={p} level={l.key} />)}</div>
+</CoursePage>

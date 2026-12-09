@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar plane jet mixing (Bickley jet, two scalars) - CFD Learning (MWI), L6-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 1;
+
+// x along the jet, measured from its virtual origin (inlet plane at x = 10); y across, symmetry plane on the axis
+vertices ( (10 0 0) (70 0 0) (70 20 0) (10 20 0) (10 0 1) (70 0 1) (70 20 1) (10 20 1) );
+
+blocks ( hex (0 1 2 3 4 5 6 7) (120 40 1) simpleGrading (1 20 1) );   // tools/run_l6p03.sh scales the cell counts
+
+boundary
+(
+    inlet  { type patch; faces ( (0 4 7 3) ); }
+    outlet { type patch; faces ( (1 2 6 5) ); }
+    top    { type patch; faces ( (3 7 6 2) ); }
+    axis   { type symmetryPlane; faces ( (0 1 5 4) ); }
+);
+
+defaultPatch { name frontAndBack; type empty; }
+
+// ************************************************************************* //

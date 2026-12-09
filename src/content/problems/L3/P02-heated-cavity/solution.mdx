@@ -1,0 +1,120 @@
+---
+problem: L3-P02
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Choosing properties that give the right Ra and Pr
+
+<TryFirst title="Pick ν, α, β, ΔT and g for Ra = 10⁵, Pr = 0.71, then reveal">
+
+- Only two numbers matter: Pr = ν/α and Ra = gβΔT L³/(να). Everything else is a free choice.
+- A convenient choice: L = 1 m, ΔT = 1 K, α = 1 m²/s, so ν = 0.71 m²/s. Then gβ = Ra·ν·α = 0.71 Ra. With β = 0.01 K⁻¹, g = 71 Ra m/s² (7.1×10⁶ m/s² at Ra = 10⁵).
+- The huge g looks odd but is harmless: the Boussinesq equations only see the product gβΔT. The benefit is that velocities come out in units of α/L and Nu is simply the mean of −∂T/∂x on the hot wall.
+- If you prefer real air (ν ≈ 1.5×10⁻⁵ m²/s, Pr ≈ 0.71, β = 1/T), keep g = 9.81 m/s² and set L or ΔT to hit Ra. Then Nu = q̄ L / (k ΔT) and velocities must be divided by α/L before comparing.
+- Keep ΔT small compared with the absolute temperature (βΔT ≪ 1), or the Boussinesq approximation is not valid. With β = 0.01 K⁻¹ and ΔT = 1 K, βΔT = 0.01.
+
+</TryFirst>
+
+### What to expect
+
+<TryFirst title="Predict how Nu and the flow pattern change from Ra = 10³ to 10⁶, then reveal">
+
+- At Ra = 10³ conduction dominates: the isotherms are nearly vertical and Nu is only slightly above 1.
+- As Ra grows, thin thermal boundary layers form on the hot and cold walls, the core becomes stratified (warm on top, cold below, nearly horizontal isotherms) and the circulation concentrates near the walls. Nu grows roughly like Ra^¼.
+- At Ra = 10⁶ the vertical velocity peaks very close to the wall (within 4 % of L). A uniform mesh needs many cells to resolve this; that is why the pass band is wider there.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `heated_cavity_80x80.msh` (zones **hot**, **cold**, **adiabatic**). One case per Ra; only gravity (or β) changes.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Solver | Pressure-Based / Density-Based; Steady / Transient | **Pressure-Based, Steady** | Low-speed, steady at these Ra. | check |
+| General › Gravity | on/off, components | **on, Y = −g** (the value you computed) | Without gravity there is no flow at all. | check |
+| Models › Energy | on/off | **on** | The flow is driven by the temperature field. | check |
+| Models › Viscous | Laminar, … | **Laminar** | Steady laminar flow up to Ra ≈ 10⁸ in this cavity. | check |
+| Materials › Density | constant, boussinesq, ideal-gas, … | **boussinesq**, ρ = 1 | Density changes only in the buoyancy term. | check |
+| Materials › Thermal Expansion Coefficient | value | **β** (e.g. 0.01 1/K) | Used only with the boussinesq density model. | check |
+| Materials › Cp, Thermal Conductivity, Viscosity | values | **cp = 1, k = α ρ cp = 1, μ = ν ρ = 0.71** | Gives α = 1 and Pr = 0.71 with ρ = 1. | check |
+| Operating Conditions › Operating Temperature | value | **mean of the wall temperatures** | With Boussinesq the buoyancy force is ρβ(T − T_op)g; T_op = the mean temperature keeps the hydrostatic part small. | check |
+| hot / cold › Thermal | Temperature | **T_c + ΔT / T_c** | | check |
+| adiabatic › Thermal | Heat Flux | **0** | Fluent's default wall is adiabatic. | check |
+| Methods › Pressure | Standard, PRESTO!, Body Force Weighted, Second Order | **Body Force Weighted** or **PRESTO!** | Recommended for buoyancy-driven flows; Standard can give spurious velocities near walls. | check |
+| Reports › Surface Integrals › Total Heat Transfer Rate | hot, cold | **both** | Sum ≈ 0 when converged; Nu = Q / (k ΔT · depth). | check |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Four cases, `Ra1e3` … `Ra1e6`, identical except for `constant/g`:
+
+| File | Content |
+|---|---|
+| `system/blockMeshDict` | unit square, (80 80 1) cells, patches `hot`, `cold`, `adiabatic`, `frontAndBack` (empty) |
+| `constant/transportProperties` | `nu 0.71; beta 0.01; TRef 0.5; Pr 0.71;` (α = ν/Pr = 1) |
+| `constant/g` | `(0 -71·Ra 0)` |
+| `constant/turbulenceProperties` | `simulationType laminar;` |
+| `0/T` | `hot` fixedValue 1, `cold` fixedValue 0, `adiabatic` zeroGradient |
+| `0/p_rgh` | `fixedFluxPressure` on all walls; `0/p` calculated |
+| `system/fvSchemes` | `bounded Gauss linearUpwind` for U and T |
+
+```sh
+./Allrun        # blockMesh, buoyantBoussinesqSimpleFoam, centreline samples, grad(T)
+```
+
+The solver works with p_rgh = p − ρ g·h, the pressure minus its hydrostatic part, which is why the walls need `fixedFluxPressure` (it sets the wall gradient of p_rgh that balances gravity). Nu on the hot wall: average (1 − T_P)/(Δx/2) over the wall-adjacent cells; `tools/plot_l3p02.py` does this and also checks the cold wall.
+
+`tools/run_l3p02.sh` runs all four Ra on 40², 80² and 160² cells (160² takes 5–15 minutes per case on one core; Ra = 10³ converges slowest). **Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Not prepared yet.** openfoam.org has no `buoyantBoussinesqSimpleFoam`; the equivalent is `foamRun -solver fluid` with a Boussinesq equation of state, which needs its own case files and a test run.
+
+</Tab>
+</SoftwareTabs>
+
+## Verification and validation
+
+<CsvTable src="L3/P02-heated-cavity/data/gci_nu_esi-v2412.csv" headers={['Case', 'Reference', '40²', '80²', '160²', 'p', 'Nu extrapolated', 'GCI fine %']} />
+
+Verification first: at every Ra the mean Nu converges monotonically with the mesh, and the extrapolated value can be compared with the benchmark's own extrapolated value. Validation (against physics) is not the point here; this is a code-to-code benchmark, so "correct" means "agrees with independent accurate solutions".
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Gravity left off | No flow, Nu = 1 exactly (pure conduction) | Turn gravity on, in −y |
+| Ra computed with μ instead of ν, or with α wrong | Nu far from the benchmark at every Ra | Recompute Ra and Pr from the values in your panels |
+| Boussinesq operating/reference temperature far from the wall temperatures | Correct with Boussinesq in principle, but slower convergence and large p_rgh | Use the mean wall temperature |
+| `zeroGradient` p_rgh on walls (OpenFOAM) | Spurious wall velocities, wrong Nu | `fixedFluxPressure` |
+| Coarse uniform mesh at Ra = 10⁶ | Nu several percent too high (40²: +6 %) | Refine, or grade the mesh towards the hot and cold walls |
+| Stopping on residuals alone | Nu still drifting at 10⁶ | Monitor Nu on both walls; stop when they agree and stop changing |
+
+**What-if experiments** (predict first, then run):
+
+1. Ra = 10⁷ and 10⁸: still steady? (Benchmarks report a steady solution up to about 10⁸ for this cavity.)
+2. Grade the 40² mesh towards the hot and cold walls (ratio 4 each side). How much of the Ra = 10⁶ error disappears?
+3. Swap the walls (hot on the right). Nothing should change except a mirror image; check that it does not.
+
+## References
+
+1. T. Gjesdal, C. E. Wasberg, Ø. Andreassen (2003), Spectral element simulations of buoyancy-driven flow, [arXiv:physics/0305049](https://arxiv.org/abs/physics/0305049), Table 1 (quotes the extrapolated values of de Vahl Davis 1983 and Hortmann et al. 1990).
+2. G. de Vahl Davis (1983), Natural convection of air in a square cavity: a bench mark numerical solution, *Int. J. Numer. Meth. Fluids* 3:249–264 (not opened for this page).
+3. M. Hortmann, M. Perić, G. Scheurer (1990), Finite volume multigrid prediction of laminar natural convection: bench-mark solutions, *Int. J. Numer. Meth. Fluids* 11:189–207 (not opened for this page).
+4. Celik et al. (2008), [doi:10.1115/1.2960953](https://doi.org/10.1115/1.2960953).

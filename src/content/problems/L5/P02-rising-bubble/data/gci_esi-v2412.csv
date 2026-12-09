@@ -1,0 +1,5 @@
+# Meshes 40 x 80 / 80 x 160 / 160 x 320 (refinement ratio 2); GCI after Celik et al. 2008; reference = TP2D finest level
+quantity,reference,N1,N2,N4,observed_order,extrapolated,GCI_fine_percent
+c_min,0.9012,0.8932,0.8941,0.8970,1.61,0.8983,0.193
+v_max,0.2417,0.2368,0.2369,0.2362,2.97,0.2361,0.053
+y_c_t3,1.0813,1.0655,1.0669,1.0700,1.14,1.0726,0.304

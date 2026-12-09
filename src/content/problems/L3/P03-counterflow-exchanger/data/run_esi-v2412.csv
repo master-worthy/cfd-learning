@@ -1,0 +1,6 @@
+# chtMultiRegionSimpleFoam (OpenFOAM ESI v2412), frozen plug flow; middle values at x = 0.5 m; U = q / (T_bA - T_bB); theta = (T_iA - T_bB) / (T_bA - T_bB); change = largest relative change between half and full iteration count
+run,cells,U_mid,U_err_pct,theta_mid,theta_err_pct,q_mid,Tout_A,Tout_B,eps,eps_vs_ideal_pct,iter_change
+exact or ideal,,88.9328,0,0.505929,0,,,,0.689761,0,
+N1,2400,88.4969,-0.490,0.505900,-0.0057,1327.56,315.0257,334.9743,0.699486,1.41,3.3e-10
+N2,9600,88.8242,-0.122,0.505922,-0.0014,1327.42,314.9649,335.0351,0.700701,1.59,2.7e-08
+N4,38400,88.9065,-0.030,0.505927,-0.0003,1327.40,314.9454,335.0546,0.701093,1.64,0.0e+00

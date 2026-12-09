@@ -1,0 +1,5 @@
+---
+interface Props { n: number }
+const { n } = Astro.props;
+---
+<span class="dots" aria-label={`Difficulty ${n} of 5`} title={`Difficulty ${n} of 5`}>{[1,2,3,4,5].map((i) => <span class={i <= n ? '' : 'off'} aria-hidden="true">●</span>)}</span>

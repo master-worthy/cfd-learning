@@ -1,0 +1,6 @@
+---
+// Collapsible block for long material (full scripts, dictionaries, troubleshooting).
+interface Props { title: string; open?: boolean }
+const { title, open = false } = Astro.props;
+---
+<details class="collapse" open={open}><summary>{title}</summary><div class="body"><slot /></div></details>

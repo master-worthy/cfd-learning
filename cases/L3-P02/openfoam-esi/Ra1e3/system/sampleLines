@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      sampleLines;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+type                sets;
+libs                (sampling);
+interpolationScheme cellPoint;
+setFormat           raw;
+fields              (U T);
+
+sets
+{
+    vertical   { type uniform; axis y; start (0.5 0 0.05); end (0.5 1 0.05); nPoints 401; }   // u on x = 0.5
+    horizontal { type uniform; axis x; start (0 0.5 0.05); end (1 0.5 0.05); nPoints 401; }   // v on y = 0.5
+}
+
+// ************************************************************************* //

@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Particle settling in Stokes flow - CFD Learning (MWI), L5-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      kinematicCloudProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solution
+{
+    active          true;
+    coupled         false;      // one-way: the particle does not act on the water
+    transient       yes;
+    cellValueSourceCorrection off;
+    maxCo           1;
+
+    interpolationSchemes { rho cell; U cell; mu cell; }
+
+    integrationSchemes
+    {
+        U               analytical;     // or Euler: see the Solution tab
+    }
+}
+
+constantProperties
+{
+    rho0            2500;
+}
+
+subModels
+{
+    particleForces
+    {
+        sphereDrag;     // Cd = 24/Re (1 + Re^(2/3)/6): Stokes drag times 1.0015 at this Re
+        gravity;        // includes buoyancy: m g (1 - rho/rho_p)
+    }
+
+    injectionModels
+    {
+        release
+        {
+            type            manualInjection;
+            massTotal       0;
+            parcelBasisType fixed;
+            nParticle       1;
+            SOI             0;
+            positionsFile   "kinematicCloudPositions";
+            U0              (0 0 0);
+            sizeDistribution
+            {
+                type        fixedValue;
+                fixedValueDistribution { value 1e-5; }
+            }
+        }
+    }
+
+    dispersionModel          none;
+    patchInteractionModel    standardWallInteraction;
+    standardWallInteractionCoeffs { type rebound; }
+    surfaceFilmModel         none;
+    stochasticCollisionModel none;
+    collisionModel           none;
+}
+
+cloudFunctions {}
+
+// ************************************************************************* //

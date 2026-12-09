@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar heated pipe (axisymmetric wedge) - CFD Learning (MWI), L3-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setExprBoundaryFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+inletProfile
+{
+    field   U;
+
+    expressions
+    (
+        {
+            patch      inlet;
+            target     value;
+            expression #{ vector(2*(1 - sqr(pos().y()/0.5)), 0, 0) #};
+        }
+    );
+}
+
+// ************************************************************************* //

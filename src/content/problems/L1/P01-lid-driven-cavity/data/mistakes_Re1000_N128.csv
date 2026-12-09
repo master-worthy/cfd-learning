@@ -1,0 +1,5 @@
+# Measured consequences of common mistakes, OpenFOAM ESI v1912, Re = 1000, 128x128 (pilot edition runs). Deltas against Ghia.
+case,psi_min,max_du_vs_Ghia,max_dv_vs_Ghia,iterations
+Reference run,-0.11828,0.0055,0.0105,1430
+First-order upwind for momentum,-0.10123,0.0732,0.0736,
+Stopped at residual 1e-3,-0.11509,0.0392,0.0350,258
