@@ -1,0 +1,8 @@
+#!/bin/sh
+# L6-P01 two-stream mixing by diffusion, OpenFOAM Foundation (openfoam.org) v13/v14: uniform velocity, steady scalarTransportFoam (T = mass fraction of A).
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+foamRun > log.solver 2>&1
+foamPostProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+grep "Solving for T" log.solver | tail -1

@@ -1,0 +1,6 @@
+# foamRun -solver shockFluid (OpenFOAM Foundation v13), t = 6 (steady); beta from p level crossings on y = 0.3-1.0; p2/p1 from ramp wall cells 0.3 <= x <= 1.4; rho2/rho1 and M2 averaged between ramp and shock
+run,cells,beta_deg,p2_p1,rho2_rho1,M2
+exact,,39.31393,1.70658,1.45843,1.64052
+mesh 1,80x60,39.43246,1.70661,1.45794,1.63965
+mesh 2,160x120,39.35404,1.70668,1.45827,1.64020
+mesh 4,320x240,39.32385,1.70662,1.45845,1.64044

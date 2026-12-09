@@ -18,6 +18,10 @@ PROB = os.path.join(ROOT, 'src/content/problems/L5/P03-particle-settling')
 DATA, FIG = os.path.join(PROB, 'data'), os.path.join(PROB, 'fig')
 TAG = sys.argv[1] if len(sys.argv) > 1 else 'esi-v2412'
 RUN = os.path.join(ROOT, 'cases/L5-P03/runs', TAG)
+# ESI tracks the parcel one step ahead of the written time, Foundation (particles function object) one step behind
+# (checked against the exact analytical-scheme solution): the release offset is +dt (ESI) or -dt (Foundation)
+SHIFT = -1 if TAG.startswith('foundation') else 1
+WHAT = 'foamRun -solver functions + particles function object (OpenFOAM Foundation v13)' if TAG.startswith('foundation') else 'icoUncoupledKinematicParcelFoam (OpenFOAM ESI v2412)'
 D, RP, RF, MU, G = 1e-5, 2500.0, 1000.0, 1e-3, 9.81
 TAU = RP * D * D / (18 * MU); VT = (1 - RF / RP) * G * TAU
 
@@ -59,14 +63,14 @@ def main():
             raw = np.genfromtxt(os.path.join(RUN, f'{s}_dt{us}.csv'), delimiter=',', names=True)
             # the parcel is tracked one step more than the written time suggests (checked: v(t_n) = exact(t_n + dt) for the
             # analytical scheme, also with SOI > 0), so its effective release is at t = -dt: shift by dt, drop the t = 0 row
-            a = dict(t=np.concatenate(([0.0], raw['t'][1:] + us * 1e-6)), v=np.concatenate(([0.0], raw['v'][1:])), t_raw=raw['t'], v_raw=raw['v'])
+            a = dict(t=np.concatenate(([0.0], raw['t'][1:] + SHIFT * us * 1e-6)), v=np.concatenate(([0.0], raw['v'][1:])), t_raw=raw['t'], v_raw=raw['v'])
             R[(s, us)] = a
             rows.append(dict(scheme=s, dt_us=us, dt_over_tau=f'{us * 1e-6 / TAU:.3f}', v_end=f"{a['v'][-1]:.6e}",
                              v_end_vs_stokes_vt_pct=f"{100 * (a['v'][-1] / VT - 1):.3f}",
                              t63_raw_us=f"{1e6 * t63(a['t_raw'], a['v_raw'], vsd):.3f}",
                              t63_shifted_us=f"{1e6 * t63(a['t'], a['v'], vsd):.3f}"))
     with open(os.path.join(DATA, f'run_{TAG}.csv'), 'w', newline='') as fh:
-        fh.write('# icoUncoupledKinematicParcelFoam (OpenFOAM ESI v2412), sphereDrag + gravity; v_end = last value (t = 100 us written; 7.2-7.3 tau); t63 = time to 63.2 % of the sphereDrag terminal velocity, from the written times (raw) and with the one-step release offset removed (shifted)\n')
+        fh.write(f'# {WHAT}, sphereDrag + gravity; v_end = last value (t = 100 us written; 7.2-7.3 tau); t63 = time to 63.2 % of the sphereDrag terminal velocity, from the written times (raw) and with the one-step release offset removed (shifted)\n')
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     for r in rows: print(r)
     print('tau', TAU, 'vt', VT, 'vt sphereDrag', vsd, 't63 sD', t63(tt, sd, vsd))

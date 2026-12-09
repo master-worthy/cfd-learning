@@ -11,18 +11,19 @@ time: 3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact fully developed relations (thermal resistances in series), derived on the Solution tab and computed by tools/l3p03_exact.py. The epsilon-NTU formula is used only as a comparison, not as the answer"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page (script included). Redefined from the plan's concentric-tube version so the answer is exact; reversible, see DECISIONS.md."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "chtMultiRegionSimpleFoam, 4 meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "foamMultiRun case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: same U, θ and ε as ESI to all printed digits."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L3P03_fluent_meshes.zip, label: "Exchanger 1 m × 22 mm, 2 400 and 9 600 cells; cell zones fluidA, solid, fluidB; coupled walls fluidA_to_solid and solid_to_fluidB", tracks: [C, S], type: Fluent .msh}
   - {file: L3P03_openfoam_ESI.zip, label: "Exchanger case, openfoam.com syntax (chtMultiRegionSimpleFoam, three regions, frozen plug flow)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L3P03_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamMultiRun: fluid, solid, fluid; plug flow with flow no)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L3P03_reference_data.zip, label: "Exact values, run results for every mesh, GCI table, the exact-solution and GCI scripts", tracks: [all], type: CSV / Python}
 check:
   - {key: U_mid, label: "Overall heat transfer coefficient U in the middle of the exchanger (W/(m² K))"}

@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D rising bubble (benchmark test case 1) - CFD Learning (MWI), L5-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleVoF;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         3;
+deltaT          1e-4;
+writeControl    adjustableRunTime;
+writeInterval   0.02;           // alpha written every 0.02 for the circularity
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  yes;
+maxCo           0.2;
+maxAlphaCo      0.2;
+maxDeltaT       0.002;      // N = 1; tools/run_l5p02.sh sets 0.002 / N (capillary time-step limit)
+
+functions
+{
+    // ESI's exprField + volFieldValue are not in openfoam.org. A = int(alpha) dV and int(alpha U) dV every time step;
+    // int(alpha y) dV follows from d/dt int(alpha y) dV = int(alpha v) dV (tools/run_l5p02_foundation.sh integrates it
+    // and checks it against the fields written every 0.02)
+    bubble
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeFields     false;
+        log             false;
+        cellZone        all;
+        operation       volIntegrate;
+        fields          (alpha.bubble);                 // area x depth
+    }
+    bubbleMoments
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeFields     false;
+        log             false;
+        cellZone        all;
+        operation       volIntegrate;                   // weighted by weightField
+        weightField     alpha.bubble;
+        fields          (U);                            // int(alpha U) dV (x depth)
+    }
+}
+
+// ************************************************************************* //

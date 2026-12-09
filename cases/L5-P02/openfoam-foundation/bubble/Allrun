@@ -1,0 +1,11 @@
+#!/bin/sh
+# L5-P02 rising bubble, OpenFOAM Foundation: blockMesh, initial circle (tools/l5p02_foundation_init.py), foamRun (incompressibleVoF).
+cd "${0%/*}" || exit 1
+if [ ! -d constant/polyMesh ]; then
+    blockMesh > log.blockMesh 2>&1
+    checkMesh > log.checkMesh 2>&1
+    python3 "${L5P02_INIT:-../../../../tools/l5p02_foundation_init.py}" . > log.init 2>&1
+fi
+foamRun >> log.solver 2>&1
+touch case.foam
+echo "area, int(alpha y), int(alpha U): postProcessing/bubble*/0/volFieldValue.dat"

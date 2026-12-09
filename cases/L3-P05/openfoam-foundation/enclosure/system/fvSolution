@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p_rgh   { solver PCG; preconditioner DIC; tolerance 1e-8; relTol 0.01; }
+    "rho.*" { solver diagonal; }
+    "Ii.*"  { solver PBiCG; preconditioner DILU; tolerance 1e-12; relTol 0; maxIter 2000; }
+    "(U|h)" { solver PBiCGStab; preconditioner DILU; tolerance 1e-8; relTol 0.1; }
+}
+
+PIMPLE
+{
+    flow            no;     // fluid at rest: no flow is solved, only the energy equation with radiation
+    momentumPredictor no;
+}
+
+relaxationFactors
+{
+    equations { U 0.2; h 0.2; "ILambda.*" 1; }
+}
+
+// ************************************************************************* //

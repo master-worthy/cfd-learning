@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact oblique-shock relations (θ–β–M relation and normal-shock jump conditions), computed by tools/oblique_shock.py; derivation outline on the Solution tab"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact values computed on the site (script included)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "rhoCentralFoam on three meshes (80×60 to 320×240), OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  esi: "rhoCentralFoam on three meshes (80×60 to 320×240), OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "shockFluid case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: within 0.01 degrees and 1e-4 of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L4P03_fluent_meshes.zip, label: "Ramp meshes 80×60 and 160×120 cells; zones inlet (far field), outlet, top (symmetry), runin (symmetry), ramp (wall)", tracks: [C, S], type: Fluent .msh}
   - {file: L4P03_openfoam_ESI.zip, label: "Ramp case, openfoam.com syntax (rhoCentralFoam, marched to steady state)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L4P03_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun -solver shockFluid)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L4P03_reference_data.zip, label: "Exact oblique-shock values, run results, GCI table, the oblique-shock script", tracks: [all], type: CSV / Python}
 check:
   - {key: beta_deg, label: "Shock angle β from the free-stream direction (degrees)"}

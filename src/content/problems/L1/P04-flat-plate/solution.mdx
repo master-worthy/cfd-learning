@@ -78,12 +78,12 @@ Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **r
 
 `wallShearStress` writes $\tau_w$ on every plate face; `writeCellCentres` writes the face positions (field `C`), so you can plot $C_f$ against x. `tools/run_p04.sh` does this for three meshes.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes: converged in 176, 163 and 437 SIMPLEC iterations. Results on the Answer key tab. A run on v2606 is still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes: converged in 176, 163 and 437 SIMPLEC iterations. Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-Same mesh and fields; `constant/physicalProperties` (`viscosityModel constant; nu 1e-4;`), `constant/momentumTransport` (`laminar`), `solver incompressibleFluid;`, and `graphUniform` lines for the profiles. **Test status:** not run yet.
+Same mesh and fields; `constant/physicalProperties` (`viscosityModel constant; nu 1e-4;`), `constant/momentumTransport` (`laminar`), `solver incompressibleFluid;`, and `graphUniform` lines for the profiles. **Test status:** run unchanged with **Foundation OpenFOAM v14** on the owner's laptop (2026-12-09), three meshes: velocity profiles at x = 0.5 and 0.8 m equal to ESI to 1e-9, same iteration counts (176, 163, 437).
 
 </Tab>
 </SoftwareTabs>

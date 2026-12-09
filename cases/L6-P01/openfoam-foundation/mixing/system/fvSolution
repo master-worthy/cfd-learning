@@ -1,0 +1,20 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Binary diffusion of two streams in a channel - CFD Learning (MWI), L6-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    T { solver PBiCGStab; preconditioner DILU; tolerance 1e-13; relTol 0; maxIter 10000; }
+}
+
+PIMPLE { pRefCell 0; pRefValue 0; }     // required by the sub-solver; nothing is solved
+
+// ************************************************************************* //

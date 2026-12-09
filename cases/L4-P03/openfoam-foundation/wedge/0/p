@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Supersonic wedge (oblique shock) - CFD Learning (MWI), L4-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 1;
+
+boundaryField
+{
+    inlet        { type fixedValue; value uniform 1; }
+    outlet       { type zeroGradient; }     // supersonic outflow: everything leaves
+    runIn        { type symmetryPlane; }
+    ramp         { type zeroGradient; }
+    top          { type symmetryPlane; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

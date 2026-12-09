@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sliding mesh (non-conformal coupling) in circular Couette flow - CFD Learning (MWI), L4-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"   // nonConformalCyclic patches made by createNonConformalCouples
+    inner        { type movingWallVelocity; value uniform (0 0 0); }
+    outer        { type noSlip; }
+    "AMI.*"      { type movingWallSlipVelocity; value $internalField; }   // only where the rings do not overlap (nowhere here)
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

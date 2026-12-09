@@ -11,18 +11,19 @@ time: 2 h
 difficulty: 1
 tracks: [C, S]
 source: {name: "Exact solution of the Navier–Stokes equations for flow between concentric rotating cylinders (circular Couette flow), derived on the Solution tab"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "simpleFoam on three O-grid meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
-  foundation: "Not prepared yet."
+  foundation: "Steady incompressibleFluid case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: identical to ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L4P04_fluent_meshes.zip, label: "Annulus O-grid meshes R1 = 0.5 m, R2 = 1 m: 96×20 and 192×40 cells; zones inner, outer (walls)", tracks: [C, S], type: Fluent .msh}
   - {file: L4P04_openfoam_ESI.zip, label: "Couette case, openfoam.com syntax (simpleFoam, rotatingWallVelocity, forces function object)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L4P04_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleFluid, steady, rotatingWallVelocity)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L4P04_reference_data.zip, label: "Run results, GCI table and script", tracks: [all], type: CSV / Python}
 check:
   - {key: torque, label: "Torque on the inner cylinder per metre of length (N·m/m)"}

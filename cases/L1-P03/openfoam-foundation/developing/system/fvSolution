@@ -21,7 +21,7 @@ SIMPLE
 {
     consistent      yes;      // SIMPLEC
     nNonOrthogonalCorrectors 0;
-    residualControl { p 1e-7; }   // U left out: Uz is zero on a wedge, its scaled residual is round-off noise
+    residualControl { p 1e-10; }  // U left out: Uz is zero on a wedge, its scaled residual is round-off noise. p 1e-7 stopped the ny 40 run before U had converged (0.16 % low).
 }
 
 relaxationFactors { equations { U 0.9; } }

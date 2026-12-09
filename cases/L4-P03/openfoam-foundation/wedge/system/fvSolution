@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Supersonic wedge (oblique shock) - CFD Learning (MWI), L4-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+
+PIMPLE
+{
+    nOuterCorrectors 1;     // one pass, as rhoCentralFoam
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "(rho|rhoU|rhoE).*" { solver diagonal; }
+    "U.*" { solver smoothSolver; smoother GaussSeidel; nSweeps 2; tolerance 1e-09; relTol 0.01; }
+    "e.*" { $U; tolerance 1e-10; relTol 0; }
+}
+
+// ************************************************************************* //

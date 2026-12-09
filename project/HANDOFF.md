@@ -28,6 +28,15 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 - **Working rule from the owner (2026-12-09):** keep building and skip blocked items. Stop only when building further would diverge and need pointless rework, or when nothing more can be done until something is resolved. Log every skipped item in section 6.
 - Never change PLAN.md's scope, the owner's Google Doc, project settings or anything outside the deliverables without the owner's explicit yes in that session.
 
+**Working rule: token economy (owner, 2026-12-09).** Same quality and quantity, fewer tokens:
+1. Never read big files whole (logs, CSVs, .msh, built HTML): grep, head, tail or a short script that prints a summary.
+2. Script repeated work: one driver per batch that runs the cases, post-processes, plots and checks, printing a few lines.
+3. Full build and link check once per batch, not after every edit. Headless-browser checks only on 1–2 sample pages, only when the layout changed.
+4. Fewer, bigger zips: about one per meaningful batch.
+5. Thread replies short (3–5 lines), only at the end of a batch or when blocked.
+6. Do not re-read HANDOFF and SESSION_LOG in full: append, and edit only the sections that change.
+7. Subagents only when they really save work, each with a tight brief.
+
 ## 4. Stack and layout (decided 2026-12-09, built the same day)
 - Astro 7 static site, custom course-style interface (white pages, navy headings, course-content sidebar, tabs Question · Answer key · Solution · Results), GitHub Pages via `.github/workflows/deploy.yml`. Content is Markdown/MDX with front matter validated by `src/content.config.ts`.
 - Repository: **https://github.com/master-worthy/cfd-learning** (public, branch `main`), live at **https://master-worthy.github.io/cfd-learning/** (Pages source = GitHub Actions; every push to `main` deploys). Laptop clone: `E:Programming ProjectsCFD Learningd-learning` (core.autocrlf false so scripts keep LF). The cloud copy in `/mnt/project-files/cfd-learning/` is still where cloud threads build; push their changes through a zip or by the laptop. Raw run output (`cases/*/runs/`, `runs/`, laptop logs) and FEATFLOW .txt files are not committed (`.gitignore`). Layout and how to run: `README.md`.
@@ -67,6 +76,7 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 - GitHub: **live since 2026-12-09** (repo and URL in section 4); Deploy and Checks workflows green on the first two pushes; a curl crawl of the live site found 244 linked pages, 0 broken. Fluent: on the owner's laptop, nothing run.
 
 - 2026-12-09 (cloud, evening): every problem now has a question-page schematic and a Fluent mesh figure; 69 Fluent rows confirmed against the public 2025 R2 help (DECISIONS 68); L2–L6 Fluent tables point to L1-P01 F3–F11 for the common steps; dark mode added (DECISIONS 70). Laptop batch 2 merged: Foundation v14 installed on the laptop (/opt/openfoam14, Ubuntu-24.04); Foundation runs of L1-P01…P04 and L2-P02 match ESI (L1-P03 0.16 % low on ny40, stop criterion); ESI v2606rc2 re-runs of 10 problems match v2412. Foundation 13 is also installed in the cloud (apt, /opt/openfoam13; owner approved 2026-12-09); a partial v13 run of L1-P01 (5 of 6 meshes, same iteration counts as ESI) is in cases/L1-P01/runs/foundation-v13.
+- 2026-12-09 (cloud, night): Foundation v13 cases now exist and pass for L3-P01, P02, P03, P05, L4-P02, P03, P04, L5-P03, L6-P01, P02 (see SESSION_LOG and DECISIONS 73-75). Written and running: L4-P01, L4-P05, L5-P01, L5-P02, L5-P04, L6-P03 (tools/run_<id>_foundation.sh; long runs restart from their last write).
 
 ## 6. Next step
 Owner, by hand (when back):

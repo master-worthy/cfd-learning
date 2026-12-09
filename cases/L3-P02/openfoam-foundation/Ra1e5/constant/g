@@ -1,0 +1,17 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       uniformDimensionedVectorField;
+    location    "constant";
+    object      g;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -2 0 0 0 0];
+value           (0 -7.1 0);   // |g| = Ra nu alpha / (beta dT L^3) with nu 7.1e-4, alpha 1e-3, beta 0.01: Ra = 100000
+
+// ************************************************************************* //

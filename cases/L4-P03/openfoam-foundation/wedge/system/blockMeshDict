@@ -1,0 +1,42 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Supersonic wedge (oblique shock) - CFD Learning (MWI), L4-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 1;
+
+// 0-2: bottom line (run-in start, ramp start, ramp end); 3-5: top line; +6 for the back plane (z = 0.01)
+vertices
+(
+    (-0.5 0 0) (0 0 0) (1.5 0.2644904711 0)  (-0.5 1.5 0) (0 1.5 0) (1.5 1.5 0)
+    (-0.5 0 0.01) (0 0 0.01) (1.5 0.2644904711 0.01)  (-0.5 1.5 0.01) (0 1.5 0.01) (1.5 1.5 0.01)
+);
+
+nRunIn  20;
+nRamp   60;
+nHeight 60;
+
+blocks
+(
+    hex (0 1 4 3 6 7 10 9)  ($nRunIn $nHeight 1) simpleGrading (1 1 1)
+    hex (1 2 5 4 7 8 11 10) ($nRamp  $nHeight 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inlet        { type patch;         faces ( (0 6 9 3) ); }
+    outlet       { type patch;         faces ( (2 5 11 8) ); }
+    runIn        { type symmetryPlane; faces ( (0 1 7 6) ); }
+    ramp         { type wall;          faces ( (1 2 8 7) ); }
+    top          { type symmetryPlane; faces ( (3 9 10 4) (4 10 11 5) ); }
+    frontAndBack { type empty;         faces ( (0 3 4 1) (1 4 5 2) (6 7 10 9) (7 8 11 10) ); }
+);
+
+// ************************************************************************* //

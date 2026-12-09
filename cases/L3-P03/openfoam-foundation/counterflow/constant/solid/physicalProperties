@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant/solid";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heSolidThermo;
+    mixture         pureMixture;
+    transport       constIsoSolid;
+    thermo          eConst;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture
+{
+    specie          { molWeight 50; }
+    transport       { kappa 15; }                      // stainless steel
+    thermodynamics  { hf 0; Cv 500; }
+    equationOfState { rho 8000; }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransfer;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+drag
+{
+    particles_dispersedIn_water { type WenYu; residualRe 1e-3; }
+}
+
+virtualMass
+{
+    particles_dispersedIn_water { type constantCoefficient; Cvm 0.5; }
+}
+
+lift {}
+wallLubrication {}
+turbulentDispersion {}
+
+// ************************************************************************* //

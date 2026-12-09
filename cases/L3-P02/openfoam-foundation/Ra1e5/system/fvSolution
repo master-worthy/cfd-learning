@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "rho.*" { solver diagonal; }
+    p_rgh   { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0.01; }
+    "(U|e)" { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0.1; }
+}
+
+PIMPLE
+{
+    momentumPredictor yes;
+    nNonOrthogonalCorrectors 0;
+    pRefCell        0;
+    pRefValue       0;
+    residualControl { p_rgh 1e-6; U 1e-7; e 1e-7; }   // as the ESI case (T there)
+}
+
+relaxationFactors
+{
+    fields    { p_rgh 0.7; }
+    equations { U 0.5; e 0.7; }
+}
+
+// ************************************************************************* //

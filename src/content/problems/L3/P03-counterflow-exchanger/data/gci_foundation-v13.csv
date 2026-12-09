@@ -1,0 +1,4 @@
+# Celik et al. (2008) GCI on the three finest meshes (N1, N2, N4), r = 2
+quantity,finest,extrapolated,observed_order,GCI_fine_pct,exact_or_ideal
+U_mid,88.9065,88.9341,1.99,0.039,88.9328
+eps,0.701093,0.701279,1.63,0.033,0.689761

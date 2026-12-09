@@ -1,0 +1,15 @@
+#!/bin/sh
+# L6-P02 laminar T-junction, OpenFOAM Foundation: steady flow (incompressibleFluid), then the scalar on the converged flow
+# (solver functions + scalarTransport function object, 200 iterations).
+cd "${0%/*}" || exit 1
+cp system/controlDict.flow system/controlDict
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.flow 2>&1
+t=$(ls -d [1-9]* | sort -n | tail -1)
+cp 0/T "$t/T"                                   # start the scalar from the converged flow
+sed "s/^endTime .*/endTime         $((t + 200));/; s/^writeInterval .*/writeInterval   $((t + 200));/" system/controlDict.scalar > system/controlDict
+foamRun > log.scalar 2>&1
+foamPostProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+grep "converged in" log.flow; grep "Solving for T" log.scalar | tail -1

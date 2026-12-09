@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          fluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         60000;  // stops earlier on residualControl
+
+deltaT          1;
+writeControl    timeStep;
+writeInterval   60000;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    #includeFunc writeCellCentres
+}
+
+// ************************************************************************* //

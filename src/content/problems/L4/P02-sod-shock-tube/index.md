@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact Riemann solution of the Euler equations, computed by tools/sod_exact.py (Newton iteration for the star pressure, method derived on the Solution tab); test case of G. A. Sod (1978), J. Comput. Phys. 27:1–31", doi: "10.1016/0021-9991(78)90023-2"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution computed on the site (script included); the initial data are the standard Sod values."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "rhoCentralFoam on 100–800 cells plus a first-order and a maxCo 0.2 variant, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
-  foundation: "Not prepared yet."
+  foundation: "shockFluid case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09), all six runs: same as ESI to 4-5 digits."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L4P02_fluent_meshes.zip, label: "Shock-tube meshes 1 × 0.01 m, 400×1 and 800×1 cells; zones inlet, outlet (ends: set as walls), top, bottom (symmetry)", tracks: [C, S], type: Fluent .msh}
   - {file: L4P02_openfoam_ESI.zip, label: "Sod case, openfoam.com syntax (rhoCentralFoam, setFields)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L4P02_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun -solver shockFluid, Kurganov + vanLeer)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L4P02_reference_data.zip, label: "Exact solution (values and profiles at t = 0.2), run results, the exact Riemann solver script", tracks: [all], type: CSV / Python}
 check:
   - {key: p_star, label: "Pressure in the region between the rarefaction and the shock, p*"}

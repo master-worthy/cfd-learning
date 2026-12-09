@@ -85,12 +85,21 @@ Two cases, `cwt` (constant wall temperature) and `chf` (constant heat flux), on 
 
 Why hold the velocity fixed: the energy equation is linear in T once u is known, so the case converges in about 20 iterations and tests only the thermal part. Fluent (and `buoyantBoussinesqSimpleFoam` with g = 0) solve both; the answer must be the same. `tools/plot_l3p01.py` computes the bulk temperature and the local Nu. `tools/run_l3p01.sh` runs both cases on three meshes in under a minute.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): Nusselt numbers and GCI identical to v2412 on all six runs.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.** openfoam.org v11+ replaced `scalarTransportFoam` by `foamRun -solver functions` with a `scalarTransport` function object; the case needs its own files and a test run.
+**Case structure (openfoam.org v13/v14):** `cwt` and `chf`, written from the ESI cases by `tools/make_l3p01_foundation.py`. Foundation has no `setExprFields`, so instead of fixing the velocity the case solves the flow too, in the same `foamRun`:
+
+| File | Contents | Why |
+|---|---|---|
+| `0/U` | inlet `fixedProfile` with `profile polynomial ((2 0 0) (0 0 0) (-8 0 0));`, `direction (0 1 0)` | u = 2U<sub>b</sub>(1 − r²/R²) at the inlet; a developed profile stays parabolic down the pipe |
+| `system/controlDict` | `solver incompressibleFluid;` and `#includeFunc scalarTransport(T, diffusivity=constant, D=0.01)` | the flow and T are solved together, T by the function object |
+| `constant/physicalProperties` | `nu 0.01` | Re = 100, Pr = 1; the developed Nu depends on neither |
+| `system/fvSolution` | `residualControl { p 1e-10; }`, solver entry for `T` | the same stop rule as L1-P03 |
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three ESI meshes (`tools/run_l3p01_foundation.sh`). Developed Nu on 1600 × 40: 3.6404 (constant wall temperature, exact 3.6568, −0.46 %) and 4.3633 (constant heat flux, exact 4.3636, −0.01 %), within 0.1 % of the ESI runs; the small difference comes from the solved velocity instead of the exact parabola. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

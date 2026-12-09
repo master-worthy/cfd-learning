@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Natural convection in a square cavity (de Vahl Davis) - CFD Learning (MWI), L3-P02
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          eConst;
+    equationOfState Boussinesq;
+    specie          specie;
+    energy          sensibleInternalEnergy;   // not enthalpy: with Boussinesq h would carry p/rho, huge here (g ~ 1e6)
+}
+
+mixture
+{
+    specie          { molWeight 28.9; }
+    equationOfState { rho0 1; T0 0.5; beta 0.01; }   // T0 = mean wall temperature, beta = 0.01 1/K (as ESI TRef, beta)
+    thermodynamics  { Cv 1000; hf 0; }             // Boussinesq: Cp = Cv; large Cv makes K and p work negligible
+    transport       { mu 7.1e-4; Pr 0.71; }          // nu = mu/rho0 = 7.1e-4, alpha = mu/(rho0 Pr) = 1e-3
+}
+
+// ************************************************************************* //

@@ -1,0 +1,15 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvConstraints;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+limitp { type limitPressure; min 1e4; }     // ESI: pMin 10000
+
+// ************************************************************************* //

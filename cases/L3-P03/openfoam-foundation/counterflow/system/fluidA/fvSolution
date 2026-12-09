@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system/fluidA";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "rho.*"  { solver diagonal; }
+    p_rgh    { solver GAMG; smoother GaussSeidel; tolerance 1e-8; relTol 0.01; }
+    "(U|h)"  { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0.01; }
+}
+
+PIMPLE
+{
+    flow            no;     // plug flow: the uniform velocity is kept, only the energy equation is solved
+    momentumPredictor no;
+}
+
+relaxationFactors { equations { h 1; } }
+
+// ************************************************************************* //

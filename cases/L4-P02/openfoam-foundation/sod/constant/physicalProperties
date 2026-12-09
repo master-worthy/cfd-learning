@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sod shock tube - CFD Learning (MWI), L4-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture
+{
+    specie         { molWeight 8314.47; }   // so R = RR/molWeight = 1 J/(kg K) to 8 digits, and T = p / rho
+    thermodynamics { Cp 3.5; hf 0; }            // gamma = Cp/(Cp - R) = 1.4
+    transport      { mu 0; Pr 1; }              // inviscid (Euler equations)
+}
+
+// ************************************************************************* //

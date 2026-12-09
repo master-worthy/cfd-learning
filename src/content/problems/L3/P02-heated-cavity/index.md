@@ -11,18 +11,19 @@ time: 3-4 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Reference Nu (extrapolated): M. Hortmann, M. Perić, G. Scheurer (1990) and G. de Vahl Davis (1983), as quoted in T. Gjesdal, C. E. Wasberg, Ø. Andreassen, “Spectral element simulations of buoyancy-driven flow”, arXiv:physics/0305049, Table 1", url: "https://arxiv.org/abs/physics/0305049"}
-badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Mean Nu at Ra = 10⁴–10⁶ from Table 1 of an opened open-access paper that quotes the original benchmarks; the original 1983 and 1990 papers were not opened. Velocity maxima are not graded (no opened source)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "Ra = 10³–10⁶ on 40², 80² and 160² meshes run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
-  foundation: "Not prepared yet (openfoam.org has no buoyantBoussinesqSimpleFoam; the foamRun set-up needs its own case)."
+  foundation: "Steady fluid-module cases (Boussinesq, scaled properties) run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes for all four Ra: Nu within 0.02 % of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L3P02_fluent_meshes.zip, label: "Unit-square cavity meshes 40×40 and 80×80; zones hot (x = 0), cold (x = 1), adiabatic (top and bottom)", tracks: [C, S], type: Fluent .msh}
   - {file: L3P02_openfoam_ESI.zip, label: "Cavity cases for Ra = 10³, 10⁴, 10⁵, 10⁶, openfoam.com syntax (buoyantBoussinesqSimpleFoam, laminar)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L3P02_openfoam_Foundation.zip, label: "The same four cases in openfoam.org syntax (foamRun fluid module, Boussinesq, steady)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L3P02_reference_data.zip, label: "Reference Nu, run results on three meshes, GCI table and script", tracks: [all], type: CSV / Python}
 check:
   - {key: nu_ra1e4, label: "Mean Nu on the hot wall, Ra = 10⁴"}

@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar heated pipe (axisymmetric wedge) - CFD Learning (MWI), L3-P01
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (1 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedProfile;     // u = 2 Ub (1 - (y/R)^2) = 2 - 8 y^2, Ub = 1, R = 0.5
+        profile         polynomial ((2 0 0) (0 0 0) (-8 0 0));   // coefficients of y^0, y^1, y^2 (v13/v14 Function1 syntax)
+        direction       (0 1 0);
+        origin          0;
+    }
+    outlet { type zeroGradient; }
+    wall   { type noSlip; }
+    front  { type wedge; }
+    back   { type wedge; }
+}
+
+// ************************************************************************* //

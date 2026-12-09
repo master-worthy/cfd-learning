@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Binary diffusion of two streams in a channel - CFD Learning (MWI), L6-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 0.5;
+
+boundaryField
+{
+    inlet        { type fixedProfile; profile squarePulse; start 0; duration 0.5; direction (0 1 0); origin 0; }   // species A in the lower half only
+    outlet       { type zeroGradient; }
+    walls        { type zeroGradient; }   // impermeable walls: zero gradient of T (zero diffusive flux); slip for U
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

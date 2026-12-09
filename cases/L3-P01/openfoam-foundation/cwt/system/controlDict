@@ -1,0 +1,37 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar heated pipe (axisymmetric wedge) - CFD Learning (MWI), L3-P01
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         5000;   // stops earlier on residualControl (p); T is solved every iteration with the flow
+
+deltaT          1;
+writeControl    timeStep;
+writeInterval   5000;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    #includeFunc scalarTransport(T, diffusivity=constant, D=0.01)   // alpha: Pe_D = Ub D / alpha = 100
+    #includeFunc writeCellCentres
+}
+
+// ************************************************************************* //

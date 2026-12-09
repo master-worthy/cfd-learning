@@ -88,12 +88,25 @@ One case, `sod`, 400 × 1 × 1 cells (1D):
 
 rhoCentralFoam is a density-based solver with central-upwind fluxes (Kurganov and Tadmor). It is fully explicit for the inviscid terms, so the Courant number controls both stability and accuracy. `tools/run_l4p02.sh` runs 100–800 cells plus the first-order and maxCo 0.2 variants in a few seconds.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.** openfoam.org v11+ has `foamRun -solver shockFluid` for this; the case needs its own files and a test run.
+**Case structure (openfoam.org v13/v14):** `sod`, written from the ESI case by `tools/make_l4p02_foundation.py`. Same mesh, initial states, gas and line sample:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver shockFluid;` (run with `foamRun`), `maxCo 0.1`, line sample `type lineCell` | shockFluid is the openfoam.org counterpart of rhoCentralFoam |
+| `system/fvSchemes` | `fluxScheme Kurganov;`, `reconstruct(rho) vanLeer`, `reconstruct(U) vanLeerV`, `reconstruct(T) vanLeer` | the same central scheme and limiter as ESI |
+| `system/fvSolution` | `PIMPLE { nOuterCorrectors 1; }` | one pass per time step, as rhoCentralFoam |
+| `constant/physicalProperties` | `hePsiThermo`, perfect gas with molWeight 8314.47 (R = 1), C<sub>p</sub> 3.5 (γ = 1.4), μ = 0 | inviscid Euler equations, T = p/ρ |
+
+```sh
+./Allrun    # blockMesh, setFields, foamRun; line samples in postProcessing/line/<time>/centreline.xy
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) for all six runs on the Answer key tab (`tools/run_l4p02_foundation.sh`). p\*, u\*, shock and contact positions agree with the ESI runs to 4–5 digits (400 cells: p\* 0.30324, shock at 0.85073, both identical to ESI). Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

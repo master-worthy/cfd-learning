@@ -4,7 +4,7 @@
 For each run: concatenate the forceCoeffs histories (one folder per restart), take the last complete lift cycle
 (from one minimum of Cl to the next) for min/max/mean/amp of Cd and Cl as defined on the benchmark page, and the shedding
 frequency from the mean period of the last 10 cycles (St = f D / U_mean, D = 0.1, U_mean = 1). p_diff = p(0.15, 0.2) - p(0.25, 0.2).
-Usage (repository root): python tools/plot_l4p01.py [esi-v2412]
+Usage (repository root): python tools/plot_l4p01.py [esi-v2412 | foundation-v13]
 """
 import csv, glob, gzip, os, shutil, sys
 import numpy as np
@@ -34,10 +34,11 @@ def history(d, sub, cols):
 
 def collect():
     for n in NS:
-        src = os.path.join(ROOT, f'runs/L4-P01/N{n}')
+        fnd = TAG.startswith('foundation')      # Foundation: runs/L4-P01-foundation, forceCoeffs columns Time Cm Cd Cl
+        src = os.path.join(ROOT, f'runs/L4-P01-foundation/N{n}' if fnd else f'runs/L4-P01/N{n}')
         if not os.path.isdir(src): continue
         dst = os.path.join(RUN, f'N{n}'); os.makedirs(dst, exist_ok=True)
-        t, c = history(src, 'coeffs', (1, 4)); _, p = history(src, 'probes', (1, 2))
+        t, c = history(src, 'coeffs', (2, 3) if fnd else (1, 4)); _, p = history(src, 'probes', (1, 2))
         k = min(len(t), len(p))
         with gzip.open(os.path.join(dst, 'history.csv.gz'), 'wt') as fh:
             fh.write('t,Cd,Cl,p_front,p_rear\n')
@@ -94,7 +95,7 @@ def cells(n):
 
 def main():
     os.makedirs(DATA, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-    if TAG == 'esi-v2412': collect()
+    if TAG == 'esi-v2412' or TAG.startswith('foundation'): collect()
     R = {}
     for n in NS:
         if not os.path.exists(os.path.join(RUN, f'N{n}', 'history.csv.gz')): continue

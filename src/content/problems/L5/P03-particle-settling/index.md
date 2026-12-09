@@ -11,18 +11,19 @@ time: 1-2 h
 difficulty: 1
 tracks: [C, S]
 source: {name: "Exact solution for a sphere in Stokes flow released from rest (Stokes drag, gravity and buoyancy), derived on the Solution tab"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page; the drag law of the solver is also integrated exactly (script included)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "icoUncoupledKinematicParcelFoam, two integration schemes × five time steps, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
-  foundation: "Not prepared yet."
+  foundation: "particles function object (solver functions) run with Foundation OpenFOAM v13 (cloud, 2026-12-09), both schemes and five time steps: same t63 as ESI once the release offset is removed."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L5P03_fluent_meshes.zip, label: "2D box 1 × 1 mm, 10×10 cells (any small domain of still water will do)", tracks: [C, S], type: Fluent .msh}
   - {file: L5P03_openfoam_ESI.zip, label: "Settling case, openfoam.com syntax (icoUncoupledKinematicParcelFoam, one parcel, sphereDrag + gravity)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L5P03_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun -solver functions with the particles function object)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L5P03_reference_data.zip, label: "Exact values, run results (velocity histories for all time steps and schemes)", tracks: [all], type: CSV}
 check:
   - {key: v_terminal, label: "Terminal settling velocity (m/s)"}

@@ -83,12 +83,27 @@ Four cases, `Ra1e3` … `Ra1e6`, identical except for `constant/g`:
 
 The solver works with p_rgh = p − ρ g·h, the pressure minus its hydrostatic part, which is why the walls need `fixedFluxPressure` (it sets the wall gradient of p_rgh that balances gravity). Nu on the hot wall: average (1 − T_P)/(Δx/2) over the wall-adjacent cells; `tools/plot_l3p02.py` does this and also checks the cold wall.
 
-`tools/run_l3p02.sh` runs all four Ra on 40², 80² and 160² cells (160² takes 5–15 minutes per case on one core; Ra = 10³ converges slowest). **Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+`tools/run_l3p02.sh` runs all four Ra on 40², 80² and 160² cells (160² takes 5–15 minutes per case on one core; Ra = 10³ converges slowest). **Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.** openfoam.org has no `buoyantBoussinesqSimpleFoam`; the equivalent is `foamRun -solver fluid` with a Boussinesq equation of state, which needs its own case files and a test run.
+**Case structure (openfoam.org v13/v14):** `Ra1e3` … `Ra1e6`, written from the ESI cases by `tools/make_l3p02_foundation.py`. openfoam.org has no `buoyantBoussinesqSimpleFoam`; the equivalent is `foamRun -solver fluid` with a Boussinesq equation of state, solved steady:
+
+| File | Contents | Why |
+|---|---|---|
+| `constant/physicalProperties` | `heRhoThermo`, `Boussinesq` (ρ₀ 1, T₀ 0.5, β 0.01), `eConst` C<sub>v</sub> 1000, `sensibleInternalEnergy`, μ 7.1 × 10⁻⁴, Pr 0.71 | Pr = 0.71; α = μ/(ρ₀ Pr) = 10⁻³ |
+| `constant/g` | \|g\| = Ra ν α /(β ΔT L³) = Ra × 7.1 × 10⁻⁵ | gives the wanted Ra |
+| `system/fvSchemes` | `ddt steadyState`, `div(phi,U)` and `div(phi,e)` as the ESI case | steady |
+| `system/fvSolution` | `PIMPLE` with `residualControl { p_rgh 1e-6; U 1e-7; e 1e-7; }`, relaxation p<sub>rgh</sub> 0.7, U 0.5, e 0.7 | the same stop rule as ESI |
+
+Two choices differ from the ESI case. The properties are scaled (α = 10⁻³ instead of 1), because with α = 1 the gravity needed is about 7 × 10⁶ and the compressible pressure equation diverged at once. Ra and Pr are unchanged, so Nu is the same; velocities in the case are 1000 times smaller, so u* = u L/α = 1000 u. And C<sub>v</sub> is large: the fluid module's energy equation also carries kinetic energy and pressure work, which are negligible in a real gas but not when C<sub>v</sub> ΔT is 1 J/kg. With C<sub>v</sub> = 1 they shifted Nu by 1.5 % at Ra = 10⁵ and Ra = 10⁶ diverged.
+
+```sh
+./Allrun    # blockMesh, foamRun (steady, stops on residualControl), two graphUniform lines through the centre
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on 40², 80² and 160² for all four Ra (`tools/run_l3p02_foundation.sh`). Mean Nu agrees with the ESI runs to 0.02 % or better on every mesh (Ra = 10⁶, 160²: 8.8616 against 8.8627; extrapolated 8.8209 against the reference 8.825). Peak velocities are within 0.3 % of ESI. Data: `data/run_foundation-v13.csv`, `data/gci_nu_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

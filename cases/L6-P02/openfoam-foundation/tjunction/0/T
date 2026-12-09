@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  T-junction mixing (laminar, 2D) - CFD Learning (MWI), L6-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inletMain    { type fixedValue; value uniform 0; }
+    inletBranch  { type fixedValue; value uniform 1; }
+    outlet       { type zeroGradient; }
+    walls        { type zeroGradient; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,41 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Particle settling in Stokes flow - CFD Learning (MWI), L5-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          functions;           // only the function objects run; the water is not solved
+subSolver       incompressibleFluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         1e-4;
+deltaT          1e-6;
+writeControl    timeStep;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   10;
+runTimeModifiable true;
+
+
+functions
+{
+    particles
+    {
+        type            particles;
+        libs            ("liblagrangianFunctionObjects.so");
+    }
+}
+
+// ************************************************************************* //

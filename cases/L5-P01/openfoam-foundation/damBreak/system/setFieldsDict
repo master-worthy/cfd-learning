@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D dam break, square column (Martin & Moyce 1952, n2 = 1) - CFD Learning (MWI), L5-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+defaultFieldValues ( volScalarFieldValue alpha.water 0 );
+
+regions
+(
+    boxToCell
+    {
+        box (-1 -1 -1) (0.05715 0.05715 1);     // the column: 0 <= x <= a, 0 <= y <= a (cell faces lie on x = a and y = a)
+        fieldValues ( volScalarFieldValue alpha.water 1 );
+    }
+);
+
+// ************************************************************************* //

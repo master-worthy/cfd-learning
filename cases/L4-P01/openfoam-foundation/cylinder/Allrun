@@ -1,0 +1,10 @@
+#!/bin/sh
+# L4-P01 cylinder in a channel, Re = 100 (DFG 2D-2), OpenFOAM Foundation: foamRun (incompressibleFluid) to t = 10 s.
+cd "${0%/*}" || exit 1
+if [ ! -d constant/polyMesh ]; then
+    blockMesh > log.blockMesh 2>&1
+    checkMesh > log.checkMesh 2>&1
+fi
+foamRun >> log.solver 2>&1
+touch case.foam
+echo "Cd, Cl history: postProcessing/coeffs/0/forceCoeffs.dat"

@@ -66,6 +66,7 @@ PLANS = {
         'zips': {
             'L3P01_fluent_meshes.zip': [('cases/L3-P01/fluent-meshes', 'L3P01_fluent_meshes')],
             'L3P01_openfoam_ESI.zip': [('cases/L3-P01/openfoam-esi', 'L3P01_openfoam_ESI')],
+            'L3P01_openfoam_Foundation.zip': [('cases/L3-P01/openfoam-foundation', 'L3P01_openfoam_Foundation')],
             'L3P01_reference_data.zip': [('{folder}/data', 'L3P01_reference_data'), ('tools/l3p01_graetz.py', 'L3P01_reference_data/l3p01_graetz.py'),
                                          ('tools/gci_celik2008.py', 'L3P01_reference_data/gci_celik2008.py')],
         },
@@ -75,6 +76,7 @@ PLANS = {
         'zips': {
             'L3P02_fluent_meshes.zip': [('cases/L3-P02/fluent-meshes', 'L3P02_fluent_meshes')],
             'L3P02_openfoam_ESI.zip': [('cases/L3-P02/openfoam-esi', 'L3P02_openfoam_ESI')],
+            'L3P02_openfoam_Foundation.zip': [('cases/L3-P02/openfoam-foundation', 'L3P02_openfoam_Foundation')],
             'L3P02_reference_data.zip': [('{folder}/data', 'L3P02_reference_data'), ('tools/gci_celik2008.py', 'L3P02_reference_data/gci_celik2008.py')],
         },
     },
@@ -83,6 +85,7 @@ PLANS = {
         'zips': {
             'L4P02_fluent_meshes.zip': [('cases/L4-P02/fluent-meshes', 'L4P02_fluent_meshes')],
             'L4P02_openfoam_ESI.zip': [('cases/L4-P02/openfoam-esi', 'L4P02_openfoam_ESI')],
+            'L4P02_openfoam_Foundation.zip': [('cases/L4-P02/openfoam-foundation', 'L4P02_openfoam_Foundation')],
             'L4P02_reference_data.zip': [('{folder}/data', 'L4P02_reference_data'), ('tools/sod_exact.py', 'L4P02_reference_data/sod_exact.py')],
         },
     },
@@ -91,6 +94,7 @@ PLANS = {
         'zips': {
             'L4P03_fluent_meshes.zip': [('cases/L4-P03/fluent-meshes', 'L4P03_fluent_meshes')],
             'L4P03_openfoam_ESI.zip': [('cases/L4-P03/openfoam-esi', 'L4P03_openfoam_ESI')],
+            'L4P03_openfoam_Foundation.zip': [('cases/L4-P03/openfoam-foundation', 'L4P03_openfoam_Foundation')],
             'L4P03_reference_data.zip': [('{folder}/data', 'L4P03_reference_data'), ('tools/oblique_shock.py', 'L4P03_reference_data/oblique_shock.py'),
                                          ('tools/gci_celik2008.py', 'L4P03_reference_data/gci_celik2008.py')],
         },
@@ -100,6 +104,7 @@ PLANS = {
         'zips': {
             'L4P04_fluent_meshes.zip': [('cases/L4-P04/fluent-meshes', 'L4P04_fluent_meshes')],
             'L4P04_openfoam_ESI.zip': [('cases/L4-P04/openfoam-esi', 'L4P04_openfoam_ESI')],
+            'L4P04_openfoam_Foundation.zip': [('cases/L4-P04/openfoam-foundation', 'L4P04_openfoam_Foundation')],
             'L4P04_reference_data.zip': [('{folder}/data', 'L4P04_reference_data'), ('tools/gci_celik2008.py', 'L4P04_reference_data/gci_celik2008.py')],
         },
     },
@@ -108,6 +113,7 @@ PLANS = {
         'zips': {
             'L6P01_fluent_meshes.zip': [('cases/L6-P01/fluent-meshes', 'L6P01_fluent_meshes')],
             'L6P01_openfoam_ESI.zip': [('cases/L6-P01/openfoam-esi', 'L6P01_openfoam_ESI')],
+            'L6P01_openfoam_Foundation.zip': [('cases/L6-P01/openfoam-foundation', 'L6P01_openfoam_Foundation')],
             'L6P01_reference_data.zip': [('{folder}/data', 'L6P01_reference_data'), ('tools/l6p01_exact.py', 'L6P01_reference_data/l6p01_exact.py'),
                                          ('tools/gci_celik2008.py', 'L6P01_reference_data/gci_celik2008.py')],
         },
@@ -117,6 +123,7 @@ PLANS = {
         'zips': {
             'L6P02_fluent_meshes.zip': [('cases/L6-P02/fluent-meshes', 'L6P02_fluent_meshes')],
             'L6P02_openfoam_ESI.zip': [('cases/L6-P02/openfoam-esi', 'L6P02_openfoam_ESI')],
+            'L6P02_openfoam_Foundation.zip': [('cases/L6-P02/openfoam-foundation', 'L6P02_openfoam_Foundation')],
             'L6P02_reference_data.zip': [('{folder}/data', 'L6P02_reference_data'), ('tools/plot_l6p02.py', 'L6P02_reference_data/plot_l6p02.py'),
                                          ('tools/gci_celik2008.py', 'L6P02_reference_data/gci_celik2008.py')],
         },
@@ -143,6 +150,7 @@ PLANS = {
         'zips': {
             'L3P03_fluent_meshes.zip': [('cases/L3-P03/fluent-meshes', 'L3P03_fluent_meshes')],
             'L3P03_openfoam_ESI.zip': [('cases/L3-P03/openfoam-esi', 'L3P03_openfoam_ESI')],
+            'L3P03_openfoam_Foundation.zip': [('cases/L3-P03/openfoam-foundation', 'L3P03_openfoam_Foundation')],
             'L3P03_reference_data.zip': [('{folder}/data', 'L3P03_reference_data'), ('tools/l3p03_exact.py', 'L3P03_reference_data/l3p03_exact.py'), ('tools/gci_celik2008.py', 'L3P03_reference_data/gci_celik2008.py')],
         },
     },
@@ -159,6 +167,7 @@ PLANS = {
         'zips': {
             'L3P05_fluent_meshes.zip': [('cases/L3-P05/fluent-meshes', 'L3P05_fluent_meshes')],
             'L3P05_openfoam_ESI.zip': [('cases/L3-P05/openfoam-esi', 'L3P05_openfoam_ESI')],
+            'L3P05_openfoam_Foundation.zip': [('cases/L3-P05/openfoam-foundation', 'L3P05_openfoam_Foundation')],
             'L3P05_reference_data.zip': [('{folder}/data', 'L3P05_reference_data'), ('tools/l3p05_exact.py', 'L3P05_reference_data/l3p05_exact.py')],
         },
     },
@@ -192,6 +201,7 @@ PLANS = {
         'zips': {
             'L5P03_fluent_meshes.zip': [('cases/L5-P03/fluent-meshes', 'L5P03_fluent_meshes')],
             'L5P03_openfoam_ESI.zip': [('cases/L5-P03/openfoam-esi', 'L5P03_openfoam_ESI')],
+            'L5P03_openfoam_Foundation.zip': [('cases/L5-P03/openfoam-foundation', 'L5P03_openfoam_Foundation')],
             'L5P03_reference_data.zip': [('{folder}/data', 'L5P03_reference_data'), ('cases/L5-P03/runs/esi-v2412', 'L5P03_reference_data/runs')],
         },
     },

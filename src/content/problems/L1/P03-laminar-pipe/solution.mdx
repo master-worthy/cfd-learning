@@ -114,12 +114,12 @@ cd developing && ./Allrun          # blockMesh, checkMesh, icoFoam, sampleLines 
 awk '$1==9 || $1==13' postProcessing/sampleLines/40/centreline_p_U.xy   # p at x = 9 and 13 m
 ```
 
-**Test status:** both run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud); icoFoam on 10, 20 and 40 cells across the radius (`tools/run_p03.sh`). v2606 still to do.
+**Test status:** both run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud); icoFoam on 10, 20 and 40 cells across the radius (`tools/run_p03.sh`). Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): icoFoam gives the same results as v2412 to the digit. simpleFoam on 20 cells gives dp/dx −0.319994 there and on an apt-installed v2412 (laptop), against the exact −0.32, so the offset seen in the cloud run appears to be specific to the conda-forge v2412 build.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-One steady case (`foamRun`, `incompressibleFluid`), the Foundation counterpart of the simpleFoam case. **Test status:** not run yet. Foundation has no icoFoam; if its result fails the force balance in the same way, run it in transient mode (PIMPLE) and compare.
+One steady case (`foamRun`, `incompressibleFluid`), the Foundation counterpart of the simpleFoam case. **Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on ny 10, 20 and 40: centreline speed at x = 12 m 1.9756, 1.9930 and 1.9978 m/s, the same as the ESI icoFoam runs to four digits, so the steady Foundation solver does not show the simpleFoam offset. Stop on `residualControl { p 1e-10; }`: with 1e-7 the ny 40 run stopped early, 0.16 % low (laptop v14 run).
 
 </Tab>
 </SoftwareTabs>

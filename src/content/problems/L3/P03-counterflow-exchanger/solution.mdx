@@ -106,7 +106,22 @@ One case, `counterflow` (mesh N = 1: 100 × 10 cells in each channel, 100 × 4 i
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `counterflow`, written from the ESI case by `tools/make_l3p03_foundation.py`. Same mesh, properties and inlet temperatures; the multi-region solver is `foamMultiRun`:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `regionSolvers { fluidA fluid; solid solid; fluidB fluid; }` | one solver module per region (no `regionProperties`) |
+| `constant/fluid*/physicalProperties` | `heRhoThermo`, `rhoConst` 1000, `hConst` $c_{p}$ 4000, μ = 10⁻³, Pr = 6.667 | k = 0.6 W/(m K) |
+| `constant/solid/physicalProperties` | `heSolidThermo`, `constIsoSolid` κ = 15, `eConst` | steel |
+| `system/fluid*/fvSolution` | `PIMPLE { flow no; }` | the plug flow in `0/fluid*/U` is kept; only enthalpy is solved (ESI: `frozenFlow yes`) |
+| `system/*/fvSchemes` | `ddt steadyState`, `div(phi,h) bounded Gauss linearUpwind grad(h)` | steady, as the ESI case |
+| `0/*/T` | `coupledTemperature` on `fluidA_to_solid`, `solid_to_fluidA`, `solid_to_fluidB`, `fluidB_to_solid` | conjugate heat transfer |
+
+```sh
+./Allrun    # blockMesh, splitMeshRegions -cellZonesOnly -overwrite, foamMultiRun (1000 iterations)
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on N = 1, 2, 4 (`tools/run_l3p03_foundation.sh`). U in the middle on N4: 88.9065 W/(m² K) (exact 88.9328, −0.03 %), θ 0.505927, ε 0.701093: the same as the ESI runs to all printed digits. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

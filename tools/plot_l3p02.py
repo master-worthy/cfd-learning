@@ -5,7 +5,7 @@ Units: L = 1, Delta T = 1, alpha = 1, so velocities are in alpha/L and Nu = mean
 Nu is taken from the wall-adjacent cells as (T_wall - T_P)/(dx/2), the same gradient the solver uses for the wall flux.
 Steps: (1) copy the latest fields of runs/L3-P02/<Ra>_<n> (made by tools/run_l3p02.sh) into cases/L3-P02/runs/<tag>,
 (2) tabulate and run a GCI on Nu, (3) draw the figures.
-Usage (repository root): python tools/plot_l3p02.py [esi-v2412]
+Usage (repository root): python tools/plot_l3p02.py [esi-v2412 | foundation-v13]
 """
 import csv, glob, gzip, os, re, shutil, sys
 import numpy as np
@@ -63,7 +63,15 @@ def load(ra, n):
     T, U, C = T[o].reshape(n, n), U[o].reshape(n, n, 3), C[o].reshape(n, n, 3)
     dx = 1.0 / n
     nu_hot = np.mean((1 - T[:, 0]) / (dx / 2)); nu_cold = np.mean(T[:, -1] / (dx / 2))
-    v = np.loadtxt(glob.glob(f'{d}/vertical_*.xy')[0]); h = np.loadtxt(glob.glob(f'{d}/horizontal_*.xy')[0])  # coord, T, Ux, Uy, Uz
+    if TAG.startswith('foundation'):
+        # Foundation runs (tools/run_l3p02_foundation.sh): scaled properties, u* = 1000 u; graphUniform columns distance, Ux, Uy, Uz, T
+        U = U * 1000
+        def line(tag):
+            a = np.loadtxt(glob.glob(f'{d}/postProcessing/graphUniform(start=({tag}*/*/*.xy')[0])
+            return np.column_stack((a[:, 0], a[:, 4], 1000 * a[:, 1:4]))
+        v, h = line('0.500.05)'), line('00.50.05)')
+    else:
+        v = np.loadtxt(glob.glob(f'{d}/vertical_*.xy')[0]); h = np.loadtxt(glob.glob(f'{d}/horizontal_*.xy')[0])  # coord, T, Ux, Uy, Uz
     iu, iv = np.argmax(v[:, 2]), np.argmax(h[:, 3])
     with gzip.open(f'{d}/log.solver.gz', 'rt') as fh:
         m = re.search(r'converged in (\d+)', fh.read())

@@ -1,0 +1,6 @@
+# scalarTransport function object (OpenFOAM Foundation v13, solver functions), steady, linearUpwind; wall values from the lineFace sample (cell value downstream of each face crossing); mass fraction of A on the lower wall at x = 5, 10, 20 H; L_mix = x/H where it is within 0.01 of 0.5
+run,cells,c5,c10,c20,lmix
+exact (with axial diffusion),,0.88625,0.73747,0.58861,42.12613
+ny20,500x20,0.88748,0.73863,0.58922,42.24172
+ny40,1000x40,0.88701,0.73805,0.58887,42.16752
+ny80,2000x80,0.88666,0.73776,0.58873,42.14273

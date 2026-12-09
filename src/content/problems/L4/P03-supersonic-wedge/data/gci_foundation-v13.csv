@@ -1,0 +1,5 @@
+# Meshes 80x60 / 160x120 / 320x240, GCI after Celik et al. 2008
+quantity,exact,mesh1,mesh2,mesh4,observed_order,extrapolated,GCI_fine_percent
+beta_deg,39.31393,39.43246,39.35404,39.32385,1.38,39.30496,0.060
+p2_p1,1.70658,1.70661,1.70668,1.70662,0.10,1.70569,0.068
+M2,1.64052,1.63965,1.64020,1.64044,1.24,1.64061,0.013

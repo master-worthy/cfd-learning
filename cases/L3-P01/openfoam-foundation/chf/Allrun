@@ -1,0 +1,9 @@
+#!/bin/sh
+# L3-P01 laminar heated pipe, OpenFOAM Foundation (openfoam.org v13/v14): steady Poiseuille flow with a parabolic
+# inlet (fixedProfile) and T by the scalarTransport function object, one foamRun.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+grep "converged in" log.solver || echo "Ran to endTime - check log.solver"

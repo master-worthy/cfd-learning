@@ -225,7 +225,7 @@ foamLog log.simpleFoam                # residual history in ./logs
 grep "converged in" log.simpleFoam
 ```
 
-**Test status:** run end to end, unchanged, with **OpenFOAM ESI v2412** on 2026-12-09 (all six meshes, `sampleLines` included): 128² converged in 1577 (Re 100) and 1430 (Re 1000) SIMPLEC iterations, the same as the pilot's v1912 runs, and the results reproduce the answer key (see the Answer key tab). A run on the newest release (v2606) on the owner's PC is still to do.
+**Test status:** run end to end, unchanged, with **OpenFOAM ESI v2412** on 2026-12-09 (all six meshes, `sampleLines` included): 128² converged in 1577 (Re 100) and 1430 (Re 1000) SIMPLEC iterations, the same as the pilot's v1912 runs, and the results reproduce the answer key (see the Answer key tab). Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
@@ -251,7 +251,7 @@ foamPostProcess -func "graphUniform(start=(0 0.5 0.05), end=(1 0.5 0.05), nPoint
 grep "converged in" log.foamRun
 ```
 
-**Test status:** not run yet. The files follow the v13/v14 `incompressibleFluid` tutorials keyword by keyword; treat them as untested until the owner's WSL run.
+**Test status:** run unchanged with **Foundation OpenFOAM v14** on the owner's laptop (2026-12-09), all six meshes: the same iteration counts as ESI, centreline velocities equal to ESI to 1e-10. A cloud v13 run of five meshes gave the same iteration counts.
 
 Note on p: kinematic pressure p/ρ [m²/s²] in both flavours (dimensions `[0 2 -2 0 0 0 0]`). Foundation v14 writes dimensions by name; the numeric form is the long-standing syntax and is expected to read in v14.
 

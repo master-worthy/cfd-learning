@@ -1,0 +1,17 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D rising bubble (benchmark test case 1) - CFD Learning (MWI), L5-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties.liquid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+viscosityModel  constant;
+
+nu              0.01;
+
+rho             1000;

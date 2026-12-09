@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 300;
+
+boundaryField
+{
+    hot          { type fixedValue; value uniform 1000; }
+    "(top|left|right)" { type fixedValue; value uniform 300; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

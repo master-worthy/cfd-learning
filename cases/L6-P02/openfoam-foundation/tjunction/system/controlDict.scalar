@@ -1,0 +1,37 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  T-junction mixing (laminar, 2D) - CFD Learning (MWI), L6-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          functions;             // stage 2: only the function objects run on the converged flow
+subSolver       incompressibleFluid;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         10200;          // Allrun sets latestTime + 200
+deltaT          1;
+writeControl    timeStep;
+writeInterval   10200;          // Allrun sets the same value
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+
+functions
+{
+    #includeFunc scalarTransport(T, diffusivity=constant, D=0.002)   // Sc = nu / D = 10
+}
+
+// ************************************************************************* //

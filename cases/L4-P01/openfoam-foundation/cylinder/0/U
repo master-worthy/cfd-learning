@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder in a channel, Re = 100 (DFG 2D-2) - CFD Learning (MWI), L4-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedProfile;   // u = 4 Um y (H - y)/H^2, Um = 1.5, H = 0.41: maximum 1.5, mean 1.0
+        profile     polynomial ((0 0 0) (14.6341463415 0 0) (-35.6930398572 0 0));
+        direction   (0 1 0);
+        origin      0;
+    }
+    outlet       { type zeroGradient; }
+    walls        { type noSlip; }
+    cylinder     { type noSlip; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

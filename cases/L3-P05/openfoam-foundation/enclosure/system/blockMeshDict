@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale 1;
+
+vertices ( (0 0 0) (1 0 0) (1 1 0) (0 1 0) (0 0 0.1) (1 0 0.1) (1 1 0.1) (0 1 0.1) );
+
+blocks ( hex (0 1 2 3 4 5 6 7) (40 40 1) simpleGrading (1 1 1) );   // tools/run_l3p05.sh sets n x n
+
+boundary
+(
+    hot    { type wall; faces ( (0 1 5 4) ); }    // y = 0, 1000 K
+    top    { type wall; faces ( (3 7 6 2) ); }    // y = 1, 300 K
+    left   { type wall; faces ( (0 4 7 3) ); }    // x = 0, 300 K
+    right  { type wall; faces ( (1 2 6 5) ); }    // x = 1, 300 K
+);
+
+defaultPatch { name frontAndBack; type empty; }
+
+// ************************************************************************* //

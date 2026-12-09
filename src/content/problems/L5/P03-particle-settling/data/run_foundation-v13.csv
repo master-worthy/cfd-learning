@@ -1,0 +1,12 @@
+# foamRun -solver functions + particles function object (OpenFOAM Foundation v13), sphereDrag + gravity; v_end = last value (t = 100 us written; 7.2-7.3 tau); t63 = time to 63.2 % of the sphereDrag terminal velocity, from the written times (raw) and with the one-step release offset removed (shifted)
+scheme,dt_us,dt_over_tau,v_end,v_end_vs_stokes_vt_pct,t63_raw_us,t63_shifted_us
+analytical,1,0.072,8.156675e-05,-0.224,14.867,13.867
+analytical,2,0.144,8.156195e-05,-0.230,15.872,13.872
+analytical,5,0.360,8.154528e-05,-0.250,19.014,14.014
+analytical,10,0.720,8.150814e-05,-0.296,24.728,14.728
+analytical,20,1.440,8.137906e-05,-0.454,33.087,16.544
+Euler,1,0.072,8.154880e-05,-0.246,15.364,14.364
+Euler,2,0.144,8.152089e-05,-0.280,16.872,14.872
+Euler,5,0.360,8.139734e-05,-0.431,21.377,16.377
+Euler,10,0.720,8.101843e-05,-0.895,28.743,18.743
+Euler,20,1.440,7.934800e-05,-2.938,43.400,23.400

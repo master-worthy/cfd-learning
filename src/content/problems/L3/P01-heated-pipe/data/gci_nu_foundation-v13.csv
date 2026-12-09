@@ -1,0 +1,4 @@
+# Fully developed Nu_D (mean over 30-36 D), Pe_D = 100, meshes 400x10 / 800x20 / 1600x40, GCI after Celik et al. 2008
+case,reference,ny10,ny20,ny40,observed_order,extrapolated,GCI_fine_percent
+constant wall temperature,3.65724,3.58490,3.62208,3.64039,1.02,3.65818,0.611
+constant wall heat flux,4.36364,4.37161,4.36397,4.36332,3.54,4.36326,0.002

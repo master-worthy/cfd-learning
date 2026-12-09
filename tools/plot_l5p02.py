@@ -19,6 +19,7 @@ PROB = os.path.join(ROOT, 'src/content/problems/L5/P02-rising-bubble')
 DATA, FIG = os.path.join(PROB, 'data'), os.path.join(PROB, 'fig')
 TAG = sys.argv[1] if len(sys.argv) > 1 else 'esi-v2412'
 RUN = os.path.join(ROOT, 'cases/L5-P02/runs', TAG)
+SRC = 'runs/L5-P02-foundation' if TAG.startswith('foundation') else 'runs/L5-P02'   # working runs (tools/run_l5p02*.sh)
 REFD = os.path.join(ROOT, 'cases/L5-P02/featflow')
 GROUPS = {'c1g1l7': 'TP2D (TU Dortmund)', 'c1g2l3': 'FreeLIFE (EPFL)', 'c1g3l4': 'MooNMD (Magdeburg)'}
 NS = (1, 2, 4)
@@ -43,7 +44,7 @@ def perimeter(a, nx, ny):
 
 
 def collect(n):
-    src = os.path.join(ROOT, f'runs/L5-P02/N{n}')
+    src = os.path.join(ROOT, f'{SRC}/N{n}')
     nx, ny = 40 * n, 80 * n
     q = np.loadtxt(glob.glob(f'{src}/postProcessing/bubble/*/volFieldValue.dat')[0])
     t, A, ay, av = q[:, 0], q[:, 1] / DZ, q[:, 2] / DZ, q[:, 3] / DZ
@@ -86,9 +87,9 @@ def quantities(t, c_t, c, y, v):
 
 def main():
     os.makedirs(DATA, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-    have = [n for n in NS if os.path.exists(os.path.join(ROOT, f'runs/L5-P02/N{n}/log.solver'))
-            and 'End' in open(os.path.join(ROOT, f'runs/L5-P02/N{n}/log.solver')).read()[-200:]]
-    if TAG == 'esi-v2412':
+    have = [n for n in NS if os.path.exists(os.path.join(ROOT, f'{SRC}/N{n}/log.solver'))
+            and 'End' in open(os.path.join(ROOT, f'{SRC}/N{n}/log.solver')).read()[-200:]]
+    if TAG == 'esi-v2412' or TAG.startswith('foundation'):
         for n in have: collect(n)
     ref, R, H = {}, {}, {}
     for g, name in GROUPS.items():

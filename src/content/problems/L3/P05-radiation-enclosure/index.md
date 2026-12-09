@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact 2D view factors (crossed strings and the strip-to-strip formula), derived on the Solution tab and computed by tools/l3p05_exact.py"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page (script included)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "fvDOM (discrete ordinates) with 4 to 128 rays and 20² to 160² cells, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  esi: "fvDOM (discrete ordinates) with 4 to 128 rays and 20² to 160² cells, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Case for v13/v14 (fluid module with flow no, radiation fvModel) run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on every mesh and ray count: identical to ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L3P05_fluent_meshes.zip, label: "Square 1 × 1 m, 40² and 80² cells; zones bottom (hot), top, sides", tracks: [C, S], type: Fluent .msh}
   - {file: L3P05_openfoam_ESI.zip, label: "Enclosure case, openfoam.com syntax (buoyantSimpleFoam with the gas at rest, fvDOM, black walls)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L3P05_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun fluid module with flow no, radiation fvModel, fvDOM)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L3P05_reference_data.zip, label: "Exact values, run results for every ray count and mesh, the exact-solution script", tracks: [all], type: CSV / Python}
 check:
   - {key: Q_top, label: "Heat absorbed by the top wall per metre of depth (W/m)"}

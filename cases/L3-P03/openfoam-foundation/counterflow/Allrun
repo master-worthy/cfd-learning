@@ -1,0 +1,11 @@
+#!/bin/sh
+# L3-P03 counterflow exchanger, OpenFOAM Foundation: foamMultiRun (fluid, solid, fluid), energy only.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+splitMeshRegions -cellZonesOnly -overwrite > log.splitMeshRegions 2>&1
+foamMultiRun > log.solver 2>&1
+foamPostProcess -region fluidA -func writeCellCentres -latestTime > log.cc 2>&1
+foamPostProcess -region solid -func writeCellCentres -latestTime >> log.cc 2>&1
+foamPostProcess -region fluidB -func writeCellCentres -latestTime >> log.cc 2>&1
+touch case.foam

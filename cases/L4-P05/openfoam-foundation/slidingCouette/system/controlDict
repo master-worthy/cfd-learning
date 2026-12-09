@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sliding mesh (non-conformal coupling) in circular Couette flow - CFD Learning (MWI), L4-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         10;             // diffusion time (R2 - R1)^2 / nu = 5 s; the slowest transient decays by e^-20 by t = 10 s
+deltaT          0.01;           // the rotor moves 0.5 degree per step; tools/run_l4p05.sh sets 0.01 / N
+writeControl    adjustableRunTime;
+writeInterval   2;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  no;
+
+functions
+{
+    torque
+    {
+        type            forces;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   10;
+        patches         (inner);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 0 0);
+    }
+}
+
+// ************************************************************************* //

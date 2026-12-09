@@ -75,12 +75,26 @@ One case, `settling`: a one-cell 1 mm box of still water and one parcel.
 
 `tools/run_l5p03.sh` runs both integration schemes with Δt = 1, 2, 5, 10 and 20 µs in a few seconds and writes the velocity histories.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `settling`, written from the ESI case by `tools/make_l5p03_foundation.py`. openfoam.org has no `icoUncoupledKinematicParcelFoam`; the equivalent is the `particles` function object run by `foamRun -solver functions`:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver functions; subSolver incompressibleFluid;` and `functions { particles { type particles; libs ("liblagrangianFunctionObjects.so"); } }` | the still water is read, not solved; only the particle is tracked |
+| `constant/cloudProperties` | `type cloud;`, `rho0 2500`, `sphereDrag`, `gravity`, `manualInjection` with `uniformParcelSize nParticle; nParticle 1;`, diameter `fixedValue` 10 µm, integration scheme `analytical` or `Euler` | the same particle and forces as ESI's `kinematicCloudProperties` |
+| `constant/cloudPositions` | one position, (0.5, 0.5, 0.5) mm | release point |
+| `constant/physicalProperties` | `viscosityModel constant; nu 1e-6; rho 1000;` | water |
+| `system/fvSolution` | `PIMPLE { pRefCell 0; pRefValue 0; }` | required by the sub-solver; nothing is solved |
+
+```sh
+./Allrun    # blockMesh, foamRun; particle velocity in <time>/lagrangian/cloud/U
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) for both schemes and all five time steps (`tools/run_l5p03_foundation.sh`). The release offset has the opposite sign: Foundation tracks the parcel one step *behind* the written time (no particle in the first written step), ESI one step ahead. With that offset removed the response time t₆₃ is identical to ESI for Δt ≤ 5 µs (13.867 µs on the finest step); for larger steps the offset is a large part of the record, so the raw values differ. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

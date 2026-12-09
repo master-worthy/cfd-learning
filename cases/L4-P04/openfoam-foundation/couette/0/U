@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Circular Couette flow (Taylor-Couette, laminar) - CFD Learning (MWI), L4-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inner        { type rotatingWallVelocity; origin (0 0 0); axis (0 0 1); omega 1; }
+    outer        { type noSlip; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

@@ -17,6 +17,7 @@ PROB = os.path.join(ROOT, 'src/content/problems/L5/P01-dam-break')
 DATA, FIG = os.path.join(PROB, 'data'), os.path.join(PROB, 'fig')
 TAG = sys.argv[1] if len(sys.argv) > 1 else 'esi-v2412'
 RUN = os.path.join(ROOT, 'cases/L5-P01/runs', TAG)
+SRC = 'runs/L5-P01-foundation' if TAG.startswith('foundation') else 'runs/L5-P01'   # working runs (tools/run_l5p01*.sh)
 A, G = 0.05715, 9.81
 NS = (1, 2, 4)
 MESH = {1: '#9ec3e6', 2: '#4f8fcf', 4: '#0f2f57'}
@@ -47,7 +48,7 @@ def front(a_row, dx):
 
 
 def collect(n):
-    src = os.path.join(ROOT, f'runs/L5-P01/N{n}')
+    src = os.path.join(ROOT, f'{SRC}/N{n}')
     nx, ny = 120 * n, 40 * n; dx = 6 * A / nx
     times = sorted((d for d in os.listdir(src) if re.fullmatch(r'[0-9.e-]+', d)), key=float)
     rows = [(0.0, A)]
@@ -71,9 +72,9 @@ def t_at(T, Z, z0):
 
 def main():
     os.makedirs(DATA, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-    have = [n for n in NS if os.path.exists(os.path.join(ROOT, f'runs/L5-P01/N{n}/log.solver'))
-            and 'End' in open(os.path.join(ROOT, f'runs/L5-P01/N{n}/log.solver')).read()[-200:]]
-    if TAG == 'esi-v2412':
+    have = [n for n in NS if os.path.exists(os.path.join(ROOT, f'{SRC}/N{n}/log.solver'))
+            and 'End' in open(os.path.join(ROOT, f'{SRC}/N{n}/log.solver')).read()[-200:]]
+    if TAG == 'esi-v2412' or TAG.startswith('foundation'):
         for n in have: collect(n)
     with open(os.path.join(DATA, 'martin_moyce_table1.csv'), 'w') as fh:
         fh.write('# Martin & Moyce (1952) Part IV table 1 (n2 = 1): mean T = t sqrt(g/a) at each Z = z/a; T normalised to 0.80 at Z = 1.44 in the experiment\n')

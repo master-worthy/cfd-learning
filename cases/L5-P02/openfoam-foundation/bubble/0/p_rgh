@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D rising bubble (benchmark test case 1) - CFD Learning (MWI), L5-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    bottom       { type fixedFluxPressure; value uniform 0; }
+    top          { type fixedFluxPressure; value uniform 0; }
+    sides        { type fixedFluxPressure; value uniform 0; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Radiation in a square enclosure (black walls, transparent medium) - CFD Learning (MWI), L3-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      radiationProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+radiation       on;
+
+radiationModel  fvDOM;
+
+fvDOMCoeffs
+{
+    nPhi        4;      // rays per quadrant in the plane (2D: 4 nPhi rays in all); tools/run_l3p05.sh varies it
+    nTheta      1;      // not used in 2D
+    tolerance   1e-8;
+    maxIter     5;      // black walls: one sweep of the rays is exact; a few are allowed
+}
+
+solverFreq      1;
+
+absorptionEmissionModel constant;
+
+constantCoeffs
+{
+    absorptivity    0;      // transparent medium
+    emissivity      0;
+    E               0;
+}
+
+scatterModel    none;
+
+sootModel       none;
+
+// ************************************************************************* //

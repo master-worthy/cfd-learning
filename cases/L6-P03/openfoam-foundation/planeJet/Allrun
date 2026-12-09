@@ -1,0 +1,11 @@
+#!/bin/sh
+# L6-P03 laminar plane jet, OpenFOAM Foundation: blockMesh, exact inlet profiles (setInlet.py), foamRun (incompressibleFluid
+# with two scalarTransport function objects).
+cd "${0%/*}" || exit 1
+rm -rf 0 && cp -r 0.orig 0
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamPostProcess -func writeCellCentres -time 0 > log.cc0 2>&1
+python3 setInlet.py > log.setInlet
+foamRun > log.solver 2>&1
+touch case.foam

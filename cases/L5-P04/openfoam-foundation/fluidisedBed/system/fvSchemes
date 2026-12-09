@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+ddtSchemes      { default Euler; }
+
+gradSchemes     { default Gauss linear; }
+
+divSchemes
+{
+    default                         none;
+    div(phi,alpha)                  Gauss vanLeer;
+    div(phir,alpha)                 Gauss vanLeer;
+    div(alphaRhoPhi,U)              Gauss limitedLinearV 1;
+    div(phi,U)                      Gauss limitedLinearV 1;
+    "div\(alphaRhoPhi,(h|e)\)"      Gauss limitedLinear 1;
+    div(alphaRhoPhi,K)              Gauss limitedLinear 1;
+    div(alphaRhoPhi,(p|rho))        Gauss limitedLinear 1;
+    div((((alpha.water*rho.water)*nuEff.water)*dev2(T(grad(U.water))))) Gauss linear;
+}
+
+laplacianSchemes { default Gauss linear uncorrected; bounded Gauss linear uncorrected; }
+
+interpolationSchemes { default linear; }
+
+snGradSchemes   { default uncorrected; bounded uncorrected; }
+
+// ************************************************************************* //

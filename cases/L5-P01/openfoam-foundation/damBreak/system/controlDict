@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  2D dam break, square column (Martin & Moyce 1952, n2 = 1) - CFD Learning (MWI), L5-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleVoF;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         0.3;            // T = t sqrt(g/a) = 3.9: the front reaches about Z = 5.5
+deltaT          1e-5;
+writeControl    adjustableRunTime;
+writeInterval   0.002;          // alpha written every 0.002 s for the front position
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  yes;
+maxCo           0.25;
+maxAlphaCo      0.25;
+maxDeltaT       1e-3;
+
+// ************************************************************************* //

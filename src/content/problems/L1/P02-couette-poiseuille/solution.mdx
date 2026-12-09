@@ -154,7 +154,7 @@ grep "pressure gradient =" log.simpleFoam | tail -1
 tail -2 postProcessing/wallShearStress/0/wallShearStress.dat
 ```
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes per case (`tools/run_p02.sh`). All results match the exact solutions as shown on the Answer key tab. A run on v2606 is still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud), three meshes per case (`tools/run_p02.sh`). All results match the exact solutions as shown on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
@@ -175,7 +175,7 @@ tail -2 postProcessing/wallShearStress/0/wallShearStress.dat
 ./Allrun        # blockMesh, checkMesh, foamRun, graphUniform profile, wallShearStress
 ```
 
-**Test status:** not run yet. Keyword names follow the v13/v14 conventions; treat as untested until the owner's WSL run.
+**Test status:** run unchanged with **Foundation OpenFOAM v14** on the owner's laptop (2026-12-09), three meshes per case: profiles equal to ESI to 1e-8 and the same dp/dx; `select all;` in fvConstraints works.
 
 </Tab>
 </SoftwareTabs>

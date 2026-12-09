@@ -84,12 +84,25 @@ One case, `tjunction`, four blocks (upstream main, junction, downstream main, br
 
 `tools/run_l6p02.sh` runs the three meshes (cell sizes 0.1, 0.05, 0.025 m) in a few minutes. The outlet averages are computed from the written face flux `phi` on the outlet and the outlet cell values.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): outlet values and GCI identical to v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `tjunction`, written from the ESI case by `tools/make_l6p02_foundation.py`. The same two stages as ESI:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict.flow` | `solver incompressibleFluid;` | stage 1, steady flow (ESI: simpleFoam) |
+| `system/fvSolution` | `PIMPLE { consistent yes; residualControl { p 1e-8; U 1e-9; } }`, `ddt steadyState` in fvSchemes | SIMPLE iterations with the ESI stop rule |
+| `system/controlDict.scalar` | `solver functions; subSolver incompressibleFluid;` and `#includeFunc scalarTransport(T, diffusivity=constant, D=0.002)` | stage 2: the mass fraction on the frozen converged flow (ESI: scalarTransportFoam), Sc = 10 |
+| `Allrun` | copies `controlDict.flow`, runs, copies `0/T` into the last time, switches to `controlDict.scalar` (200 more iterations) | |
+
+```sh
+./Allrun    # blockMesh, foamRun (flow), foamRun (scalar)
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l6p02_foundation.sh`). The same iteration counts as ESI (173, 145, 272), and outlet averages, CoV and GCI identical to ESI in every printed digit. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

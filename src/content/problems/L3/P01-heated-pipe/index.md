@@ -11,17 +11,18 @@ time: 3 h (laminar part)
 difficulty: 2
 tracks: [C, S]
 source: {name: "Laminar part: exact fully developed values derived on the Solution tab and by tools/l3p01_graetz.py (constant heat flux 48/11; constant wall temperature from the Graetz eigenvalue problem). Turbulent part (Gnielinski correlation): not yet written"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Laminar values derived here (closed form and a shooting solution of the eigenvalue problem, script included). The turbulent part is not written yet: it waits for an opened source of the correlation."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "Laminar cases (constant wall temperature and constant heat flux, 3 meshes each) run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  esi: "Laminar cases (constant wall temperature and constant heat flux, 3 meshes each) run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Cases for v13/v14 (flow and T in one foamRun) run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: developed Nu within 0.5 % of the exact values and within 0.1 % of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L3P01_fluent_meshes.zip, label: "Axisymmetric pipe meshes D = 1 m, L = 40 m: 800×20 and 1600×40 cells; zones inlet / outlet / wall / axis", tracks: [C, S], type: Fluent .msh}
+  - {file: L3P01_openfoam_Foundation.zip, label: "The same two cases in openfoam.org syntax (foamRun, incompressibleFluid + scalarTransport)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L3P01_openfoam_ESI.zip, label: "Laminar heated-pipe cases (constant wall temperature, constant heat flux), openfoam.com syntax: 5° wedge, fixed Poiseuille velocity, scalarTransportFoam", tracks: [C, S], type: OpenFOAM case}
   - {file: L3P01_reference_data.zip, label: "Derived fully developed Nu, run results, GCI table, the eigenvalue script and the GCI script", tracks: [all], type: CSV / Python}
 check:

@@ -11,18 +11,19 @@ time: 3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact value from the species mass balance, derived on the Solution tab; mixing quality reported from the reference runs (no exact value)"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Graded value is exact (mass balance)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "simpleFoam then scalarTransportFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  esi: "simpleFoam then scalarTransportFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Two-stage case for v13/v14 (incompressibleFluid, then scalarTransport on the frozen flow) run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: identical to ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L6P02_fluent_meshes.zip, label: "T-junction meshes, cell size 0.05 and 0.025 m, the same as the OpenFOAM runs; zones inletMain, inletBranch, outlet, walls", tracks: [C, S], type: Fluent .msh}
   - {file: L6P02_openfoam_ESI.zip, label: "T-junction case, openfoam.com syntax (simpleFoam, then scalarTransportFoam on the same flux)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L6P02_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleFluid, then solver functions + scalarTransport)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L6P02_reference_data.zip, label: "Exact value, run results, GCI table, the post-processing script", tracks: [all], type: CSV / Python}
 check:
   - {key: c_out_mw, label: "Mixing-cup (mass-flow-weighted) mass fraction of A at the outlet"}

@@ -1,0 +1,19 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Particle settling in Stokes flow - CFD Learning (MWI), L5-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+rho             1000;     // water density
+
+viscosityModel  constant;
+
+nu              1e-06;    // mu = 1e-3 Pa s
+
+// ************************************************************************* //

@@ -1,0 +1,44 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Circular Couette flow (Taylor-Couette, laminar) - CFD Learning (MWI), L4-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         20000;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   20000;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    torque
+    {
+        type            forces;
+        libs            ("libforces.so");
+        writeControl    writeTime;
+        patches         (inner);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 0 0);
+    }
+}
+
+// ************************************************************************* //

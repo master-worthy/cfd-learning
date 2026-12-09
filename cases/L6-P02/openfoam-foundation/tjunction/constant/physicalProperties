@@ -1,0 +1,17 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  T-junction mixing (laminar, 2D) - CFD Learning (MWI), L6-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+viscosityModel  constant;
+
+nu              0.02;     // Re = U W / nu = 50 on the main channel
+
+// ************************************************************************* //

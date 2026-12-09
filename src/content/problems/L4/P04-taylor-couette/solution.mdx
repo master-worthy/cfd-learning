@@ -73,12 +73,26 @@ One case, `couette`: an O-grid of four 90° blocks with `arc` edges, 0.1 m deep:
 
 `tools/run_l4p04.sh` runs the three meshes in a few seconds; `tools/plot_l4p04.py` averages u_θ over each ring of cells and compares it with the exact profile.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `couette`, written from the ESI case by `tools/make_l4p04_foundation.py`. Same mesh, boundary conditions, tolerances and torque output:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver incompressibleFluid;` (run with `foamRun`), `forces` function object on `inner` | replaces simpleFoam |
+| `system/fvSchemes` | `ddt steadyState` | steady: each PIMPLE iteration is a SIMPLE iteration |
+| `system/fvSolution` | `PIMPLE { consistent yes; residualControl { p 1e-9; U 1e-10; } }`, U relaxed 0.9 | the same settings and stop rule as ESI's `SIMPLE` dictionary |
+| `0/U` | `rotatingWallVelocity` (ω = 1 rad/s about z) on `inner`, `noSlip` on `outer` | as ESI |
+| `constant/physicalProperties` | `viscosityModel constant; nu …` | replaces transportProperties |
+
+```sh
+./Allrun    # blockMesh, foamRun (stops on residualControl); torque in postProcessing/torque/0/forces.dat (moments, z component)
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l4p04_foundation.sh`). Same iteration counts as ESI (160, 242, 881) and torque, velocity and pressure results identical to ESI in every printed digit. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

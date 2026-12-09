@@ -78,12 +78,25 @@ One case, `wedge`: two blocks (run-in and ramp), 80 × 60 cells, cell columns fo
 
 rhoCentralFoam has no steady mode; it marches the transient until nothing changes. The ramp-pressure monitor in `postProcessing/rampPressure` shows when that happens: after about t = 2 here, the mean ramp pressure only wanders by ±0.0004 (0.02 %). `tools/run_l4p03.sh` runs the three meshes; the finest (320 × 240) takes about 20 minutes on one core.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): all quantities and the GCI identical to v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.** openfoam.org v11+ uses `foamRun -solver shockFluid`; the case needs its own files and a test run.
+**Case structure (openfoam.org v13/v14):** `wedge`, written from the ESI case by `tools/make_l4p03_foundation.py`. Same mesh, inflow state, gas, maxCo and end time:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver shockFluid;` (run with `foamRun`), `maxCo 0.2`, `endTime 6`; `rampPressure` surfaceFieldValue with `select patch; patch ramp;` | shockFluid is the openfoam.org counterpart of rhoCentralFoam |
+| `system/fvSchemes` | `fluxScheme Kurganov;`, vanLeer reconstruction of ρ, U, T | as ESI |
+| `system/fvSolution` | `PIMPLE { nOuterCorrectors 1; }` | one pass per time step, as rhoCentralFoam |
+| `0/U`, `0/p`, `0/T` | M = 2 inflow, `slip` ramp, `symmetryPlane` run-in and top, `zeroGradient` outlet | as ESI |
+
+```sh
+./Allrun    # blockMesh, foamRun; mean ramp pressure in postProcessing/rampPressure/0/surfaceFieldValue.dat
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l4p03_foundation.sh`), with practically the same numbers of time steps as ESI (3827 against 3821 on mesh 1). Shock angle, p₂/p₁ and M₂ agree with ESI within 0.01° and 10⁻⁴ (finest mesh: β 39.3239° against 39.3237°, exact 39.3139°). The small differences come from the two implementations of the central scheme. Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

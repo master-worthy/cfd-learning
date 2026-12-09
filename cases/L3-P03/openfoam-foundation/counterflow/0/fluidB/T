@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Counterflow heat exchanger (conjugate heat transfer) - CFD Learning (MWI), L3-P03
+  OpenFOAM Foundation (openfoam.org) v13/v14 syntax
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0/fluidB";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 325;
+
+boundaryField
+{
+    inB           { type fixedValue; value uniform 300; }
+    outB          { type zeroGradient; }
+    wallB         { type zeroGradient; }
+    fluidB_to_solid { type coupledTemperature; value uniform 325; }
+    frontAndBack  { type empty; }
+}
+
+// ************************************************************************* //

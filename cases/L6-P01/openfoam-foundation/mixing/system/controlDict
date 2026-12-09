@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Binary diffusion of two streams in a channel - CFD Learning (MWI), L6-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          functions;      // only the function objects run
+subSolver       incompressibleFluid;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         60;             // steady outer iterations (linearUpwind is deferred); ESI converged to 1e-10 in 22-28
+deltaT          1;
+writeControl    timeStep;
+writeInterval   60;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    #includeFunc scalarTransport(T, diffusivity=constant, D=0.01)   // Pe = U H / D = 100
+
+    wallLine
+    {
+        type            sets;
+        libs            ("libsampling.so");
+        writeControl    writeTime;
+        interpolationScheme cellPatchConstrained;
+        setFormat       raw;
+        fields          (T);
+        sets { lowerWall { type lineFace; axis x; start (0 1e-6 0.05); end (50 1e-6 0.05); } }
+    }
+}
+
+// ************************************************************************* //

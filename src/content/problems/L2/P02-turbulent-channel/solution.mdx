@@ -80,12 +80,12 @@ grep "pressure gradient =" log.simpleFoam | tail -1     # = u_tau^2 / h; the DNS
 
 The cases run 6000 SIMPLEC iterations (no residualControl, as in L1-P02); the pressure gradient stops changing long before. `tools/run_l2p02.sh` runs SST on 40/80/160 cells and k-ε on 3/6/12 cells in about 30 s in total.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-Same mesh and fields; `constant/momentumTransport` holds the `RAS` block, `constant/physicalProperties` holds ν, and the forcing is `meanVelocityForce` in `system/fvConstraints`. **Test status:** not run yet.
+Same mesh and fields; `constant/momentumTransport` holds the `RAS` block, `constant/physicalProperties` holds ν, and the forcing is `meanVelocityForce` in `system/fvConstraints`. **Test status:** run with **Foundation OpenFOAM v14** on the owner's laptop (2026-12-09), SST on 80 cells and k-ε on 6 cells as downloaded: SST pressure gradient 1.005482 against ESI 1.005482, u<sub>τ</sub> 1.0027 in both.
 
 </Tab>
 </SoftwareTabs>

@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sliding mesh (non-conformal coupling) in circular Couette flow - CFD Learning (MWI), L4-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+mover
+{
+    type            motionSolver;
+    libs            ("libfvMotionSolvers.so");
+    motionSolver    solidBody;
+    
+    cellZone        rotor;
+    
+    solidBodyMotionFunction  rotatingMotion;
+    
+    origin          (0 0 0);
+    axis            (0 0 1);
+    omega           1;          // rad/s, the same as the inner wall
+}
+
+// ************************************************************************* //

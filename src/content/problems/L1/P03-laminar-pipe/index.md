@@ -11,13 +11,13 @@ time: 2-4 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Hagen–Poiseuille exact solution (derived on the Solution tab); entrance-length correlation of Durst et al. (2005), J. Fluids Eng. 127:1154–1160, as quoted in arXiv:1707.04947, Eq. (2a)", url: "https://arxiv.org/abs/1707.04947"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: amber, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Graded values are exact (Hagen–Poiseuille). The entrance length is shown against the Durst et al. correlation as quoted in a later paper; the original was not opened, so it is not graded."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen (axisymmetric setup)."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "icoFoam case run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes; matches Hagen–Poiseuille. simpleFoam on the same wedge mesh gives dp/dx 25 % high (documented on the Solution tab). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
-  foundation: "Run with Foundation OpenFOAM v14 on the owner's laptop (2026-12-09): axis velocity at x = 12 m matches icoFoam on ny 10 but is 0.16 % low on ny 40, because the steady run stops on a pressure-only residualControl before U has converged. Tighten the stop criterion if you use it."
+  foundation: "Steady incompressibleFluid case run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on ny 10, 20 and 40: centreline speed at x = 12 m 1.9756, 1.9930, 1.9978, the same as the ESI icoFoam runs to four digits. The stop criterion is residualControl p 1e-10; the first laptop v14 run with p 1e-7 stopped early on ny 40 (0.16 % low)."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:

@@ -1,0 +1,41 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Liquid-fluidised bed (two-fluid model) - CFD Learning (MWI), L5-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      phaseProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+phases          (particles water);
+
+particles
+{
+    type            purePhaseModel;
+    diameterModel   constant;
+    constantCoeffs  { d 1e-3; }
+    alphaMax        0.62;
+    residualAlpha   1e-6;
+}
+
+water
+{
+    type            purePhaseModel;
+    diameterModel   none;
+    residualAlpha   0;
+}
+
+blending
+{
+    default { type continuous; phase water; }       // water is always the continuous phase
+}
+
+surfaceTension
+{
+    particles_water { type constant; sigma 0; }
+}
+
+// ************************************************************************* //

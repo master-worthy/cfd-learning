@@ -1,0 +1,6 @@
+# Mean Nu on the hot wall, uniform meshes 40/80/160 cells per side, GCI after Celik et al. 2008; reference = extrapolated Hortmann et al. value (arXiv:physics/0305049 Table 1)
+case,reference,n40,n80,n160,observed_order,extrapolated,GCI_fine_percent
+Ra = 1e3,,1.11872,1.11803,1.11779,1.54,1.11767,0.014
+Ra = 1e4,2.245,2.25697,2.24773,2.24567,2.17,2.24508,0.033
+Ra = 1e5,4.522,4.61029,4.54396,4.52726,1.99,4.52164,0.155
+Ra = 1e6,8.825,9.38657,8.97261,8.86159,1.90,8.82090,0.574

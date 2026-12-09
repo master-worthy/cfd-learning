@@ -74,12 +74,25 @@ One case, `mixing`, 1000 × 40 cells:
 
 `tools/run_l6p01.sh` runs the three meshes in about a minute.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09): the same results as v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `mixing`, written from the ESI case by `tools/make_l6p01_foundation.py`. openfoam.org has neither `scalarTransportFoam` nor `setExprBoundaryFields`:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver functions; subSolver incompressibleFluid;` and `#includeFunc scalarTransport(T, diffusivity=constant, D=0.01)` | the uniform velocity is read, not solved; the function object solves the mass fraction (Pe = 100) |
+| `0/T` | inlet `fixedProfile` with `profile squarePulse; start 0; duration 0.5; direction (0 1 0);` | A enters in the lower half only, on any mesh |
+| `system/fvSchemes` | `ddt steadyState`, `div(phi,T) bounded Gauss linearUpwind grad(T)` | as ESI |
+| `system/controlDict` | `endTime 60` (outer iterations), wall line `type lineFace` | a function object has no residualControl; the T residual is below 10⁻¹² after about 25 iterations, as in ESI |
+
+```sh
+./Allrun    # blockMesh, foamRun; wall sample in postProcessing/wallLine/60/lowerWall.xy
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l6p01_foundation.sh`). The mass-fraction fields equal the ESI fields to 10⁻¹¹ on every mesh. The wall *sample* differs: at each face crossing Foundation's `lineFace` set reports the cell downstream, ESI's `face` set the cell upstream, so the sampled wall values lie on the other side of the exact value (x = 5 H on 2000 × 80: 0.88666 against ESI 0.88576, exact 0.88625). The extrapolated value at x = 10 H is the same, 0.73747. Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

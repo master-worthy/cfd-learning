@@ -85,12 +85,27 @@ One case, `enclosure`, 40 × 40 cells:
 
 `tools/run_l3p05.sh` runs every ray count and mesh on the Answer key tab; `tools/run_l3p05.sh <n> <nPhi>` runs one.
 
-**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. v2606 still to do.
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-09 (cloud). Results on the Answer key tab. Re-run unchanged on ESI v2606rc2 on the owner's laptop (2026-12-09), all meshes except 160 × 160: wall fluxes identical to v2412.
 
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `enclosure`, written from the ESI case by `tools/make_l3p05_foundation.py`. Same mesh, temperatures, ray settings and solver tolerances:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver fluid;` (run with `foamRun`) | replaces buoyantSimpleFoam |
+| `system/fvSolution` | `PIMPLE { flow no; }`, ray solver `"Ii.*"` `PBiCG` + `DILU` to 10⁻¹² | the gas stays at rest; only the energy equation and the rays are solved |
+| `constant/fvModels` | `radiation { type radiation; libs ("libradiationModels.so"); }` | in Foundation radiation is an fvModel |
+| `constant/radiationProperties` | `fvDOM`, `nPhi 4`; `absorptionEmissionModel constant` with absorptivity and emissivity 0 | transparent medium |
+| `0/IDefault` | `greyDiffusiveRadiation` with `emissivityMode lookup; emissivity uniform 1;` | black walls (no `boundaryRadiationProperties` file) |
+| `constant/physicalProperties`, `constant/pRef` | air as perfect gas, p<sub>ref</sub> = 10⁵ Pa | as the ESI case |
+
+```sh
+./Allrun    # blockMesh, foamRun (5 iterations); wall flux = field qr in 5/
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) for every ray count and mesh on the Answer key tab, including 160 × 160 (`tools/run_l3p05_foundation.sh`). Wall heat and flux profiles are identical to the ESI v2412 runs in every printed digit. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

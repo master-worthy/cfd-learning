@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Laminar plane jet mixing (Bickley jet, two scalars) - CFD Learning (MWI), L6-P03
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0.orig";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet        { type zeroGradient; }     // setInlet.py replaces the value by the exact profile
+    top          { type totalPressure; p0 uniform 0; value uniform 0; }
+    outlet       { type totalPressure; p0 uniform 0; value uniform 0; }
+    axis         { type symmetryPlane; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

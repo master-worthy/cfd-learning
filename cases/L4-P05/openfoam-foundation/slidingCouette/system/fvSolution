@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Sliding mesh (non-conformal coupling) in circular Couette flow - CFD Learning (MWI), L4-P05
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "pcorr.*"   { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0; }
+    p           { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0.01; }
+    pFinal      { $p; relTol 0; }
+    "U.*"       { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0; }
+}
+
+PIMPLE
+{
+    correctPhi          yes;
+    correctMeshPhi      no;     // Foundation: required entry (no mesh-flux correction for a solid-body rotation)
+    nOuterCorrectors    2;
+    nCorrectors         2;
+    nNonOrthogonalCorrectors 1;
+    pRefPoint           (0 0.9 0.05);
+    pRefValue           0;
+}
+
+// ************************************************************************* //
