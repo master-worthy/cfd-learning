@@ -277,3 +277,12 @@ h2:hover .heading-link, h3:hover .heading-link { opacity: 1; }
   details > .body { display: block !important; }
   thead th { position: static; }
 }
+
+/* Small screens: one scrolling row of links, full-width search, header not sticky (more room for the problem) */
+@media (max-width: 640px) {
+  .topbar { position: static; }
+  .topbar-in { padding: 6px 12px; gap: 4px 12px; min-height: 0; }
+  .mainnav { flex-wrap: nowrap; overflow-x: auto; width: 100%; font-size: 14px; scrollbar-width: none; }
+  .mainnav a { padding: 8px 9px; white-space: nowrap; }
+  .searchbox { flex: 1 1 100%; min-width: 0; }
+}

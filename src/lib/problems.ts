@@ -45,7 +45,7 @@ export const badgeLabels: [keyof Problem['data']['badges'], string][] = [
 ];
 export function badgeState(v: string | number): { cls: string; text: string } {
   switch (v) {
-    case 'pass': return { cls: 'pass', text: 'run' };
+    case 'pass': return { cls: 'pass', text: 'passed' };
     case 'published': return { cls: 'pass', text: 'published' };
     case 'guide': return { cls: 'pass', text: 'user guide' };
     case 'amber': return { cls: 'amber', text: 'passed with a note' };

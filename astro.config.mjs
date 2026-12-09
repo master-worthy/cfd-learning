@@ -8,7 +8,7 @@ import rehypeDecisionTable from './src/lib/rehype-decision-table.mjs';
 // GitHub Pages: the deploy workflow sets SITE_URL and BASE_PATH from actions/configure-pages.
 // Locally the site runs at /cfd-learning/ so links behave the same as on Pages.
 const site = process.env.SITE_URL || 'https://example.github.io';
-const base = process.env.BASE_PATH || '/cfd-learning';
+const base = process.env.BASE_PATH !== undefined ? (process.env.BASE_PATH || '/') : '/cfd-learning';   // empty base_path = user or org site at the root
 
 export default defineConfig({
   site,
