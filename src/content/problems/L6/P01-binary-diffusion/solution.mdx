@@ -4,6 +4,7 @@ problem: L6-P01
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -32,16 +33,20 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L6/P01-binary-diffusion/fig/l6p01-fluent-mesh.svg" alt="The downloadable Fluent mesh mixing_channel_1000x40.msh, with each boundary zone drawn in its own colour and labelled with its name and type (first 3 m of 50 m shown)." caption="Downloadable Fluent mesh mixing_channel_1000x40.msh (first 3 m of 50 m shown). The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `mixing_channel_1000x40.msh` (zones **inlet**, **outlet**, **top**, **bottom**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | Models › Species | Species Transport | **on**, mixture with two species (A and carrier) | | check |
-| Materials › Mixture › Mass Diffusivity | constant-dilute-appx, … | **constant-dilute-appx, 0.01 m²/s** | One binary coefficient for a dilute species. | check |
-| Models › Viscous | Inviscid / Laminar | **Inviscid** | Gives plug flow with slip walls, as in the problem. | check |
+| Materials › Mixture › Mass Diffusivity | constant-dilute-appx, … | **constant-dilute-appx, 0.01 m²/s** | One binary coefficient for a dilute species. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
+| Models › Viscous | Inviscid / Laminar | **Inviscid** | Gives plug flow with slip walls, as in the problem. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | inlet | Velocity Inlet | **1 m/s; species mass fraction by expression: if y < 0.5 then 1 else 0** | Or split the inlet into two zones in the mesher. | check |
 | top, bottom | Wall | **wall** (zero diffusive flux is the default species condition) | | check |
-| Methods › Species | First / Second Order Upwind | **Second Order Upwind** | See the pre-analysis. | check |
+| Methods › Species | First / Second Order Upwind | **Second Order Upwind** | See the pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Results | XY plot of mass fraction on bottom | **export along x** | Read x = 5 and 10 m and the 0.51 crossing. | check |
 
 ## Fluent reference script

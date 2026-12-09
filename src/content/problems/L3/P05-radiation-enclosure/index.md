@@ -57,6 +57,10 @@ With black walls the answer follows from view factors alone, so it is exact. Tha
 </div>
 <div class="q-aside">
 
+![Schematic of the Radiation in a square enclosure problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l3p05-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L3-P05-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

@@ -71,6 +71,8 @@ With the given data: dp/dx = −0.12 Pa/m, τw = 0.06 Pa, umax = 1.5 m/s.
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L1/P02-couette-poiseuille/fig/p02-fluent-mesh.svg" alt="The downloadable Fluent mesh channel_developing_200x20.msh, with each boundary zone drawn in its own colour and labelled with its name and type (first 2 m of 20 m shown)." caption="Downloadable Fluent mesh channel_developing_200x20.msh (first 2 m of 20 m shown). The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
 Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_400x40.msh` (case c). The meshes carry zones **inlet**, **outlet**, **top**, **bottom**. For (a) and (b) you turn inlet and outlet into a periodic pair first. Launcher settings, General, Models and materials are the same as in L1-P01 (F3–F6) with μ = 0.01.
 
 ### F1 · Make the left and right sides periodic (cases a, b)
@@ -86,7 +88,7 @@ Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_40
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| Type | Specify Mass Flow, Specify Pressure Gradient | **Specify Mass Flow** | You know the mean velocity, not the gradient: the gradient is the answer. Fluent adjusts dp/dx each iteration until the flow rate matches, and reports it. | check |
+| Type | Specify Mass Flow, Specify Pressure Gradient | **Specify Mass Flow** | You know the mean velocity, not the gradient: the gradient is the answer. Fluent adjusts dp/dx each iteration until the flow rate matches, and reports it. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | Mass Flow Rate | kg/s | **1** | ṁ = ρŪH × depth = 1 × 1 × 1 × 1 m. Fluent's 2D planar cases use a depth of 1 m by default (Reference Values). | check |
 | Flow Direction | X, Y | **(1, 0)** | Along the channel. | check |
 | (b) Couette | – | **Specify Pressure Gradient = 0** | Couette has no pressure gradient; the moving wall drives it. | check |
@@ -96,19 +98,19 @@ Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_40
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | bottom, top › Wall Motion | Stationary, Moving | **Stationary** (a, c); **top: Moving Wall, Absolute, Translational, Speed 1, Direction (1, 0)** (b) | Same panel as the P01 lid. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
-| (c) inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform inlet profile, as stated. | check |
+| (c) inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform inlet profile, as stated. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | (c) outlet › Gauge Pressure | Pa | **0** | Sets the pressure level. Velocities do not depend on it. | check |
 
 ### F4 · Methods, controls, run
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| Scheme | SIMPLE, SIMPLEC, PISO, Coupled | **Coupled** (or SIMPLEC) | Tiny case; either converges in seconds. | check |
-| Spatial › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | For (a) and (b) convection is zero (u·∇u = 0), so the scheme barely matters there. In (c) it does. | check |
+| Scheme | SIMPLE, SIMPLEC, PISO, Coupled | **Coupled** (or SIMPLEC) | Tiny case; either converges in seconds. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Spatial › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | For (a) and (b) convection is zero (u·∇u = 0), so the scheme barely matters there. In (c) it does. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
 | Residuals | absolute criteria | **10⁻⁸ for (a)** | The periodic cases converge to round-off; a loose target leaves dp/dx unfinished in the 3rd digit. | check |
 | Report › Periodic Conditions or the console | – | **read the computed pressure gradient** | This is deliverable 2. Compare with −0.12 Pa/m. | check |
-| Plot › XY Plot › Load File | exact_poiseuille_for_fluent.xy, exact_couette_for_fluent.xy | **load both, plot X Velocity on a line x = 0.5** | Overlays the exact profile on yours. The files are in the reference zip. | check |
-| Reports › Surface Integrals or Wall Fluxes | Wall Shear Stress on bottom | **Area-Weighted Average** | τw for (a) and τ for (b). | check |
+| Plot › XY Plot › Load File | exact_poiseuille_for_fluent.xy, exact_couette_for_fluent.xy | **load both, plot X Velocity on a line x = 0.5** | Overlays the exact profile on yours. The files are in the reference zip. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
+| Reports › Surface Integrals or Wall Fluxes | Wall Shear Stress on bottom | **Area-Weighted Average** | τw for (a) and τ for (b). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_hxfer.html) |
 
 ## Fluent reference script
 

@@ -11,19 +11,19 @@ time: 3-4 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "R. D. Moser, J. Kim, N. N. Mansour, “DNS of Turbulent Channel Flow up to Re_tau=590” (cited in the data file header as to appear in Physics of Fluids); data files chan395.means and chan395.reystress from the AGARD-AR-345 database", url: "https://torroja.dmt.upm.es/turbdata/agard/chapter5/PCH10/chan395/profiles/"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Reference values computed directly from the DNS data files (downloaded 2026-12-09)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "k-ω SST (3 meshes) and k-ε with wall functions (3 meshes) run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Case files prepared for v13/v14; not run yet."
+  esi: "k-ω SST (3 meshes) and k-ε with wall functions (3 meshes) run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Run with Foundation OpenFOAM v14 on the owner's laptop (2026-12-09): SST pressure gradient 1.00548 against ESI 1.00548, u_τ 1.0027 in both."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L2P02_fluent_meshes.zip, label: "Half-channel meshes 0.1 × 1 m: wall-resolved 4×80 (graded 60) and wall-function 4×6; zones inlet/outlet (make periodic), wall, top (symmetry)", tracks: [C, S], type: Fluent .msh}
   - {file: L2P02_openfoam_ESI.zip, label: "Periodic half-channel cases, openfoam.com syntax: k-ω SST (wall-resolved) and k-ε (wall functions)", tracks: [C, S], type: OpenFOAM case}
-  - {file: L2P02_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: L2P02_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "run on v14"}
   - {file: L2P02_reference_data.zip, label: "DNS profiles (U+, Reynolds stresses, k+) as CSV and the original data files, run results, GCI script", tracks: [all], type: CSV / Python}
 check:
   - {key: utau_ratio, label: "Your u_τ divided by the DNS u_τ (with the units below, simply your u_τ)"}
@@ -60,6 +60,10 @@ Ub is the DNS bulk velocity in wall units, integrated from the DNS mean profile.
 
 </div>
 <div class="q-aside">
+
+![Schematic of the Turbulent channel, Reτ = 395 problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l2p02-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L2-P02-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
 
 <div class="passbox">
 

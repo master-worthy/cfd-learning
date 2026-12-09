@@ -203,3 +203,42 @@ Tracker rows changed: none.
 New sources / doc links: none.
 Open items: Node.js not installed on the laptop (only needed for local preview). Cloud threads still build in /mnt/project-files/cfd-learning/; their changes reach GitHub only via the laptop clone (zip and push) until a cloud session has push access.
 Next step: owner practises on the live site; fix usability issues first.
+
+## 2026-12-09 · Laptop WSL: Foundation v14 install and runs, ESI v2606 later problems · Claude (project thread, laptop)
+Goal: owner said "do whatever, install whatever": install Foundation OpenFOAM, run the Foundation cases, and run the later problems on ESI v2606.
+Done:
+- Installed **Foundation OpenFOAM 14 (package openfoam14 20261008)** in WSL Ubuntu-24.04 at `/opt/openfoam14`. dl.openfoam.org redirects .deb downloads from https to plain-http SourceForge, which apt refuses; the .deb was fetched from https://downloads.sourceforge.net and its SHA256 checked against apt's signed index before install.
+- **Foundation v14 runs** (`tools/wsl_run_foundation.sh`, nice 19, one core, ~55 min): all downloadable Foundation cases (L1-P01…P04, L2-P02), on the same mesh series as the ESI run scripts. Output `cases/<P>/runs/foundation-v14/`, summary `cases/runs_foundation-v14.csv`.
+  - L1-P01: same iteration counts as ESI on all 6 meshes; centreline U matches ESI v2606 to ≤ 1e-10.
+  - L1-P02: Poiseuille/Couette/developing profiles match ESI to 1e-8; dp/dx 0.1194029851 / 0.1198501873 / 0.1199625117, identical to ESI. `select all;` in fvConstraints works on v14.
+  - L1-P04: velocity profiles at x = 0.5, 0.8 match ESI to ≤ 1e-9 on all 3 meshes; same iteration counts (176/163/437).
+  - L2-P02 (SST ny 80, kepsWF ny 6 as downloaded): SST pressure gradient 1.005481978 vs ESI 1.005482195 (u_tau 1.0027 both).
+  - L1-P03 (Foundation steady incompressibleFluid on the wedge; ESI uses transient icoFoam): axis velocity at x = 12 matches icoFoam on ny 10 (3e-7), but is 0.02 % low on ny 20 and **0.16 % low on ny 40** (1.9946 vs 1.9978; exact 2.0). The steady run stops at 187 iterations on residualControl p 1e-7 only (U left out); likely stopped before U converged on the fine mesh. Open item: tighten the stop criterion or compare at equal convergence.
+  - Gap in this batch: `foamListTimes` does not exist in Foundation, so latest-time fields (U_cells.csv.gz, wallShearStress fields) were not saved; the graphUniform and wallShearStress postProcessing outputs and logs were saved.
+- **ESI v2606rc2 later problems** (`tools/wsl_run_later_v2606.sh`, the repo run scripts with the tag changed to esi-v2606; nice 19, one core, ~54 min): L4-P04, L6-P01, L6-P02, L4-P02, L5-P03, L2-P02, L3-P01, L4-P03, L3-P05 (no 160×160 runs), L3-P02. Checked against the v2412 data CSVs on the site:
+  - L2-P02: all 6 u_tau identical to v2412 (0.99075, 1.0027, 1.009, 0.95331, 0.95995, 0.95929).
+  - L3-P02: SIMPLE iteration counts identical to v2412 on all 12 runs.
+  - L4-P02: p*, u* at x = 0.586 identical (e.g. nx800 0.30314, 0.92742).
+  - L4-P04: torque identical (0.207378 / 0.208912 / 0.209306 per m).
+  - L5-P03: v_end identical for all 10 scheme/time-step runs.
+  - L6-P01: wall values at x = 5, 10, 20 H identical on all 3 meshes.
+  - L3-P01, L3-P05, L4-P03, L6-P02: ran to completion; outputs saved but not yet post-processed against v2412 (need the plot scripts).
+Files produced (repo paths, git-ignored output): cases/*/runs/foundation-v14/**, cases/*/runs/esi-v2606/**, runs/L3-P02/*, runs/L3-P05/*, cases/runs_foundation-v14.csv, cases/run_foundation_laptop.log, cases/run_later_v2606_laptop.log. Scripts already committed: tools/wsl_run_foundation.sh, tools/wsl_run_later_v2606.sh.
+Decisions: none.
+Open items: Foundation P03 steady stop criterion (above); save latest-time fields in the Foundation driver (replace foamListTimes); post-process L3-P01/L3-P05/L4-P03/L6-P02 v2606 output; v2606 is rc2; L4-P01, L4-P05, L5-P01, L5-P02, L3-P03, L5-P04, L6-P03 not run on v2606 (long or new); Foundation cases for the later problems are not prepared.
+
+## 2026-12-09 · Fluent material, figures and dark mode for Friday's practice · Claude (cloud, project thread)
+Goal: owner's priority: Fluent material for every problem first, representative figures like P01's, a dark mode; then OpenFOAM. Owner practises in Fluent on Fri 11 Dec.
+Done:
+- Synced the cloud copy with GitHub (laptop scripts tools/wsl_run_foundation.sh and wsl_run_later_v2606.sh, .gitignore, HANDOFF, SESSION_LOG).
+- Installed Foundation OpenFOAM 13 in the cloud from dl.openfoam.org (owner approved on the decision card); a partial L1-P01 run matched ESI iteration counts, then stopped once the laptop v14 results arrived.
+- tools/plot_meshes.py: a mesh figure for 20 problems from the downloadable .msh, every boundary zone labelled with name and type; placed at the top of each Fluent section (<prefix>-fluent-mesh.svg).
+- tools/plot_schematics.py: question-page schematics for the 18 problems that had none.
+- Fluent help: crawled the public 2025 R2 User's Guide (tools/fluent_help_crawl.py); tools/fluent_help_check.py confirmed and linked 69 "check" rows (DECISIONS 68). L2–L6 Fluent tables now point to L1-P01 F3–F11 for the common steps.
+- Dark mode (system default, header toggle, localStorage; Shiki dual theme) (DECISIONS 70). Hero button text colour fixed for dark.
+- Merged laptop batch 2 (runs under cases/*/runs/foundation-v14 and esi-v2606; repo-level runs/ into runs/laptop-esi-v2606, DECISIONS 71); Foundation badges for L1-P01, P02, P04, L2-P02 pass and L1-P03 amber; ESI texts note the v2606rc2 re-runs.
+Files produced/changed: tools/plot_meshes.py, plot_schematics.py, fluent_help_crawl.py, fluent_help_check.py; 20 solution.mdx; 18 index.md; 38 new SVGs; src/styles/global.css, components/TopBar.astro, layouts/BaseLayout.astro, pages/index.astro, astro.config.mjs; 10 index.md badge texts; project docs.
+Decisions: 68–71. Tracker rows changed: L1-P01…L6-P03 (open items, Foundation badges).
+New sources: Fluent 2025 R2 User's Guide pages (04-sources).
+Open items: Fluent journals and on-screen confirmation of the remaining "check" rows (Friday, laptop); v2606 output post-processing for L3-P01, L3-P05, L4-P03, L6-P02; Foundation cases for L3+; L5-P02 velocity deficit; L3-P01 turbulent part.
+Next step: owner practises on the live site in Fluent; push this build via the new repo zip.

@@ -2,7 +2,7 @@
 
 Read this file first in any new chat, account or AI tool. With it and the other files in this folder you can carry on without earlier conversations.
 
-Last updated: 2026-12-09 (laptop session: site launched on GitHub Pages)
+Last updated: 2026-12-09 (cloud: figures, Fluent label checks, dark mode; laptop batch 2 merged)
 
 ## 1. What this project is
 **CFD Learning**, by **MWI · Master Worthy Infinite** (renamed from "CFD Practice", DECISIONS #20): a free, public, GitHub-hosted website of CFD practice problems (Ansys Fluent 2025 R2 and OpenFOAM ESI + Foundation), in the spirit of CSWA/CSWP practice sites. 26 problems in 6 levels plus 4 certification problems. Each problem has a question page, a published answer key, and step-by-step solutions that explain the reason behind every setting. The owner practises every problem and sets the quality bar.
@@ -66,6 +66,8 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 - OpenFOAM v2606 is being compiled from source in the cloud at /opt/of/OpenFOAM-v2606 (`/opt/of/build.sh`, log /opt/of/build_full.log; restarted 14:27 UTC after the first attempt stopped). If it finishes, the 'v2606 still to do' runs can be done in the cloud.
 - GitHub: **live since 2026-12-09** (repo and URL in section 4); Deploy and Checks workflows green on the first two pushes; a curl crawl of the live site found 244 linked pages, 0 broken. Fluent: on the owner's laptop, nothing run.
 
+- 2026-12-09 (cloud, evening): every problem now has a question-page schematic and a Fluent mesh figure; 69 Fluent rows confirmed against the public 2025 R2 help (DECISIONS 68); L2–L6 Fluent tables point to L1-P01 F3–F11 for the common steps; dark mode added (DECISIONS 70). Laptop batch 2 merged: Foundation v14 installed on the laptop (/opt/openfoam14, Ubuntu-24.04); Foundation runs of L1-P01…P04 and L2-P02 match ESI (L1-P03 0.16 % low on ny40, stop criterion); ESI v2606rc2 re-runs of 10 problems match v2412. Foundation 13 is also installed in the cloud (apt, /opt/openfoam13; owner approved 2026-12-09); a partial v13 run of L1-P01 (5 of 6 meshes, same iteration counts as ESI) is in cases/L1-P01/runs/foundation-v13.
+
 ## 6. Next step
 Owner, by hand (when back):
 1. ~~Create the GitHub repo and turn on Pages~~ done 2026-12-09: https://master-worthy.github.io/cfd-learning/ . Practise on the live site; report anything broken or awkward.
@@ -80,7 +82,7 @@ Next chats:
 - **WSL session**: ESI v2606 re-runs of P01–P04 **done 2026-12-09 on rc2** (see section 5; P03 offset did not reproduce). Still to do: Foundation runs (Foundation OpenFOAM is **not installed** on the laptop; install needs the owner's yes), v2606 runs of the later problems (L2-P02, L3, L4, L5, L6 ESI zips), and a re-run on the final v2606 if the owner upgrades from rc2. Laptop facts: WSL Ubuntu-24.04 (v2606rc2) and Ubuntu-22.04 (v2412), 16 threads, ~7 GB RAM in WSL; local work folder `E:\Programming Projects\CFD Learning\cfd-learning`.
 - **Source checks**: Hatta Table 1 digits against the printed PDF (P04 answer badge → pass); Durst 2005 original (P02/P03 comparison could then be graded); Ghia Re = 100 (P01).
 - **Phase 2** continued: L2-P01, P03, P04, P05 need NASA TMR data (retry the site from a new session or the owner's PC; download the grids and data there).
-- **Skipped and logged (blocked):** L3-P01 turbulent part (opened source for Gnielinski needed); L3-P02 velocity maxima comparison (source pages unreachable: cardinal.cels.anl.gov 502, mooseframework.inl.gov 403); Foundation cases for L3-P01/P02 (not prepared: openfoam.org needs foamRun set-ups); Fluent rows and scripts for all problems; ESI v2606 runs beyond Level 1.
+- **Skipped and logged (blocked):** L3-P01 turbulent part (opened source for Gnielinski needed); L3-P02 velocity maxima comparison (source pages unreachable: cardinal.cels.anl.gov 502, mooseframework.inl.gov 403); Foundation cases for L3 and later (not prepared: openfoam.org needs foamRun set-ups); Fluent journals (need Fluent on the laptop: record them while practising, File › Write › Start Journal); ESI v2606 runs of L4-P01, L4-P05, L5-P01, L5-P02, L3-P03, L5-P04, L6-P03 (long or new); post-processing of the laptop v2606 output for L3-P01, L3-P05, L4-P03, L6-P02.
 - **Building next (cloud):** v2606 re-runs of the later problems once the cloud build finishes; re-test the round-jet wedge case (DECISIONS 67) there; the L5-P02 velocity deficit. L3-P03 N = 8 mesh not run (about 3 h here). Skip any whose source cannot be opened.
 - **Skipped and logged (blocked), continued:** Foundation cases for L4-P01/P02/P03/P04, L5-P02/P03 and L6-P01/P02 (not prepared). L5-P02 320 × 640 mesh dropped (about 5 h on one core). L3-P04 impinging jet: no openable data (ERCOFTAC case 25 files 404, Baughn & Shimizu paywalled). Level 2 still blocked by NASA TMR access.
 

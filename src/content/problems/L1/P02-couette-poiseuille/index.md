@@ -11,20 +11,20 @@ time: 2-3 h
 difficulty: 1
 tracks: [C, S]
 source: {name: "Exact solutions of the Navier–Stokes equations for fully developed plane flow (derived step by step on the Solution tab)"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Every graded value is an exact closed-form result, derived on the Solution tab. No external table is needed."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen; periodic setup labels not yet matched to the 2025 R2 help."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "Cases run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes and match the exact solutions. Run on the newest release (v2606) pending."
-  foundation: "Case files prepared for v13/v14 (meanVelocityForce as an fvConstraint); not run yet."
+  esi: "Cases run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes and match the exact solutions. Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Run with Foundation OpenFOAM v14 on the owner's laptop (2026-12-09), three meshes per case: profiles equal to ESI to 1e-8 and the same dp/dx; `select all;` in fvConstraints works."
 fluent_student_ok: true
 added: 2026-12-09
 draft: false
 downloads:
   - {file: P02_fluent_meshes.zip, label: "2D Fluent meshes: periodic segment 1 m × 1 m (4×20, 8×40) and developing channel 20 m × 1 m (200×20, 400×40)", tracks: [C, S], type: Fluent .msh}
   - {file: P02_openfoam_ESI.zip, label: "Poiseuille, Couette and developing-channel cases, openfoam.com syntax, with Allrun", tracks: [C, S], type: OpenFOAM case}
-  - {file: P02_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: P02_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "run on v14"}
   - {file: P02_reference_data.zip, label: "Exact profiles as CSV and Fluent XY files, run results, GCI script", tracks: [all], type: CSV / XY / Python}
 check:
   - {key: pois_dpdx, label: "Poiseuille: dp/dx (with its sign)", unit: "Pa/m"}

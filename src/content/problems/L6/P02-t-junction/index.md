@@ -60,6 +60,10 @@ Density is constant and A is dilute: it does not change the flow.
 </div>
 <div class="q-aside">
 
+![Schematic of the Mixing in a laminar T-junction problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l6p02-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L6-P02-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

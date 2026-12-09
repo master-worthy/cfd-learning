@@ -4,6 +4,7 @@ problem: L5-P04
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -42,17 +43,21 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L5/P04-fluidised-bed/fig/l5p04-fluent-mesh.svg" alt="The downloadable Fluent mesh column_60cells.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh column_60cells.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `column_60cells.msh` (zones **inlet**, **outlet**, **walls**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | General › Time | Steady / Transient | **Transient** | The start-up is part of the answer. | check |
-| General › Gravity | on | **on, y = −9.81 m/s²** | | check |
-| Models › Multiphase | VOF / Mixture / Eulerian | **Eulerian, 2 phases** | Mixture would also work for the steady bed; Eulerian is the point of the exercise. | check |
-| Phases | primary, secondary | **primary: water; secondary: glass (ρ 2500), Granular, diameter 0.001 m, Packing Limit 0.62** | | check |
-| Phase Interaction › Drag | schiller-naumann / wen-yu / gidaspow / syamlal-obrien ... | **wen-yu** | The answer key is exact for this law. Gidaspow switches to Ergun above solid fraction 0.2 and gives a different bed. | check |
-| Models › Viscous | Laminar | **Laminar** | | check |
-| Secondary phase › Granular Viscosity, Bulk Viscosity, Frictional Viscosity | constant / models | **as small as the solver allows; no frictional viscosity** | The exact solution has no particle stresses; they matter only at the packing limit. | check |
+| General › Gravity | on | **on, y = −9.81 m/s²** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Models › Multiphase | VOF / Mixture / Eulerian | **Eulerian, 2 phases** | Mixture would also work for the steady bed; Eulerian is the point of the exercise. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Phases | primary, secondary | **primary: water; secondary: glass (ρ 2500), Granular, diameter 0.001 m, Packing Limit 0.62** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Phase Interaction › Drag | schiller-naumann / wen-yu / gidaspow / syamlal-obrien ... | **wen-yu** | The answer key is exact for this law. Gidaspow switches to Ergun above solid fraction 0.2 and gives a different bed. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Models › Viscous | Laminar | **Laminar** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Secondary phase › Granular Viscosity, Bulk Viscosity, Frictional Viscosity | constant / models | **as small as the solver allows; no frictional viscosity** | The exact solution has no particle stresses; they matter only at the packing limit. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_mphase_using_steps_eulerian.html) |
 | inlet | Velocity Inlet, per phase | **water 0.04 m/s; glass 0 m/s, volume fraction 0** | | check |
 | outlet | Pressure Outlet | **0 Pa gauge; backflow glass volume fraction 0** | | check |
 | walls | Wall › Shear Condition, per phase | **Specified Shear 0** | 1D column, no wall friction. | check |

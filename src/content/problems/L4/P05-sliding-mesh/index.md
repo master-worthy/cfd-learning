@@ -61,6 +61,10 @@ Use different numbers of cells round the circle on the two sides of the interfac
 </div>
 <div class="q-aside">
 
+![Schematic of the Sliding mesh in a Couette gap problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l4p05-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L4-P05-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

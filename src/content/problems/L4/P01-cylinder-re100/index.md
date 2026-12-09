@@ -64,6 +64,10 @@ Coefficients use U<sub>mean</sub> and D: C<sub>D</sub> = 2 F<sub>D</sub> / (ρ U
 </div>
 <div class="q-aside">
 
+![Schematic of the Cylinder in a channel, Re = 100 problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l4p01-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L4-P01-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

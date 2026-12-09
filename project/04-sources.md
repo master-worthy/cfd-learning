@@ -26,3 +26,4 @@ Only sources that have been opened are listed. Per PLAN.md, only P01's sources h
 
 Note: the plan gives only "Ghia et al. 1982" with its DOI and "Botella & Peyret 1998". The full author lists, titles and journal details above are the standard published citations; confirm them against the opened papers before they go on a page, and fill the blanks.
 
+- 2026-12-09: Fluent 2025 R2 User's Guide, public HTML (https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug.html), 635 pages opened by tools/fluent_help_crawl.py for label checks (task pages of chapter 51, boundary-condition, models, materials, methods, reports, plots, initialization and run-calculation pages). Not redistributed; the site links to the pages. Fluent Text Command List (flu_tcl) chapters also opened, not yet used.

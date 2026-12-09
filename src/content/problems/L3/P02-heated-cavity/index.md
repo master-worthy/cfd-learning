@@ -16,7 +16,7 @@ notes:
   answer: "Mean Nu at Ra = 10⁴–10⁶ from Table 1 of an opened open-access paper that quotes the original benchmarks; the original 1983 and 1990 papers were not opened. Velocity maxima are not graded (no opened source)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "Ra = 10³–10⁶ on 40², 80² and 160² meshes run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
+  esi: "Ra = 10³–10⁶ on 40², 80² and 160² meshes run with OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
   foundation: "Not prepared yet (openfoam.org has no buoyantBoussinesqSimpleFoam; the foamRun set-up needs its own case)."
 fluent_student_ok: true
 added: 2026-12-09

@@ -4,6 +4,7 @@ problem: L5-P03
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -33,18 +34,22 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L5/P03-particle-settling/fig/l5p03-fluent-mesh.svg" alt="The downloadable Fluent mesh box_1mm_10x10.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh box_1mm_10x10.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `box_1mm_10x10.msh` (any small domain of still water). Solve nothing for the water (initialise it at rest), then track one particle.
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| General › Gravity | | **on, Y = −9.81** | | check |
+| General › Gravity |  | **on, Y = −9.81** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Materials › water | ρ, μ | **1000, 0.001** | | check |
 | Models › Discrete Phase | Interaction with Continuous Phase | **off** (one-way coupling) | The particle must not disturb the water. | check |
-| Discrete Phase › Tracking › Max. Number of Steps, Step Length Factor | | **small length scale, many steps** | The particle moves less than a micrometre per microsecond; set the tracking length scale accordingly. | check |
-| Discrete Phase › Physical Models › Drag Law | spherical, … | **spherical** | Reduces to Stokes drag at this Re. | check |
+| Discrete Phase › Tracking › Max. Number of Steps, Step Length Factor |  | **small length scale, many steps** | The particle moves less than a micrometre per microsecond; set the tracking length scale accordingly. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Discrete Phase › Physical Models › Drag Law | spherical, … | **spherical** | Reduces to Stokes drag at this Re. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_discrete_use_oview.html) |
 | Injections › Type | single | **single, inert, diameter 1e-5 m, velocity 0, density 2500** | | check |
 | Unsteady particle tracking | on/off | **on, particle time step 1e-6 s** | To see the acceleration; steady tracking gives the trajectory only. | check |
-| Results › Particle Tracks › Report | velocity vs time | **export the particle velocity** | | check |
+| Results › Particle Tracks › Report | velocity vs time | **export the particle velocity** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_graphics_animation_task_page.html) |
 
 ## Fluent reference script
 

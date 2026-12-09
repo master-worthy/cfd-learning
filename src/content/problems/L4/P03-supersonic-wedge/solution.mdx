@@ -4,6 +4,7 @@ problem: L4-P03
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -33,6 +34,10 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L4/P03-supersonic-wedge/fig/l4p03-fluent-mesh.svg" alt="The downloadable Fluent mesh ramp_80x60.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh ramp_80x60.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `ramp_80x60.msh` (zones **inlet**, **outlet**, **top**, **runin**, **ramp**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
@@ -41,12 +46,12 @@ Track C: read `ramp_80x60.msh` (zones **inlet**, **outlet**, **top**, **runin**,
 | General › Time | Steady / Transient | **Steady** (Fluent marches in pseudo-time internally) | | check |
 | Models › Energy, Viscous | | **Energy on, Inviscid** | | check |
 | Materials | ideal-gas, cp, molecular weight | **ideal-gas, cp = 3.5, M = 8314.46** | R = 1, γ = 1.4 as in L4-P02. | check |
-| Operating Conditions › Operating Pressure | value | **0** | Absolute pressures. | check |
+| Operating Conditions › Operating Pressure | value | **0** | Absolute pressures. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
 | inlet | Pressure Far-Field | **Gauge Pressure 1, Mach 2, direction (1, 0), T = 1** | Fixes the whole state for a supersonic inflow. | check |
 | outlet | Pressure Outlet | **any back pressure, e.g. 1** | Ignored for supersonic outflow; Fluent extrapolates. | check |
 | top, runin | Symmetry | **symmetry** | | check |
 | ramp | Wall | **wall** (no viscosity, so it acts as slip) | | check |
-| Methods › Flux Type | Roe-FDS, AUSM | **Roe-FDS**, second-order upwind | | check |
+| Methods › Flux Type | Roe-FDS, AUSM | **Roe-FDS**, second-order upwind |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
 | Monitors | Surface report on ramp | **area-weighted average static pressure** | Converged when it changes by less than 0.1 % over a few hundred iterations. | check |
 
 ## Fluent reference script

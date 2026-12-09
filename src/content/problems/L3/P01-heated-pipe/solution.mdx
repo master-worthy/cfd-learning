@@ -4,6 +4,7 @@ problem: L3-P01
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. The axisymmetric setup is the one from <a href="../../l1-p03/solution/">L1-P03</a>.</p>
 
@@ -42,17 +43,21 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L3/P01-heated-pipe/fig/l3p01-fluent-mesh.svg" alt="The downloadable Fluent mesh heated_pipe_axisym_800x20.msh, with each boundary zone drawn in its own colour and labelled with its name and type (first 2 m of 40 m shown)." caption="Downloadable Fluent mesh heated_pipe_axisym_800x20.msh (first 2 m of 40 m shown). The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `heated_pipe_axisym_800x20.msh` (zones **inlet**, **outlet**, **wall**, **axis**). Fluent solves the flow too. With a fully developed inlet profile it stays parabolic.
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| General › 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Axisymmetric** | Same as L1-P03; x is the axis. | check |
+| General › 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Axisymmetric** | Same as L1-P03; x is the axis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
 | Models › Energy | on/off | **on** | | check |
-| Models › Viscous | Laminar, … | **Laminar** | | check |
+| Models › Viscous | Laminar, … | **Laminar** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Materials | ρ, cp, k, μ | **1, 1, 0.01, 0.01** | α = 0.01 → Pe = 100; Re = 100, Pr = 1. | check |
 | inlet › Velocity | constant, profile, expression | **expression 2·(1 − (y/0.5)²)** for x-velocity | A uniform inlet would add a hydrodynamic entry region on top of the thermal one. | check |
 | inlet › Thermal › Temperature | value | **0 °C** (273.15 K) | | check |
-| wall › Thermal | Temperature / Heat Flux | **Temperature = 1 °C** (case A) or **Heat Flux = 0.01 W/m²** (case B) | | check |
+| wall › Thermal | Temperature / Heat Flux | **Temperature = 1 °C** (case A) or **Heat Flux = 0.01 W/m²** (case B) |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | Results › local Nu | Surface Nusselt Number, or your own calculation | **your own calculation** | The built-in report is based on a reference temperature set under Reference Values, not on the local bulk temperature. Export wall heat flux and wall temperature along x and compute T_b as a mass-weighted average on lines x = const. | check |
 
 ## Fluent reference script

@@ -38,18 +38,20 @@ Mesh: cells cluster at the wall (growth ratio 20 between the last and first cell
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L1/P04-flat-plate/fig/p04-fluent-mesh.svg" alt="The downloadable Fluent mesh flat_plate_100x50.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh flat_plate_100x50.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
 Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **runin**, **plate**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform free stream. | check |
+| inlet › Velocity Specification | Magnitude, Normal to Boundary; Components | **Magnitude, Normal to Boundary = 1 m/s** | Uniform free stream. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | top › Type | pressure-outlet, symmetry, wall, velocity-inlet | **pressure-outlet, gauge 0** (the mesh already sets it) | Open boundary for the displacement flow. Fluent treats reverse flow here with Backflow settings; there should be none in this problem. | check |
 | outlet › Type | pressure-outlet | **gauge 0** | | check |
 | runin › Type | symmetry, wall | **symmetry** | No shear upstream of the plate. | check |
 | plate › Wall Motion | Stationary | **Stationary, No Slip** | | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html#flu_ug_Wall) |
-| Methods › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | First order thickens the layer artificially (numerical diffusion). | check |
+| Methods › Momentum | First Order Upwind, Second Order Upwind, … | **Second Order Upwind** | First order thickens the layer artificially (numerical diffusion). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Residuals | absolute criteria | **10⁻⁶ continuity, 10⁻⁷ velocity**, plus a monitor of Cf at x = 0.8 m | The layer settles after the residuals look flat; the monitor shows it. | check |
-| Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's Cf uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | check |
+| Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's Cf uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
 | Line at x = 0.8 m | Surface › Create › Line/Rake | **(0.8, 0) to (0.8, 0.1)**, plot X Velocity, Load File `blasius_u_x0.8_for_fluent.xy` | Overlays Blasius on your profile. | check |
 
 ## Fluent reference script

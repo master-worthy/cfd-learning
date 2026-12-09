@@ -16,7 +16,7 @@ notes:
   answer: "Exact solution derived on the page (script included)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "scalarTransportFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
+  esi: "scalarTransportFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
   foundation: "Not prepared yet."
 fluent_student_ok: true
 added: 2026-12-09
@@ -61,6 +61,10 @@ Treat A as a dilute passive species: it does not change the density or the veloc
 
 </div>
 <div class="q-aside">
+
+![Schematic of the Binary diffusion in a channel problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l6p01-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L6-P01-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
 
 <div class="passbox">
 

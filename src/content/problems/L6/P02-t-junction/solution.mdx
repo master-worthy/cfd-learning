@@ -4,6 +4,7 @@ problem: L6-P02
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -41,13 +42,17 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L6/P02-t-junction/fig/l6p02-fluent-mesh.svg" alt="The downloadable Fluent mesh tjunction_0.05m.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh tjunction_0.05m.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `tjunction_0.05m.msh` (zones **inletMain**, **inletBranch**, **outlet**, **walls**), the mesh of the reference run with 0.05 m cells converted from OpenFOAM.
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| Models › Viscous | Laminar | **Laminar** | Re = 50. | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 50. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Models › Species | Species Transport | **on**, mixture of A and the carrier with equal properties | Dilute, passive. | check |
-| Materials › Mixture › Mass Diffusivity | constant-dilute-appx | **0.002 m²/s** | | check |
+| Materials › Mixture › Mass Diffusivity | constant-dilute-appx | **0.002 m²/s** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
 | Materials › density, viscosity | constant | **1 kg/m³, 0.02 kg/(m s)** | Gives ν = 0.02 m²/s. | check |
 | inletMain, inletBranch | Velocity Inlet | **1 m/s normal; mass fraction 0 and 1** | | check |
 | outlet | Pressure Outlet | **0 Pa gauge** | | check |

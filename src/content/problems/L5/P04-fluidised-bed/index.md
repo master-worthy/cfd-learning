@@ -60,6 +60,10 @@ Drag (Wen–Yu): the force on the beads per unit volume is K (u<sub>c</sub> − 
 </div>
 <div class="q-aside">
 
+![Schematic of the Liquid-fluidised bed (Eulerian two-fluid model) problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l5p04-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L5-P04-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

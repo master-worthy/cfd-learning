@@ -62,6 +62,10 @@ Treat it as 2D (per metre of depth).
 </div>
 <div class="q-aside">
 
+![Schematic of the Counterflow heat exchanger (conjugate heat transfer) problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l3p03-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L3-P03-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

@@ -4,6 +4,7 @@ problem: L3-P05
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -41,12 +42,16 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L3/P05-radiation-enclosure/fig/l3p05-fluent-mesh.svg" alt="The downloadable Fluent mesh enclosure_40x40.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh enclosure_40x40.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `enclosure_40x40.msh` (zones **bottom**, **top**, **sides**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | Models › Energy | on | **on** | | check |
-| Models › Radiation | DO / S2S / P1 / Rosseland | **Discrete Ordinates (DO)** first; then **S2S** for comparison | P1 and Rosseland are for optically thick media and fail here. | check |
+| Models › Radiation | DO / S2S / P1 / Rosseland | **Discrete Ordinates (DO)** first; then **S2S** for comparison | P1 and Rosseland are for optically thick media and fail here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | DO › Angular Discretization | Theta Divisions, Phi Divisions | **Phi 2, then 4, 8, 16** (Theta irrelevant in 2D) | Ray-count study. | check |
 | Materials › fluid | Absorption Coefficient | **0** | Transparent medium. | check |
 | bottom | Wall › Thermal › Temperature | **1000 K, internal emissivity 1** | | check |

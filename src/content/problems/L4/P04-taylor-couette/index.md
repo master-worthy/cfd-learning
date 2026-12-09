@@ -16,7 +16,7 @@ notes:
   answer: "Exact solution derived on the page."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "simpleFoam on three O-grid meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
+  esi: "simpleFoam on three O-grid meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
   foundation: "Not prepared yet."
 fluent_student_ok: true
 added: 2026-12-09
@@ -60,6 +60,10 @@ Model a 2D cross-section (the cylinders are long, so end effects are ignored).
 
 </div>
 <div class="q-aside">
+
+![Schematic of the Rotating cylinder or Taylor–Couette problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l4p04-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L4-P04-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
 
 <div class="passbox">
 

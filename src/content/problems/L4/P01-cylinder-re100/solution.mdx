@@ -4,6 +4,7 @@ problem: L4-P01
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -41,17 +42,21 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L4/P01-cylinder-re100/fig/l4p01-fluent-mesh.svg" alt="The downloadable Fluent mesh cylinder_N2_16800cells.msh, with each boundary zone drawn in its own colour and labelled with its name and type (first 0.8 m of 2.2 m shown)." caption="Downloadable Fluent mesh cylinder_N2_16800cells.msh (first 0.8 m of 2.2 m shown). The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `cylinder_N2_16800cells.msh` (zones **inlet**, **outlet**, **walls**, **cylinder**), the mesh of the N2 reference run converted from OpenFOAM.
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | General › Time | Steady / Transient | **Transient** | | check |
-| Models › Viscous | Laminar | **Laminar** | Re = 100. | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 100. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Materials | fluid | **ρ = 1 kg/m³, μ = 0.001 kg/(m s)** | | check |
 | inlet | Velocity Inlet | **x-velocity by expression: 4\*1.5\*y\*(0.41 − y)/0.41²** (with units m/s) | Named expression in the inlet panel. | check |
 | outlet | Pressure Outlet | **0 Pa gauge** | | check |
 | Reference Values | Velocity, Length, Area | **1 m/s, 0.1 m, 0.1 m² per metre depth (2D: area = length × 1 m)** | Makes Fluent's coefficients equal to the benchmark's. | check |
-| Methods | Transient Formulation | **Bounded Second Order Implicit** | Second order in time, as in the reference runs. | check |
+| Methods | Transient Formulation | **Bounded Second Order Implicit** | Second order in time, as in the reference runs. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_calc_time.html) |
 | Report Definitions | Drag, Lift on cylinder | **every time step, written to file** | | check |
 | Run Calculation | Time Step Size | **0.001 s, 10 000 steps** | Check Co near the cylinder. | check |
 

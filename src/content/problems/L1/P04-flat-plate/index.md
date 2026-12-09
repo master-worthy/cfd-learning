@@ -11,19 +11,19 @@ time: 3-4 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "N. Hatta, J. Kokado, S. Yabushita (1985), On the accurate numerical solution of Blasius equation for laminar boundary layer along a flat plate, Memoirs of the Faculty of Engineering, Kyoto University 47(1):18–25, Table 1", url: "https://repository.kulib.kyoto-u.ac.jp/dspace/bitstream/2433/281285/1/mfeku_47_1_18.pdf"}
-badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Blasius constants and profile values from Hatta et al. (1985), Table 1, opened 2026-12-09 through a text extraction of the open-access PDF. To re-check digit by digit against the printed table."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "Case run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes; Cf, δ* and θ within 0.6 % of Blasius. Run on v2606 pending."
-  foundation: "Case files prepared for v13/v14; not run yet."
+  esi: "Case run with OpenFOAM ESI v2412 (cloud, 2026-12-09) on three meshes; Cf, δ* and θ within 0.6 % of Blasius. Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Run with Foundation OpenFOAM v14 on the owner's laptop (2026-12-09), three meshes: velocity profiles equal to ESI to 1e-9, same iteration counts."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: P04_fluent_meshes.zip, label: "2D Fluent meshes, graded: run-in + plate, 100×50 and 200×100 cells; zones inlet, outlet, top, runin, plate", tracks: [C, S], type: Fluent .msh}
   - {file: P04_openfoam_ESI.zip, label: "Flat-plate case, openfoam.com syntax, with Allrun", tracks: [C, S], type: OpenFOAM case}
-  - {file: P04_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: P04_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "run on v14"}
   - {file: P04_reference_data.zip, label: "Blasius table as CSV and as Fluent XY files at x = 0.5 and 0.8 m, run results, GCI script", tracks: [all], type: CSV / XY / Python}
 check:
   - {key: cf_x05, label: "Cf·√Re_x at x = 0.5 m"}
@@ -59,6 +59,10 @@ This is the first problem where the domain has to be *invented*: the real plate 
 
 </div>
 <div class="q-aside">
+
+![Schematic of the Laminar flat plate, Blasius boundary layer problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/p04-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L1-P04-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
 
 <div class="passbox">
 

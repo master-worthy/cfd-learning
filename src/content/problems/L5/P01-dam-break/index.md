@@ -59,6 +59,10 @@ Results are compared in the paper's variables: front distance from the left wall
 </div>
 <div class="q-aside">
 
+![Schematic of the Dam break (collapse of a water column) problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l5p01-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L5-P01-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

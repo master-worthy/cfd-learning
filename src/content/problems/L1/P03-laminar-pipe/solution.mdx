@@ -55,17 +55,19 @@ Fluent's axisymmetric solver requires the axis to be the **x-axis** and the geom
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L1/P03-laminar-pipe/fig/p03-fluent-mesh.svg" alt="The downloadable Fluent mesh pipe_axisym_150x10.msh, with each boundary zone drawn in its own colour and labelled with its name and type (first 3 m of 15 m shown)." caption="Downloadable Fluent mesh pipe_axisym_150x10.msh (first 3 m of 15 m shown). The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
 Track C: read `pipe_axisym_300x20.msh` (zones **inlet**, **outlet**, **wall**, **axis**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | General › 2D Space | Planar, Axisymmetric, Axisymmetric Swirl | **Axisymmetric** | Treats y as the radius. Planar would compute flow between two infinite plates (that was P02). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
 | axis › Type | axis, symmetry, wall | **axis** (the mesh already sets it) | Fluent applies the correct centreline conditions only on an axis-type boundary. | check |
-| inlet › Velocity Magnitude | m/s | **1, Normal to Boundary** | | check |
+| inlet › Velocity Magnitude | m/s | **1, Normal to Boundary** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | outlet › Gauge Pressure | Pa | **0** | | check |
-| Reference Values › Compute from | – | **inlet** (Velocity 1, Density 1) | Needed for the skin-friction coefficient. | check |
-| Methods › Momentum | First Order Upwind, Second Order Upwind | **Second Order Upwind** | | check |
-| Report › Surface Integrals | Area-Weighted Average of Static Pressure on two lines across the pipe (x = 9 and 13 m) | **create the lines, report, take the difference / 4** | dp/dx for deliverable 2. Note: in axisymmetric cases Fluent's reported areas and forces are per radian unless set otherwise; ratios like dp/dx are not affected. | check |
+| Reference Values › Compute from | – | **inlet** (Velocity 1, Density 1) | Needed for the skin-friction coefficient. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reference_values_task_page.html) |
+| Methods › Momentum | First Order Upwind, Second Order Upwind | **Second Order Upwind** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Report › Surface Integrals | Area-Weighted Average of Static Pressure on two lines across the pipe (x = 9 and 13 m) | **create the lines, report, take the difference / 4** | dp/dx for deliverable 2. Note: in axisymmetric cases Fluent's reported areas and forces are per radian unless set otherwise; ratios like dp/dx are not affected. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) |
 | Wall shear stress on wall at x = 12 m | XY Plot of Wall Shear Stress vs x | **read the plateau** | τw for deliverable 2 and the force balance. | check |
 
 ## Fluent reference script

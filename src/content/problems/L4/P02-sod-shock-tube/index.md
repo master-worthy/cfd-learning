@@ -16,7 +16,7 @@ notes:
   answer: "Exact solution computed on the site (script included); the initial data are the standard Sod values."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "rhoCentralFoam on 100–800 cells plus a first-order and a maxCo 0.2 variant, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
+  esi: "rhoCentralFoam on 100–800 cells plus a first-order and a maxCo 0.2 variant, OpenFOAM ESI v2412 (cloud, 2026-12-09). Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
   foundation: "Not prepared yet."
 fluent_student_ok: true
 added: 2026-12-09
@@ -63,6 +63,10 @@ The numbers are non-dimensional values written in SI units. Choose a gas constan
 
 </div>
 <div class="q-aside">
+
+![Schematic of the Sod shock tube problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l4p02-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L4-P02-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
 
 <div class="passbox">
 

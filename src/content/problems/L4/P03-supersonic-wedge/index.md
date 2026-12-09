@@ -59,6 +59,10 @@ The flow is 2D and inviscid. Make the domain tall enough that the shock leaves t
 </div>
 <div class="q-aside">
 
+![Schematic of the Supersonic wedge problem: geometry, dimensions and boundary conditions from the Given data table.](./fig/l4p03-schematic.svg)
+
+<p class="muted" style="font-size:13px;margin-top:-6px">Fig. L4-P03-1. Geometry and boundary conditions (drawn by tools/plot_schematics.py from the Given data; not to scale where noted).</p>
+
 <div class="passbox">
 
 ### Pass criteria

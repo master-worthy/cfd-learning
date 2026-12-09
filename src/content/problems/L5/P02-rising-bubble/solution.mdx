@@ -4,6 +4,7 @@ problem: L5-P02
 import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
 import Tab from '../../../../components/Tab.astro';
 import TryFirst from '../../../../components/TryFirst.astro';
+import Figure from '../../../../components/Figure.astro';
 
 <p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
 
@@ -41,18 +42,22 @@ import TryFirst from '../../../../components/TryFirst.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L5/P02-rising-bubble/fig/l5p02-fluent-mesh.svg" alt="The downloadable Fluent mesh bubble_box_40x80.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh bubble_box_40x80.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `bubble_box_80x160.msh` (zones **bottom**, **top**, **sides**).
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
 | General | Transient; Gravity | **Transient; gravity on, y = −0.98** | | check |
-| Models › Multiphase | VOF | **VOF, 2 phases, explicit formulation, sharp interface** | | check |
-| Phases › Interaction › Surface Tension | Continuum Surface Force | **on, σ = 24.5** | | check |
+| Models › Multiphase | VOF | **VOF, 2 phases, explicit formulation, sharp interface** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Phases › Interaction › Surface Tension | Continuum Surface Force | **on, σ = 24.5** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Materials | two fluids | **liquid ρ 1000, μ 10; bubble ρ 100, μ 1** | Primary phase = liquid. | check |
 | sides | Wall › Shear Condition | **Specified Shear, 0 (free slip)** | | check |
 | top, bottom | Wall | **No Slip** | | check |
 | Patch | bubble volume fraction in a circle region | **1 inside r = 0.25 around (0.5, 0.5)** | Mark a region (Adapt › Region, circle), then patch. | check |
-| Methods › Volume Fraction | Geo-Reconstruct / Compressive | **Geo-Reconstruct** | | check |
+| Methods › Volume Fraction | Geo-Reconstruct / Compressive | **Geo-Reconstruct** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_multiphase_solution.html) |
 | Report Definitions | Volume integral of the bubble volume fraction, of y × fraction, of v × fraction | **every time step** | y<sub>c</sub> and v<sub>c</sub> are the ratios. | check |
 | Run Calculation | Time Step Size | **0.001 (80 × 160)** | Below the capillary limit. | check |
 

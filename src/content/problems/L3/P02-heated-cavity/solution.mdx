@@ -35,22 +35,26 @@ import CsvTable from '../../../../components/CsvTable.astro';
 
 ## Fluent 2025 R2 solution
 
+<Figure src="L3/P02-heated-cavity/fig/l3p02-fluent-mesh.svg" alt="The downloadable Fluent mesh heated_cavity_40x40.msh, with each boundary zone drawn in its own colour and labelled with its name and type." caption="Downloadable Fluent mesh heated_cavity_40x40.msh. The legend lists the boundary zones by name and type as Fluent shows them under Boundary Conditions after you read the mesh." />
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
 Track C: read `heated_cavity_80x80.msh` (zones **hot**, **cold**, **adiabatic**). One case per Ra; only gravity (or β) changes.
 
 | You will see | Choices | Pick | Why / when otherwise | Doc |
 |---|---|---|---|---|
-| General › Solver | Pressure-Based / Density-Based; Steady / Transient | **Pressure-Based, Steady** | Low-speed, steady at these Ra. | check |
-| General › Gravity | on/off, components | **on, Y = −g** (the value you computed) | Without gravity there is no flow at all. | check |
+| General › Solver | Pressure-Based / Density-Based; Steady / Transient | **Pressure-Based, Steady** | Low-speed, steady at these Ra. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| General › Gravity | on/off, components | **on, Y = −g** (the value you computed) | Without gravity there is no flow at all. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Models › Energy | on/off | **on** | The flow is driven by the temperature field. | check |
-| Models › Viscous | Laminar, … | **Laminar** | Steady laminar flow up to Ra ≈ 10⁸ in this cavity. | check |
+| Models › Viscous | Laminar, … | **Laminar** | Steady laminar flow up to Ra ≈ 10⁸ in this cavity. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Materials › Density | constant, boussinesq, ideal-gas, … | **boussinesq**, ρ = 1 | Density changes only in the buoyancy term. | check |
-| Materials › Thermal Expansion Coefficient | value | **β** (e.g. 0.01 1/K) | Used only with the boussinesq density model. | check |
-| Materials › Cp, Thermal Conductivity, Viscosity | values | **cp = 1, k = α ρ cp = 1, μ = ν ρ = 0.71** | Gives α = 1 and Pr = 0.71 with ρ = 1. | check |
-| Operating Conditions › Operating Temperature | value | **mean of the wall temperatures** | With Boussinesq the buoyancy force is ρβ(T − T_op)g; T_op = the mean temperature keeps the hydrostatic part small. | check |
+| Materials › Thermal Expansion Coefficient | value | **β** (e.g. 0.01 1/K) | Used only with the boussinesq density model. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
+| Materials › Cp, Thermal Conductivity, Viscosity | values | **cp = 1, k = α ρ cp = 1, μ = ν ρ = 0.71** | Gives α = 1 and Pr = 0.71 with ρ = 1. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
+| Operating Conditions › Operating Temperature | value | **mean of the wall temperatures** | With Boussinesq the buoyancy force is ρβ(T − T_op)g; T_op = the mean temperature keeps the hydrostatic part small. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
 | hot / cold › Thermal | Temperature | **T_c + ΔT / T_c** | | check |
 | adiabatic › Thermal | Heat Flux | **0** | Fluent's default wall is adiabatic. | check |
-| Methods › Pressure | Standard, PRESTO!, Body Force Weighted, Second Order | **Body Force Weighted** or **PRESTO!** | Recommended for buoyancy-driven flows; Standard can give spurious velocities near walls. | check |
-| Reports › Surface Integrals › Total Heat Transfer Rate | hot, cold | **both** | Sum ≈ 0 when converged; Nu = Q / (k ΔT · depth). | check |
+| Methods › Pressure | Standard, PRESTO!, Body Force Weighted, Second Order | **Body Force Weighted** or **PRESTO!** | Recommended for buoyancy-driven flows; Standard can give spurious velocities near walls. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+| Reports › Surface Integrals › Total Heat Transfer Rate | hot, cold | **both** | Sum ≈ 0 when converged; Nu = Q / (k ΔT · depth). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) |
 
 ## Fluent reference script
 

@@ -11,20 +11,20 @@ time: 3-5 h
 difficulty: 1
 tracks: [A, B, C, S]
 source: {name: "U. Ghia, K. N. Ghia, C. T. Shin (1982), J. Comput. Phys. 48:387–411, Tables I and II", doi: "10.1016/0021-9991(82)90058-4"}
-badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: amber, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Re = 1000: Ghia Tables I–II and the Botella & Peyret values cross-checked against the NaSt3DGP validation table (2026-12-09). Re = 100: Ghia Tables I–II and the Table III vortex values are as transcribed in the pilot, still to re-check against the paper."
   fluent_paths: "Rows linked to the Fluent 2025 R2 help where confirmed; rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
-  esi: "Cases run unchanged with OpenFOAM ESI v2412 (cloud, 2026-12-09): all six meshes converge and reproduce the answer key. Run on the newest release (v2606) on the owner's PC pending."
-  foundation: "Case files prepared for v13/v14; not run yet."
+  esi: "Cases run unchanged with OpenFOAM ESI v2412 (cloud, 2026-12-09): all six meshes converge and reproduce the answer key. Re-run on ESI v2606rc2 on the owner's laptop (2026-12-09) gives the same results as v2412."
+  foundation: "Run with Foundation OpenFOAM v14 on the owner's laptop (2026-12-09), all six meshes: same iteration counts as ESI and centreline velocities equal to ESI to 1e-10."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: P01_geometry.zip, label: "1 m × 1 m surface on the XY plane, z = 0 (STEP and IGES)", tracks: [A, B], type: STEP/IGES}
   - {file: P01_fluent_meshes.zip, label: "2D Fluent meshes, uniform 32², 64², 128², 256²; zones fluid, lid, walls, interior-fluid", tracks: [C, S], type: Fluent .msh}
   - {file: P01_openfoam_ESI.zip, label: "Ready cases for Re = 100 and 1000, openfoam.com syntax, with Allrun", tracks: [C, S], type: OpenFOAM case}
-  - {file: P01_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "not run yet"}
+  - {file: P01_openfoam_Foundation.zip, label: "The same cases in openfoam.org syntax (foamRun)", tracks: [C, S], type: OpenFOAM case, note: "run on v14"}
   - {file: P01_reference_data.zip, label: "Ghia tables as CSV and as Fluent XY files (for Load File), run results, GCI script", tracks: [all], type: CSV / XY / Python}
 check:
   - {key: Re100_psi_min, label: "Re = 100: ψmin on your 128² mesh"}
