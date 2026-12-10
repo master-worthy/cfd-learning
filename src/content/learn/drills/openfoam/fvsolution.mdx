@@ -1,0 +1,138 @@
+---
+title: "Drills · OpenFOAM fvSolution"
+description: Seven drills on linear solvers, tolerances, SIMPLE and PIMPLE settings, relaxation and stopping criteria in OpenFOAM.
+order: 12
+topics: [drills, openfoam, solver]
+related: [L1-P01, L4-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+
+Case used: L1-P01 **cavity_Re100** at 32 × 32 ([ESI zip](../../../../files/L1-P01/P01_openfoam_ESI.zip)); the Foundation case has the same `fvSolution` plus a `pcorr` entry. Work on a copy.
+
+## D-OF-SOL-01 · tolerance and relTol
+
+*Practise · 3 min · reading*
+
+**Why it matters.** Every linear solve stops at whichever comes first: the absolute `tolerance` or the relative drop `relTol`. Misreading them makes a steady run look converged when it is not, or makes it crawl.
+
+**Do.** Read the `p` entry: `tolerance 1e-10; relTol 0.05;`.
+
+**Predict.** In one SIMPLE iteration, when does the pressure solve stop? What would `relTol 0` do?
+
+<TryFirst title="Check your answer">
+
+- It stops when the residual falls below 5 % of its starting value in that iteration, or below 10⁻¹⁰, whichever comes first. Early on `relTol` stops it; near convergence `tolerance` may.
+- `relTol 0` forces every solve down to `tolerance`: wasted work in a steady SIMPLE run, where the next outer iteration changes the matrix anyway. In transient runs the final corrector uses `relTol 0` (SOL-04).
+
+</TryFirst>
+
+## D-OF-SOL-02 · Which linear solver for which field
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Pressure is elliptic and benefits from multigrid; velocity and scalars are convection-dominated and cheap.
+
+**Do.** Look at the solver for `p` and `U`.
+
+**Predict.** Why GAMG for `p` and smoothSolver for `U`, and what would you choose for `p` on a small 2D mesh if GAMG gave trouble?
+
+<TryFirst title="Check your answer">
+
+- GAMG (multigrid) removes smooth large-scale pressure errors fast. smoothSolver with symGaussSeidel is enough for U, k, ω and scalars.
+- An alternative for p: `PCG` with `preconditioner DIC` (symmetric matrix). For asymmetric matrices (U, scalars) the Krylov choice is `PBiCGStab` with `DILU`.
+
+</TryFirst>
+
+## D-OF-SOL-03 · SIMPLE or SIMPLEC, and the relaxation that goes with it
+
+*Practise · 6 min*
+
+**Why it matters.** `consistent yes` (SIMPLEC) lets you relax far less. Copying relaxation factors from a SIMPLE tutorial into a SIMPLEC case, or the other way round, wastes time or diverges.
+
+**Do.** Run with the case as given (`consistent yes`, U 0.9, no p relaxation). Then set `consistent no` and add `fields { p 0.3; } equations { U 0.7; }`. Compare iteration counts.
+
+**Predict.** Which run needs more iterations, and what happens with `consistent no` and the original U 0.9 without p relaxation?
+
+<TryFirst title="Check your answer">
+
+- SIMPLE with 0.3/0.7 needs clearly more iterations than SIMPLEC with 0.9/1.
+- SIMPLE without pressure relaxation and with U 0.9 is likely to oscillate or diverge: plain SIMPLE over-corrects pressure and needs p relaxation. SIMPLEC's corrected pressure equation removes most of that need.
+
+</TryFirst>
+
+## D-OF-SOL-04 · PIMPLE: the `Final` entries
+
+*Practise · 3 min · L4-P01 cylinder case*
+
+**Why it matters.** Transient solvers solve the last corrector of each time step with separate `…Final` settings, usually tighter. A missing `pFinal` entry stops the run.
+
+**Do.** Open `fvSolution` of the L4-P01 case. Find `p`, `pFinal`, `"(U|k|omega)"` style keys and `"(U|…)Final"`.
+
+**Predict.** Why is `relTol` zero in `pFinal`?
+
+<TryFirst title="Check your answer">
+
+- Within a time step the last pressure solve must be converged fully (to `tolerance`), otherwise the continuity error accumulates over thousands of steps. Earlier correctors can stop early.
+- `"(p|pFinal)"` with quotes is a regular expression: one entry for both names. Copy `$p;` into `pFinal` to inherit and then override `relTol 0;`.
+
+</TryFirst>
+
+## D-OF-SOL-05 · PIMPLE: nOuterCorrectors and nCorrectors
+
+*Practise · 3 min · reading*
+
+**Why it matters.** These two numbers turn PIMPLE into PISO or into a large-time-step SIMPLE loop.
+
+**Do.** In the cylinder case, find `nOuterCorrectors` and `nCorrectors` in the `PIMPLE` dictionary.
+
+**Predict.** What does `nOuterCorrectors 1` mean, and when would you raise it?
+
+<TryFirst title="Check your answer">
+
+- `nOuterCorrectors 1`: one pass per time step, which is PISO mode; it needs a Courant number below about 1 for accuracy. `nCorrectors` is the number of pressure corrections within that pass (2–3 typical).
+- Raise `nOuterCorrectors` (and add relaxation and `outerCorrectorResidualControl`) to run larger time steps, at more cost per step.
+
+</TryFirst>
+
+## D-OF-SOL-06 · residualControl: when a steady run stops
+
+*Practise · 4 min*
+
+**Why it matters.** `residualControl` stops a SIMPLE run when every listed field's initial residual is below its value. It is the OpenFOAM equivalent of Fluent's convergence criteria, and just as easy to set too loose.
+
+**Do.** Set `p 1e-3; U 1e-3;` and run. Then the original values `p 1e-6; U 1e-7;`. Compare the minimum centreline U<sub>x</sub>.
+
+**Predict.** How many digits of the answer does the loose run get right?
+
+<TryFirst title="Check your answer">
+
+- The loose run stops after far fewer iterations and typically gets only the first one or two digits; the tight run matches the L1-P01 results. The log ends with "SIMPLE solution converged in N iterations" in either case: that line means the criterion was met, not that the answer is right.
+- The residual printed is the *initial* residual of the first linear solve in each iteration, normalised, so it measures how far the equations are from being satisfied at that iteration.
+
+</TryFirst>
+
+## D-OF-SOL-07 · pRefCell and nNonOrthogonalCorrectors
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Two lines in the `SIMPLE` dictionary that are needed in some cases and harmless in others.
+
+**Do.** Find both in the cavity `fvSolution`.
+
+**Predict.** Which one could you delete for the L1-P02 developing channel, and what would raising the other to 2 do on the cavity mesh?
+
+<TryFirst title="Check your answer">
+
+- `pRefCell`/`pRefValue` can go in the channel: the outlet `fixedValue` already sets the pressure level (see [D-OF-BC-02](../boundary-conditions/)).
+- `nNonOrthogonalCorrectors 2` solves the pressure equation three times per iteration. On the orthogonal cavity mesh that only costs time. It helps on skewed meshes ([D-OF-SCH-05](../fvschemes/)).
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Say when a linear solve stops, from `tolerance` and `relTol`.
+- [ ] Pick linear solvers for p and for U.
+- [ ] Match relaxation factors to SIMPLE and SIMPLEC.
+- [ ] Write a `pFinal` entry and say why its `relTol` is zero.
+- [ ] Set PIMPLE for PISO mode and for large time steps.
+- [ ] Choose `residualControl` values that match what you report.

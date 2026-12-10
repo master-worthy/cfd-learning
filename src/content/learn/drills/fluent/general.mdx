@@ -1,0 +1,125 @@
+---
+title: "Drills · Fluent General, models and operating conditions"
+description: Six drills on the General task page, mesh checks, the viscous model and operating conditions in Fluent 2025 R2.
+order: 22
+topics: [drills, fluent, setup]
+related: [L1-P01, L1-P03, L3-P02]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Mesh used: `cavity_32x32.msh` from [L1-P01](../../../../files/L1-P01/P01_fluent_meshes.zip). **help ✓** = label found on the linked Fluent 2025 R2 help page; *check* = confirm on screen.
+
+<MenuPath path="Setup > General" />
+
+## D-FL-GEN-01 · Check the mesh size before anything else
+
+*Practise · 2 min*
+
+**Why it matters.** A mesh drawn in millimetres and read as metres is 1000 times too big. Re is then 1000 times too high, and nothing in the residuals warns you.
+
+**Do.** Read the mesh, then press **Scale…** on the General page and read the **Domain Extents**.
+
+**Predict.** What x and y extents should you see for the 1 m cavity? What would you do if they read 0 to 1000?
+
+<TryFirst title="Check your answer">
+
+- 0 to 1 m in x and y. If they read 0 to 1000, the mesh was made in millimetres: scale it with **Scale Mesh** (mm to m, factor 0.001), then check the extents again. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) for **Scale Mesh**.
+- Changing display **units** alone changes only how numbers are shown, not the mesh size.
+
+</TryFirst>
+
+## D-FL-GEN-02 · Check and Report Quality
+
+*Practise · 2 min*
+
+**Why it matters.** **Check** finds broken meshes (negative volumes, unmatched faces). **Report Quality** gives the numbers that predict convergence trouble. You should do both on every new mesh.
+
+**Do.** Press **Check**, then **Report Quality**, on the General page.
+
+**Predict.** What minimum orthogonal quality and maximum aspect ratio do you expect for a uniform 32 × 32 square mesh?
+
+<TryFirst title="Check your answer">
+
+- Orthogonal quality 1 (perfect) and aspect ratio 1: every cell is a square. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) for **Check**, **Report Quality**.
+- The volume statistics must show no negative volume. On real meshes, a minimum orthogonal quality near zero points to the cells to fix first.
+
+</TryFirst>
+
+## D-FL-GEN-03 · Pressure-Based or Density-Based
+
+*Practise · 2 min · reading*
+
+**Why it matters.** The solver **Type** is the first choice on the General page and the hardest to change later.
+
+**Do.** For L1-P01, L3-P02 and L4-P03, choose the solver type.
+
+**Predict.** Which one needs **Density-Based**, and why is it not compulsory even there?
+
+<TryFirst title="Check your answer">
+
+- L1-P01 and L3-P02: **Pressure-Based** (incompressible and low-speed buoyant). L4-P03 (Mach 2): **Density-Based** is the classic choice for high-speed compressible flow with shocks. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) for **Pressure-Based**, **Density-Based**.
+- The pressure-based coupled solver also handles compressible flow, so the density-based solver is a choice, not a rule.
+
+</TryFirst>
+
+## D-FL-GEN-04 · 2D Space: Planar, Axisymmetric, Axisymmetric Swirl
+
+*Practise · 3 min · reading*
+
+**Why it matters.** An axisymmetric case must have the axis along x at y = 0 and the domain above it. A pipe drawn along y is the most common reason Fluent refuses to switch to axisymmetric.
+
+**Do.** For L1-P03 (pipe) and L4-P04 (Taylor–Couette between cylinders, flow around the axis), choose the 2D space.
+
+**Predict.** Which one needs **Axisymmetric Swirl**?
+
+<TryFirst title="Check your answer">
+
+- L1-P03: **Axisymmetric**, mesh with the axis on the x-axis, the axis boundary set to type **axis**. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) for **Planar**, **Axisymmetric**, **Axisymmetric Swirl**.
+- Taylor–Couette in an r–z section needs **Axisymmetric Swirl**: the flow goes *around* the axis, so a swirl velocity is solved. L4-P04 instead models the annulus as a planar r–θ cross-section, which needs **Planar**.
+
+</TryFirst>
+
+## D-FL-GEN-05 · Gravity on or off
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Gravity matters only when density varies (buoyancy, free surfaces). In an incompressible single-phase case it only adds a hydrostatic pressure, and that confuses pressure reports.
+
+**Do.** For L1-P01, L3-P02 and L5-P01, decide **Gravity** on or off.
+
+**Predict.** If you switch it on for the cavity, which result changes?
+
+<TryFirst title="Check your answer">
+
+- Off for L1-P01; on for L3-P02 (buoyancy) and L5-P01 (dam break). [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) for **Gravity**, **Gravitational Acceleration**.
+- In the cavity the velocities are unchanged; the pressure field gains a hydrostatic part, depending on the operating density setting. Gravity's direction must point *down* in your mesh: (0, −9.81) for a y-up drawing.
+
+</TryFirst>
+
+## D-FL-GEN-06 · Reference Pressure Location in a closed box
+
+*Practise · 2 min · reading*
+
+<MenuPath path="Setup > Cell Zone Conditions > Operating Conditions" />
+
+**Why it matters.** In a closed domain only pressure differences are defined. Fluent pins the level at one point; you choose where it is.
+
+**Do.** Find **Reference Pressure Location** in the Operating Conditions dialog.
+
+**Predict.** Does moving it from (0, 0) to (0.5, 0.5) change the velocity field of the cavity? Does it change a reported pressure value?
+
+<TryFirst title="Check your answer">
+
+- Velocities: no. Reported pressures: yes, every value shifts by a constant so that the gauge pressure is zero at the new point. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) for **Reference Pressure Location**, **Operating Pressure**.
+- So compare pressure *differences* (or pressure coefficients with a stated reference), never single values, between two closed-domain runs.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Check the domain extents and scale a millimetre mesh.
+- [ ] Run Check and Report Quality and say what each looks for.
+- [ ] Choose the solver type and the 2D space for a new problem.
+- [ ] Decide gravity on or off, and set its direction.
+- [ ] Explain why closed-domain pressure values depend on the reference location.

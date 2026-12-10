@@ -1,0 +1,182 @@
+---
+title: "Drills · Fluent inlets and outlets"
+description: Nine short drills on velocity inlets, mass-flow inlets, pressure inlets and pressure outlets in Fluent 2025 R2, and the backflow and reverse-flow settings people forget.
+order: 20
+topics: [drills, fluent, boundary-conditions]
+related: [L1-P02, L1-P03, L1-P04]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Mesh used: `channel_developing_200x20.msh` from the [L1-P02 Fluent meshes](../../../../files/L1-P02/P02_fluent_meshes.zip) (zones **inlet**, **outlet**, **top**, **bottom**; 20 m × 1 m). Set up as in L1-P02 case (c): laminar, ρ = 1 kg/m³, μ = 0.01 kg/(m·s). Each drill is a change from that set-up.
+
+Doc links: every label marked **help ✓** was found on the linked Fluent 2025 R2 User's Guide page ([Boundary Conditions task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) unless another link is given). Labels marked *check* are normal Fluent practice not yet confirmed on a help page: confirm them on your screen.
+
+## D-FL-BC-01 · Three ways to say "1 m/s inwards"
+
+*Practise · 3 min*
+
+<MenuPath path="Setup > Boundary Conditions > inlet" />
+
+**Why it matters.** The **Velocity Specification Method** list decides which boxes you fill. Picking the wrong one is how a 1 m/s inlet ends up blowing sideways.
+
+**Do.** Open the inlet dialog and look at the **Velocity Specification Method** list. Set 1 m/s into the channel each way it allows.
+
+**Predict.** For **Components**, what X and Y values? Would they change if the inlet were on the right-hand side?
+
+<TryFirst title="Check your answer">
+
+- **Magnitude, Normal to Boundary**: 1, and Fluent points it inwards for you. **Magnitude and Direction**: 1 with direction (1, 0). **Components**: X = 1, Y = 0. All three give the same run here. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- With **Components** you give global x and y values, so an inlet on the right-hand side needs X = −1. **Magnitude, Normal to Boundary** would still be a positive 1. Using +1 there is the classic sign slip: the "inlet" becomes an outlet.
+
+</TryFirst>
+
+## D-FL-BC-02 · Mass flow rate in 2D: the 1 m depth
+
+*Practise · 3 min*
+
+**Why it matters.** A planar 2D Fluent case is treated as 1 m deep. A mass flow rate taken from a 3D rig with a different depth is wrong by that ratio.
+
+**Do.** Change the inlet type to **mass-flow-inlet**. Set the same flow as 1 m/s over the 1 m high inlet.
+
+**Predict.** What **Mass Flow Rate**, in kg/s? What if the real rig is 0.05 m deep?
+
+<TryFirst title="Check your answer">
+
+- ṁ = ρ U H × depth = 1 × 1 × 1 × 1 = **1 kg/s** for the 1 m depth of a planar 2D case. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Mass Flow Rate**, **Mass Flux**.
+- For the real 0.05 m rig you still enter the *per metre of depth* value, 1 kg/s; the rig carries 0.05 kg/s. Or use **Mass Flux** (kg/(m²·s)), which has no depth in it: 1.
+- The depth Fluent uses for 2D sits under **Reference Values** (Depth); it matters for forces and reports, not for the flow itself. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reference_values_task_page.html)
+
+</TryFirst>
+
+## D-FL-BC-03 · Gauge pressure and operating pressure
+
+*Practise · 2 min*
+
+**Why it matters.** Every pressure you type in a boundary dialog is **gauge**, relative to the operating pressure. Typing 101325 at an outlet doubles the absolute pressure.
+
+**Do.** Look at the outlet **Gauge Pressure** and at <MenuPath path="Setup > Cell Zone Conditions > Operating Conditions" />.
+
+**Predict.** For atmospheric discharge with the default operating pressure, what goes in **Gauge Pressure**? Does the answer matter for this incompressible run?
+
+<TryFirst title="Check your answer">
+
+- **0**. Absolute pressure = operating pressure + gauge pressure. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) for **Operating Pressure**.
+- With constant density only pressure differences enter the equations, so 0 or 101325 gives the same velocities. With an ideal-gas density it matters a lot: 101325 gauge doubles the density.
+- Fluent keeps the operating pressure separate to avoid round-off: a 2 Pa drop on top of 101325 Pa loses digits in single precision.
+
+</TryFirst>
+
+## D-FL-BC-04 · Backflow at a pressure outlet
+
+*Practise · 4 min*
+
+**Why it matters.** If a recirculation zone reaches the outlet, fluid comes back in with the **backflow** values you set. Defaults that were never looked at can feed in the wrong temperature or turbulence.
+
+**Do.** Open the outlet dialog. Find **Backflow Direction Specification Method** and, with energy on, **Backflow Total Temperature** (Thermal tab).
+
+**Predict.** For a heated channel at 350 K exiting into a 300 K room, what backflow temperature? Which **Backflow Direction Specification Method** makes the re-entering flow come in normal to the outlet?
+
+<TryFirst title="Check your answer">
+
+- **Backflow Total Temperature** = the room, **300 K**: backflow is outside air coming in, not the hot fluid. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- **Backflow Direction Specification Method**: **Normal to Boundary**; the other choices let you give a direction vector or take it from the neighbouring cell. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- The console warns "reversed flow on N faces" during the run. A few faces early on are normal; many faces in a converged solution mean the outlet is too close to the recirculation: move it downstream.
+
+</TryFirst>
+
+## D-FL-BC-05 · Prevent Reverse Flow
+
+*Practise · 2 min · reading*
+
+**Why it matters.** It is a quick fix for reversed-flow warnings, but it changes the physics at the outlet.
+
+**Do.** Find **Prevent Reverse Flow** in the pressure-outlet dialog and read what it does in the help.
+
+**Predict.** Is it a good fix for the warning when the separation bubble of a backward-facing step reaches the outlet?
+
+<TryFirst title="Check your answer">
+
+- It puts temporary artificial walls on outlet faces where flow would enter, and removes them when the flow leaves again. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- For a bubble crossing the outlet it hides the problem: the reattachment length then depends on the fake wall. Move the outlet further downstream instead. It is reasonable when brief reverse flow appears only in early iterations.
+
+</TryFirst>
+
+## D-FL-BC-06 · Average Pressure Specification and Target Mass Flow Rate
+
+*Practise · 3 min · reading*
+
+**Why it matters.** Two outlet options that look alike: one lets the outlet pressure vary, the other fixes the flow through it.
+
+**Do.** Find both in the pressure-outlet dialog.
+
+**Predict.** Which would you use when two outlets must split the flow 70/30?
+
+<TryFirst title="Check your answer">
+
+- **Average Pressure Specification**: the pressure along the outlet may vary while its average equals the **Gauge Pressure** you set; this gives a small amount of non-reflection. **Target Mass Flow Rate**: Fluent adjusts the outlet pressure to reach the flow rate you set. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- For a 70/30 split set **Target Mass Flow Rate** on one outlet (30 % of the inflow) and a plain gauge pressure on the other.
+
+</TryFirst>
+
+## D-FL-BC-07 · Pressure inlet: total, not static
+
+*Practise · 3 min*
+
+**Why it matters.** A pressure inlet asks for **Gauge Total Pressure** and **Supersonic/Initial Gauge Pressure**. Confusing total with static is a common reason a pressure-driven case gives the wrong flow rate.
+
+**Do.** Change the inlet to **pressure-inlet** with outlet gauge 0. Set the inlet so the developed channel flow has a mean velocity near 1 m/s. (From L1-P02 the developed pressure drop is about 0.12 Pa/m over 20 m, plus the entrance loss.)
+
+**Predict.** Is the number you type the static or the total pressure? Roughly how much higher than 0.12 × 20 = 2.4 Pa must it be?
+
+<TryFirst title="Check your answer">
+
+- **Gauge Total Pressure** is static plus ½ρU² at the inlet. For incompressible flow the kinetic part is ½ × 1 × 1² = 0.5 Pa, plus a little more for the extra loss while the profile develops. So the total is around 3 Pa, not 2.4 Pa. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- **Supersonic/Initial Gauge Pressure** is used only to start the solution (and as the static pressure for supersonic inflow). For this incompressible case it does not change the converged answer.
+- Check the result with a mass-flow **Fluxes** report and adjust: the flow rate is now the answer, not the input.
+
+</TryFirst>
+
+## D-FL-BC-08 · Outflow boundary: when not to use it
+
+*Practise · 2 min · reading*
+
+**Why it matters.** **Outflow** needs no pressure or velocity, which makes it tempting. It assumes fully developed flow and is not allowed with some models.
+
+**Do.** Change the outlet type to **outflow**. Look at what the dialog asks for.
+
+**Predict.** Name two situations where you must not use it.
+
+<TryFirst title="Check your answer">
+
+- It asks only for **Flow Rate Weighting** (the share of the flow through each outflow boundary). [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- Do not use it with a pressure inlet (nothing then fixes the pressure level and flow rate together), for compressible flow, for unsteady flows with varying density, or where backflow can occur, because it has no backflow values. The help lists the full set of restrictions. Use a pressure outlet in those cases.
+
+</TryFirst>
+
+## D-FL-BC-09 · Copy one condition to many zones
+
+*Practise · 2 min*
+
+**Why it matters.** Real cases have dozens of walls or several identical inlets. Setting each by hand invites one that is missed.
+
+**Do.** Set **top**, then copy its settings to **bottom**.
+
+**Predict.** Where is the copy tool, and what must the two zones have in common?
+
+<TryFirst title="Check your answer">
+
+- The Boundary Conditions task page has **Copy…** (and multi-zone edit: select several zones, then **Edit…**). Zones must be of the same type. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Copy**; see also [Changing Conditions on Multiple Zones](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_multi-edit.html).
+- After copying, open one zone again and confirm a value, especially when one setting (here a moving wall) should differ.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Set a velocity inlet three ways and say when **Components** needs a negative value.
+- [ ] Convert a 3D flow rate into the 2D Fluent mass flow rate, or use mass flux instead.
+- [ ] Say what gauge pressure means and when the operating pressure changes the answer.
+- [ ] Choose backflow values for an outlet and say what many "reversed flow" faces mean.
+- [ ] Pick between **Average Pressure Specification** and **Target Mass Flow Rate**.
+- [ ] Explain why a pressure inlet needs more than the developed pressure drop.
+- [ ] Give two reasons not to use **outflow**.

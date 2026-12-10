@@ -1,0 +1,156 @@
+---
+title: "Drills · OpenFOAM controlDict and function objects"
+description: Seven drills on time control, writing, adjustable time steps and the function objects that replace manual post-processing.
+order: 13
+topics: [drills, openfoam, post-processing]
+related: [L1-P01, L4-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+
+Cases used: L1-P01 **cavity_Re100** ([ESI zip](../../../../files/L1-P01/P01_openfoam_ESI.zip)) and the L4-P01 cylinder case. ESI and Foundation names differ for some function objects; both are given.
+
+## D-OF-CTRL-01 · Time in a steady case
+
+*Practise · 2 min · reading*
+
+**Why it matters.** In simpleFoam, "time" counts iterations. `deltaT 1` and `endTime 20000` mean "at most 20 000 iterations".
+
+**Do.** Read the cavity `controlDict`.
+
+**Predict.** If you set `deltaT 0.5`, does the steady answer change?
+
+<TryFirst title="Check your answer">
+
+- No. In a steady solver the time step is only a counter; the time folders are named 0.5, 1, … instead of 1, 2, …. With `steadyState` in `ddtSchemes` there is no time derivative to use it.
+- The run stops either at `endTime` or when `residualControl` is met, whichever comes first.
+
+</TryFirst>
+
+## D-OF-CTRL-02 · writeControl and writeInterval
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Write too often and a transient run fills the disk; too rarely and you lose the times you need for plots.
+
+**Do.** Match the setting: (a) a steady run where only the final field matters; (b) a transient run with adjustable time steps that must write every 0.1 s exactly; (c) keep only the last 3 written times.
+
+**Predict.** Which `writeControl` for (b)?
+
+<TryFirst title="Check your answer">
+
+- (a) `writeControl timeStep; writeInterval` equal to `endTime` (the cavity does this); the converged time is written when residualControl stops the run.
+- (b) `writeControl adjustableRunTime; writeInterval 0.1;`: the time step is adjusted to land exactly on each write time. `runTime` would write at the first step after each 0.1 s instead.
+- (c) `purgeWrite 3;`.
+
+</TryFirst>
+
+## D-OF-CTRL-03 · Adjustable time step
+
+*Practise · 3 min · L4-P01*
+
+**Why it matters.** A Courant-limited time step keeps a transient run stable when the velocity grows, without guessing Δt.
+
+**Do.** Find `adjustTimeStep`, `maxCo` and `maxDeltaT` in the cylinder case (add them if missing).
+
+**Predict.** With `maxCo 0.5`, cell size 0.005 m and peak velocity 1.5 m/s, what Δt does the solver settle at?
+
+<TryFirst title="Check your answer">
+
+- Δt ≈ Co Δx / U = 0.5 × 0.005 / 1.5 ≈ **1.7 × 10⁻³ s** in the smallest, fastest cells. The log prints `Courant Number mean … max …` every step: check the max.
+- Use `writeControl adjustableRunTime` with it ([D-OF-CTRL-02](#d-of-ctrl-02--writecontrol-and-writeinterval)).
+
+</TryFirst>
+
+## D-OF-CTRL-04 · Change a running case
+
+*Practise · 2 min · cavity*
+
+**Why it matters.** With `runTimeModifiable true` the dictionaries are re-read while the solver runs. You can extend a run or tighten a criterion without restarting.
+
+**Do.** Start the cavity run, then edit `endTime` (or a relaxation factor in `fvSolution`) and save.
+
+**Predict.** What line in the log shows the change was picked up?
+
+<TryFirst title="Check your answer">
+
+- The log prints a message that it is re-reading the dictionary (for example "Re-reading object controlDict from file …"), and the new value applies from the next time step.
+- Mesh and field files in `0/` are not re-read this way: those changes need a restart.
+
+</TryFirst>
+
+## D-OF-CTRL-05 · Residuals to a file
+
+*Practise · 3 min · cavity*
+
+**Why it matters.** A residual plot from a file beats scrolling the log, and it is the first figure in any report.
+
+**Do.** Add the residual function object and run.
+
+**Predict.** Where does the file appear?
+
+<TryFirst title="Check your answer">
+
+ESI (openfoam.com):
+
+```
+functions
+{
+    #includeFunc solverInfo
+}
+```
+
+Foundation (openfoam.org):
+
+```
+functions
+{
+    #includeFunc residuals(p, U)
+}
+```
+
+- The file appears under `postProcessing/<function name>/0/`, one line per iteration. `foamMonitor -l postProcessing/…/0/<file>` plots it live where gnuplot is installed.
+
+</TryFirst>
+
+## D-OF-CTRL-06 · Forces and coefficients
+
+*Practise · 4 min · L4-P01*
+
+**Why it matters.** Drag and lift in an incompressible run need the density, because pressure is kinematic ([D-OF-BC-05](../boundary-conditions/)).
+
+**Do.** Find the force function object in the cylinder `controlDict`.
+
+**Predict.** Which entries turn a kinematic pressure force into newtons, and which ones are needed for Cd?
+
+<TryFirst title="Check your answer">
+
+- `rho rhoInf; rhoInf 1;` (or the real density) scales the force to newtons. For coefficients add `magUInf`, `lRef`, `Aref` (with the 2D depth in `Aref`), `liftDir` and `dragDir`.
+- ESI uses the `forceCoeffs` type with these names; Foundation uses `forceCoeffs` too in recent versions. The L4-P01 case files show the exact form for each fork.
+
+</TryFirst>
+
+## D-OF-CTRL-07 · Run a function object after the run
+
+*Practise · 3 min · cavity*
+
+**Why it matters.** You do not have to rerun a case to get a quantity you forgot. Function objects can run on saved times.
+
+**Do.** After the cavity run, compute the vorticity field on the last time only.
+
+**Predict.** What is the command for each fork?
+
+<TryFirst title="Check your answer">
+
+- ESI: `postProcess -func vorticity -latestTime`. Foundation: `foamPostProcess -func vorticity -latestTime`.
+- Quantities that need the physical models, such as wall shear stress or y⁺, run through the solver: ESI `simpleFoam -postProcess -func wallShearStress -latestTime`; Foundation `foamPostProcess -solver incompressibleFluid -func wallShearStress -latestTime`.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Explain time in a steady OpenFOAM run.
+- [ ] Choose writeControl for steady and transient runs.
+- [ ] Estimate the time step a Courant limit gives.
+- [ ] Extend a running case without restarting.
+- [ ] Write residuals and forces to files in both forks.
+- [ ] Compute a field on saved times without rerunning.

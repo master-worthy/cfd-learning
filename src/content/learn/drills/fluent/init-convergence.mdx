@@ -1,0 +1,144 @@
+---
+title: "Drills · Fluent initialisation, residuals and reports"
+description: Seven drills on initialisation, residual criteria, report definitions and judging convergence in Fluent 2025 R2.
+order: 24
+topics: [drills, fluent, convergence]
+related: [L1-P01, L1-P02, L4-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Meshes used: `cavity_32x32.msh` ([L1-P01](../../../../files/L1-P01/P01_fluent_meshes.zip)) and `channel_developing_200x20.msh` ([L1-P02](../../../../files/L1-P02/P02_fluent_meshes.zip)). **help ✓** = label found on the linked Fluent 2025 R2 help page; *check* = confirm on screen.
+
+## D-FL-INIT-01 · Hybrid or Standard Initialization
+
+*Practise · 3 min*
+
+<MenuPath path="Solution > Initialization" />
+
+**Why it matters.** The default is not the same for every case. Knowing which one you got explains a different start-up between two runs.
+
+**Do.** Initialise the cavity with both methods and display velocity contours before iterating.
+
+**Predict.** Which one gives a non-zero velocity field before the first iteration, and which is the default for a steady single-phase case?
+
+<TryFirst title="Check your answer">
+
+- **Hybrid Initialization** solves a Laplace-type problem from the boundary conditions, so the field already "feels" the lid; it is the default for steady single-phase flow. **Standard Initialization** fills the domain with the values you type (or *Compute from* a zone), here zero. Standard is the default for transient and multiphase flows. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_init_hybrid.html) for the two methods; [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_initialize.html) for Compute from.
+- For a steady case the converged answer must not depend on the start. If it does, the case is not converged or has more than one solution.
+
+</TryFirst>
+
+## D-FL-INIT-02 · Patch a region
+
+*Practise · 3 min · channel*
+
+**Why it matters.** **Patch** sets a value in part of the domain after initialising: the water column of a dam break, a hot spot, a starting vortex.
+
+**Do.** Initialise the channel at rest, then use **Patch** to set x-velocity 1 m/s everywhere. Run 1 iteration.
+
+**Predict.** What is the difference between patching and typing 1 m/s into Standard Initialization here?
+
+<TryFirst title="Check your answer">
+
+- None for the whole domain. Patch becomes useful with a **register** (a region marked by Mark/Adapt or a named cell zone) to set values in part of the domain only. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_initialization_task_page.html) for **Patch**; register creation *check*.
+- L5-P01 uses exactly this to put the water column in place.
+
+</TryFirst>
+
+## D-FL-CONV-01 · The default residual criterion is not "converged"
+
+*Practise · 6 min · cavity*
+
+**Why it matters.** The default absolute criterion stops the run when scaled residuals fall to 10⁻³ (10⁻⁶ for energy). For a benchmark comparison that is often far too early.
+
+**Do.** Add a report definition of the centreline minimum U<sub>x</sub> (a vertical line surface, **Facet Minimum** of x-velocity) and print it each iteration. Run with the default criteria, note the value, then lower the criteria to 10⁻⁶ and continue.
+
+**Predict.** Does the reported value change after the default criterion is met?
+
+<TryFirst title="Check your answer">
+
+- Usually yes, in the second or third digit, and then it settles. The default criterion is 10⁻³ for most equations and 10⁻⁶ for energy. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_monitor.html)
+- Judge convergence by three things together: residuals fallen several orders, the quantities you report flat, and the mass balance closed (next drill).
+
+</TryFirst>
+
+## D-FL-CONV-02 · Close the mass balance
+
+*Practise · 3 min · channel*
+
+<MenuPath path="Results > Reports > Fluxes" />
+
+**Why it matters.** A tiny mass imbalance is the cheapest convergence check there is, and it catches wrong BCs too.
+
+**Do.** After the run, open **Fluxes**, choose **Mass Flow Rate**, select **inlet** and **outlet**, and compute.
+
+**Predict.** What should the net value be, compared with the inlet flow of 1 kg/s?
+
+<TryFirst title="Check your answer">
+
+- Inlet +1 kg/s, outlet −1 kg/s, **Net** close to zero: below about 0.1 % of the inlet flow for a converged steady case. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) for **Fluxes**, **Mass Flow Rate**, **Net**.
+
+</TryFirst>
+
+## D-FL-CONV-03 · Report definition, report plot, report file
+
+*Practise · 4 min · cavity*
+
+<MenuPath path="Solution > Report Definitions" />
+
+**Why it matters.** One definition can be printed, plotted and written to file. The file is what you need for a convergence figure or a Strouhal number later.
+
+**Do.** Create one surface report definition and tick its report file and report plot.
+
+**Predict.** Where does the file go, and what does each line hold?
+
+<TryFirst title="Check your answer">
+
+- In the working folder by default, one line per iteration (or time step): the iteration number and the value. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) for **Report Definitions**; file and plot options [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_monitor.html).
+- L4-P01 depends on this: the lift report file is what the FFT reads.
+
+</TryFirst>
+
+## D-FL-CONV-04 · Stop on a monitored quantity
+
+*Practise · 3 min · reading*
+
+**Why it matters.** Residuals measure equation imbalance, not the answer. Fluent can stop when your reported quantity stops changing.
+
+**Do.** Find **Convergence Conditions** and add the report definition from CONV-03.
+
+**Predict.** What happens if you set only this condition with a loose stop criterion?
+
+<TryFirst title="Check your answer">
+
+- The run stops when the report value changes less than your criterion over the iterations you set, even if residuals are still high. A plateau during slow convergence can then stop the run early. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_monitor.html) for **Convergence Conditions**.
+- Use it together with residual criteria, not instead of them.
+
+</TryFirst>
+
+## D-FL-CONV-05 · Residuals that stall
+
+*Practise · 3 min · reading*
+
+**Why it matters.** Residuals that drop two orders and then wobble flat do not always mean a bad set-up. Learn the four usual causes.
+
+**Do.** For each symptom, name the first thing to check: (a) continuity stalls at 10⁻³ in the cavity; (b) residuals oscillate with a regular period; (c) residuals rise steadily; (d) one inlet shows "reversed flow" every iteration.
+
+**Predict.** Which of these may be physics, not a mistake?
+
+<TryFirst title="Check your answer">
+
+- (a) Closed domain: the continuity residual is scaled by its first iterations and can level off at a low absolute value; check the report quantities and mass balance. (b) Possibly real unsteadiness: a steady solver on a flow that sheds vortices (Re 100 cylinder) never settles. Run transient. (c) Divergence coming: check mesh quality, BCs, time step or Courant number. (d) Outlet or inlet too close to a recirculation.
+- (b) is the physics case: the answer is a transient run, not more relaxation.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Say which initialisation is the default for which case.
+- [ ] Patch a value into part of the domain.
+- [ ] Say why the default residuals are not enough for a benchmark, and what else to check.
+- [ ] Close a mass balance with the Fluxes report.
+- [ ] Write a report to file and stop on a monitored quantity.
+- [ ] Diagnose stalled, oscillating and rising residuals.

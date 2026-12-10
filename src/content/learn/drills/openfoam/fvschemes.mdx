@@ -1,0 +1,171 @@
+---
+title: "Drills · OpenFOAM fvSchemes"
+description: Eight drills on what each fvSchemes entry controls, which choices are safe, and the error messages a missing entry gives.
+order: 11
+topics: [drills, openfoam, discretisation]
+related: [L1-P01, L4-P02]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+
+Case used: L1-P01 **cavity_Re100** ([ESI zip](../../../../files/L1-P01/P01_openfoam_ESI.zip)). It runs in seconds on the 32 × 32 mesh: set the block to `(32 32 1)` in `blockMeshDict` for these drills. Work on a copy.
+
+## D-OF-SCH-01 · `default none` and the missing-entry error
+
+*Practise · 3 min*
+
+**Why it matters.** `default none` in `divSchemes` forces you to choose a scheme for every convection term. When you add a field (a scalar, a turbulence model), the first run stops until you add its entry.
+
+**Do.** Delete the `div(phi,U)` line from `system/fvSchemes` and run the solver.
+
+**Predict.** What does the message name, and how do you find the exact text to add?
+
+<TryFirst title="Check your answer">
+
+- It stops with a message that the keyword `div(phi,U)` is undefined in the `divSchemes` dictionary. The missing key is printed exactly as the solver asks for it: copy it from the message.
+- Turning on k-ω SST adds `div(phi,k)` and `div(phi,omega)`; a scalar transport adds `div(phi,T)` (or the scalar's name). Add each one deliberately rather than setting a `default` that hides the choice.
+
+</TryFirst>
+
+## D-OF-SCH-02 · upwind against linearUpwind
+
+*Practise · 6 min*
+
+**Why it matters.** First-order upwind is robust and diffusive. On a coarse mesh it can look converged and still be clearly wrong.
+
+**Do.** Run the 32 × 32 cavity twice: with `div(phi,U) bounded Gauss linearUpwind grad(U);` and with `bounded Gauss upwind;`. Compare the minimum of U<sub>x</sub> on the vertical centreline (`postProcess -func "singleGraph"` or the sample lines in the case).
+
+**Predict.** Which run gives the weaker vortex, and is the difference smaller or larger at Re 1000 than at Re 100?
+
+<TryFirst title="Check your answer">
+
+- Upwind adds numerical diffusion, which acts like extra viscosity: the centreline extremes are smaller in magnitude, so the vortex is weaker.
+- At Re 1000 the physical viscosity is ten times smaller, so the same numerical diffusion is a larger share of the total: the difference grows. This is why L1-P01 uses a second-order scheme and refines the mesh.
+- Upwind is still useful: as a few hundred start-up iterations on a hard case, then switch.
+
+</TryFirst>
+
+## D-OF-SCH-03 · Why `bounded` in a steady case
+
+*Practise · 2 min · reading*
+
+**Why it matters.** You will see `bounded Gauss …` in every steady tutorial and nothing like it in transient ones.
+
+**Do.** Look at `div(phi,U)` in the cavity `fvSchemes`.
+
+**Predict.** What would go wrong if you removed `bounded` in this steady SIMPLE case, and should you add it to a transient pimpleFoam case?
+
+<TryFirst title="Check your answer">
+
+- `bounded` subtracts the term (∇·φ)U. In a converged incompressible solution ∇·φ is zero, but during SIMPLE iterations it is not, and that error term can slow or destabilise convergence. Removing it usually still works on the cavity, only less robustly.
+- Transient incompressible solvers satisfy continuity at every time step through the pressure correctors, so tutorials leave `bounded` out there. Use it for steady runs.
+
+</TryFirst>
+
+## D-OF-SCH-04 · ddtSchemes: steady or transient
+
+*Practise · 2 min · reading*
+
+**Why it matters.** The time scheme must match the solver. Mismatches give silent nonsense or a stop.
+
+**Do.** Match each `ddtSchemes default` to its use: `steadyState`, `Euler`, `backward`, `CrankNicolson 0.9`.
+
+**Predict.** Which one would you choose for the L4-P01 cylinder, and what changes if you pick `Euler`?
+
+<TryFirst title="Check your answer">
+
+- `steadyState`: simpleFoam and other steady solvers. `Euler`: first-order implicit, robust, diffusive in time. `backward`: second-order, the usual choice for vortex shedding. `CrankNicolson 0.9`: second-order-ish with 10 % Euler blending for stability.
+- For the cylinder pick `backward`. With `Euler` at the same time step the shedding amplitude (Cl max) comes out lower; you would need a smaller Δt for the same answer.
+
+</TryFirst>
+
+## D-OF-SCH-05 · Non-orthogonal correction
+
+*Practise · 4 min*
+
+**Why it matters.** `laplacianSchemes Gauss linear corrected` is right for good meshes. On a skewed mesh you need to know the knobs: `limited`, and `nNonOrthogonalCorrectors` in fvSolution.
+
+**Do.** Run `checkMesh` on the cavity and on the L4-P01 cylinder mesh. Find "Mesh non-orthogonality Max".
+
+**Predict.** For each, what laplacian scheme and how many non-orthogonal correctors?
+
+<TryFirst title="Check your answer">
+
+- The cavity is Cartesian: non-orthogonality 0, so `corrected` with 0 correctors (the correction does nothing).
+- Rough rule used in tutorials: below about 70° keep `corrected` and add 1–2 correctors if the pressure equation struggles; above that use `limited corrected 0.5` (and the matching `snGradSchemes limited corrected 0.5`) so the explicit correction cannot dominate.
+- The scheme and the correctors work together: `corrected` adds an explicit term; each extra corrector solves the pressure equation again to converge that term within the iteration.
+
+</TryFirst>
+
+## D-OF-SCH-06 · Limit the gradient on a poor mesh
+
+*Practise · 2 min · reading*
+
+**Why it matters.** `cellLimited Gauss linear 1` stops reconstructed face values going beyond the neighbouring cell values. It is the usual fix when a turbulence field goes negative on a rough mesh.
+
+**Do.** Write the `gradSchemes` entry that limits only the velocity gradient used by linearUpwind.
+
+**Predict.** Why not limit every gradient by default?
+
+<TryFirst title="Check your answer">
+
+```
+gradSchemes
+{
+    default         Gauss linear;
+    grad(U)         cellLimited Gauss linear 1;
+}
+```
+
+- `linearUpwind grad(U)` uses exactly this gradient, so limiting it bounds the convected velocity.
+- Limiting clips the gradient and adds diffusion; on a good mesh it only costs accuracy. Use it where it is needed.
+
+</TryFirst>
+
+## D-OF-SCH-07 · `wallDist` for turbulence models
+
+*Practise · 2 min · L2-P02 case*
+
+**Why it matters.** k-ω SST and Spalart–Allmaras need the distance to the nearest wall. Without the `wallDist` entry the run stops at start-up.
+
+**Do.** Open the L2-P02 SST case `system/fvSchemes`.
+
+**Predict.** What does the entry say, and what does the message look like if it is missing?
+
+<TryFirst title="Check your answer">
+
+```
+wallDist
+{
+    method meshWave;
+}
+```
+
+- If it is missing, the run stops asking for the keyword `method` (or for `wallDist`) in `fvSchemes`. Laminar and k-ε cases with wall functions in the cavity do not need it.
+
+</TryFirst>
+
+## D-OF-SCH-08 · Which schemes for a shock
+
+*Demo · 3 min · L4-P02 Sod tube*
+
+**Why it matters.** Central-upwind solvers like rhoCentralFoam need flux interpolation schemes the incompressible ones never use.
+
+**Do.** Open the L4-P02 case `fvSchemes`. Find `interpolationSchemes` and the `reconstruct(...)` entries.
+
+**Predict.** What happens to the shock if you change `vanLeer` to `linear`?
+
+<TryFirst title="Check your answer">
+
+- `reconstruct(rho) vanLeer;` and the like use a TVD limiter so the reconstruction does not create new extrema at the shock.
+- With `linear` (no limiter) the solution oscillates on both sides of the shock and contact. L4-P02 shows the related effect of a too-large Courant number on the same case.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Fix a "keyword … is undefined" error from the message alone.
+- [ ] Say what first-order upwind does to a coarse-mesh answer and when it is still useful.
+- [ ] Explain `bounded` in one sentence and say when to use it.
+- [ ] Pick a ddt scheme for steady, robust transient and accurate transient runs.
+- [ ] Read non-orthogonality from checkMesh and choose the laplacian scheme and correctors.
+- [ ] Add `wallDist` when you switch on a turbulence model that needs it.

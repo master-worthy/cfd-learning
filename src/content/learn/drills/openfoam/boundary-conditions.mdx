@@ -1,0 +1,216 @@
+---
+title: "Drills · OpenFOAM boundary condition types"
+description: Ten short drills on the boundary condition types every OpenFOAM case uses, and the errors you get when they do not match.
+order: 10
+topics: [drills, openfoam, boundary-conditions]
+related: [L1-P01, L1-P02, L1-P03]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+
+Cases used: the L1-P02 **developing** channel and the L1-P01 **cavity_Re100** case, from [P02 ESI](../../../../files/L1-P02/P02_openfoam_ESI.zip) and [P01 ESI](../../../../files/L1-P01/P01_openfoam_ESI.zip) (Foundation zips are on the problem pages). Copy a case before you change it: `cp -r developing bc_drill`.
+
+## D-OF-BC-01 · Pair the inlet and outlet conditions for U and p
+
+*Practise · 3 min · developing channel*
+
+**Why it matters.** The standard incompressible pairing is "fix velocity where you fix nothing else, fix pressure where you fix nothing else". Knowing why lets you build any inlet/outlet set without copying a tutorial.
+
+**Do.** Open `0/U` and `0/p`. Write down the type on `inlet` and `outlet` for each field.
+
+**Predict.** Why is `p` zero-gradient at the inlet and fixed at the outlet, and not the other way round?
+
+<TryFirst title="Check your answer">
+
+- `U`: inlet `fixedValue (1 0 0)`, outlet `zeroGradient`. `p`: inlet `zeroGradient`, outlet `fixedValue 0`.
+- On each boundary you fix *one* of the pair. Fixing both U and p on the inlet over-specifies it; fixing neither under-specifies it. The outlet `p` value also sets the pressure level of the whole domain.
+- Usual wrong answer: "p is fixed at the inlet because flow goes from high to low pressure". The inlet pressure is part of the answer: here it is how you read the pressure drop.
+
+</TryFirst>
+
+## D-OF-BC-02 · Leave no fixed pressure anywhere
+
+*Practise · 3 min · developing channel*
+
+**Why it matters.** The error message you get here appears in every first closed-domain case. Recognise it once and it never costs you an hour again.
+
+**Do.** In `0/p` set the outlet to `zeroGradient`. Remove `pRefCell` and `pRefValue` from `system/fvSolution` if they are there. Run `simpleFoam` (Foundation: `foamRun`).
+
+**Predict.** Does it run? If it stops, what does the message ask for?
+
+<TryFirst title="Check your answer">
+
+- With no `fixedValue` (or other fixing) condition on `p`, the pressure level is undefined. The solver stops at start-up asking for a reference: a message naming `pRefCell` or `pRefPoint`.
+- That is why the closed cavity in L1-P01 has `pRefCell 0; pRefValue 0;` in the `SIMPLE` dictionary. An open channel does not need them: the outlet `fixedValue` already sets the level.
+- Restore the outlet `fixedValue 0` before you go on.
+
+</TryFirst>
+
+## D-OF-BC-03 · noSlip or fixedValue (0 0 0)?
+
+*Practise · 2 min · cavity_Re100*
+
+**Why it matters.** You will see both in tutorials and should know when they differ.
+
+**Do.** Change `walls` in `0/U` from `noSlip` to `fixedValue; value uniform (0 0 0);`. Run.
+
+**Predict.** Will any number in the result change?
+
+<TryFirst title="Check your answer">
+
+- No. On a static mesh `noSlip` is a fixed zero velocity; the residual history and the centreline profiles are the same to the digit.
+- `noSlip` is clearer to read and needs no `value`. On a **moving** mesh a wall must move with the mesh: use `movingWallVelocity` there, not a fixed zero (Level 7).
+
+</TryFirst>
+
+## D-OF-BC-04 · The `empty` patch in a 2D case
+
+*Practise · 4 min · cavity_Re100*
+
+**Why it matters.** OpenFOAM is always 3D. A 2D case is one cell thick with its front and back faces marked `empty`, and the patch type must agree in the mesh and in every field.
+
+**Do.** (a) In `system/blockMeshDict` change the `frontAndBack` patch type from `empty` to `patch`, run `blockMesh`, then the solver. (b) Put it back to `empty`, but change the block to 2 cells in z.
+
+**Predict.** Which step fails, and at which command?
+
+<TryFirst title="Check your answer">
+
+- (a) `blockMesh` runs, but the solver stops when it reads `0/U`: the field says `empty` while the mesh patch is a plain `patch`. A constraint type (empty, wedge, cyclic, symmetryPlane) must be set in the **mesh** first; the field type has to match it.
+- (b) `blockMesh` and `checkMesh` complain, or the solver stops, because an empty direction must be exactly one cell thick.
+- The quick check: `checkMesh` prints the mesh as 2D ("two-dimensional" with the empty direction) when it is set up right.
+
+</TryFirst>
+
+## D-OF-BC-05 · Pressure in an incompressible solver is kinematic
+
+*Practise · 3 min · pen and paper, then developing channel*
+
+**Why it matters.** `simpleFoam`, `icoFoam`, `pimpleFoam` and the Foundation `incompressibleFluid` module solve for p/ρ, in m²/s². A pressure taken straight from a datasheet in pascals is wrong by a factor ρ.
+
+**Do.** Look at the `dimensions` line in `0/p`. You want a gauge pressure of 120 Pa at an inlet with air of ρ = 1.2 kg/m³.
+
+**Predict.** What number goes in the `value` entry?
+
+<TryFirst title="Check your answer">
+
+- `dimensions [0 2 -2 0 0 0 0]` is m²/s². The value is 120 / 1.2 = **100**.
+- The same applies to every pressure you read back: forces from the `forces` function object need `rho rhoInf; rhoInf 1.2;` to come out in newtons.
+- Compressible and buoyant solvers (rhoSimpleFoam, buoyantSimpleFoam, Foundation `fluid`) use p in pascals with `dimensions [1 -1 -2 0 0 0 0]`.
+
+</TryFirst>
+
+## D-OF-BC-06 · Backflow at the outlet: `inletOutlet`
+
+*Practise · 4 min · developing channel*
+
+**Why it matters.** When a vortex crosses an outlet, `zeroGradient` lets fluid come *in* with whatever value is inside, and turbulent or scalar fields can drift. `inletOutlet` fixes the value only where flow enters.
+
+**Do.** Write the outlet entry for a scalar `T` that is zero-gradient for outflow and 300 for inflow.
+
+**Predict.** Which two keywords does it need?
+
+<TryFirst title="Check your answer">
+
+```
+outlet
+{
+    type            inletOutlet;
+    inletValue      uniform 300;   // used on faces where flux points in
+    value           uniform 300;   // initial value, needed to start
+}
+```
+
+- On faces with outward flux it acts as `zeroGradient`; on faces with inward flux it is `fixedValue inletValue`.
+- Use it on outlets for k, ω, ε, T and species. For U the matching outlet type is `pressureInletOutletVelocity` paired with `totalPressure` on p (open boundaries in Level 4 and 5).
+
+</TryFirst>
+
+## D-OF-BC-07 · Set a flow rate instead of a velocity
+
+*Practise · 3 min · developing channel*
+
+**Why it matters.** Data often comes as a flow rate. Converting it by hand to a velocity is a common slip with 2D depth and units.
+
+**Do.** The channel is 1 m high and 0.1 m deep (the blockMesh z thickness). Replace the inlet `fixedValue (1 0 0)` with a condition that gives the same mean velocity from a volumetric flow rate.
+
+**Predict.** What flow rate, in m³/s?
+
+<TryFirst title="Check your answer">
+
+```
+inlet
+{
+    type                flowRateInletVelocity;
+    volumetricFlowRate  0.1;      // 1 m/s x 1 m x 0.1 m
+    value               uniform (0 0 0);
+}
+```
+
+- The face area includes the one-cell depth of the 2D mesh, here 0.1 m, so Q = 0.1 m³/s. Using the 1 m depth Fluent assumes for 2D gives 10 times the velocity.
+- The profile is uniform, so the result equals the original run.
+
+</TryFirst>
+
+## D-OF-BC-08 · symmetryPlane, symmetry or slip?
+
+*Practise · 2 min · reading*
+
+**Why it matters.** All three give zero normal velocity and zero shear; they differ in where they are allowed.
+
+**Do.** For each case, pick one: (a) the flat centre-plane of the L2-P02 half channel; (b) a curved far-field boundary on which you want no shear; (c) the top of the L6-P01 plug-flow channel, where the walls must not slow the flow.
+
+**Predict.** Which needs the mesh patch type to change?
+
+<TryFirst title="Check your answer">
+
+- (a) `symmetryPlane`: a constraint type, set in the mesh (blockMesh patch type) and in every field. The patch must be flat.
+- (b) `symmetry`: also a constraint type, but allowed on non-planar patches.
+- (c) `slip` on a `wall` or `patch`: a field condition only, so it can be set per field without touching the mesh. L6-P01 uses this.
+- The two symmetry types need the mesh to change; `slip` does not.
+
+</TryFirst>
+
+## D-OF-BC-09 · A periodic channel needs a driving force
+
+*Demo · 3 min · L1-P02 poiseuille case*
+
+**Why it matters.** With `cyclic` inlet and outlet there is no pressure difference across the domain. Something else must push the flow.
+
+**Do.** Open `system/fvOptions` (ESI) or `system/fvConstraints` (Foundation) of the poiseuille case. Then think about removing the file.
+
+**Predict.** What does the solution become without it, starting from the uniform 1 m/s field in `0/U`?
+
+<TryFirst title="Check your answer">
+
+- The file holds `meanVelocityForce` with `Ubar (1 0 0)`: a uniform body force adjusted every iteration so the mean velocity stays 1 m/s. The force it needs is the pressure gradient the problem asks for.
+- Without it nothing drives the flow: the walls slow it down and it decays to rest. In a steady SIMPLE run it ends at zero velocity.
+- In Fluent the same job is done by **Periodic Conditions › Specify Mass Flow** (see [L1-P02](../../../../practice/l1-p02/solution/)).
+
+</TryFirst>
+
+## D-OF-BC-10 · Read a dimension error
+
+*Practise · 2 min · cavity_Re100*
+
+**Why it matters.** Dimension checking catches real mistakes. Reading the message tells you which file to fix.
+
+**Do.** In `0/U` change `dimensions` to `[0 1 0 0 0 0 0]` (m instead of m/s). Run.
+
+**Predict.** Where does it stop?
+
+<TryFirst title="Check your answer">
+
+- It stops in the first equation that adds U to a term in m/s, with a message that the dimensions of the two sides are not equal, listing both sets.
+- The order in the brackets is kg, m, s, K, mol, A, cd. Velocity is `[0 1 -1 0 0 0 0]`; kinematic pressure `[0 2 -2 0 0 0 0]`; kinematic viscosity `[0 2 -1 0 0 0 0]`.
+
+</TryFirst>
+
+## Self-test
+
+Tick each line only when you can do it without this page.
+
+- [ ] Write U and p conditions for a channel inlet and outlet from memory.
+- [ ] Say which closed-domain entry in `fvSolution` fixes the pressure level, and why it is needed.
+- [ ] Convert a pascal pressure into the value for an incompressible solver.
+- [ ] Set up a 2D case so that `checkMesh` reports it as 2D.
+- [ ] Choose between `zeroGradient` and `inletOutlet` for a scalar at an outlet, and write the entry.
+- [ ] Pick symmetryPlane, symmetry or slip, and say which ones need a mesh change.

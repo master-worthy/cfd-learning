@@ -1,0 +1,142 @@
+---
+title: "Drills · Fluent walls"
+description: Seven drills on wall motion, shear conditions, roughness and thermal wall conditions in Fluent 2025 R2.
+order: 21
+topics: [drills, fluent, boundary-conditions, walls]
+related: [L1-P01, L1-P02, L3-P01, L6-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Meshes used: `cavity_32x32.msh` from [L1-P01](../../../../files/L1-P01/P01_fluent_meshes.zip) and `channel_developing_200x20.msh` from [L1-P02](../../../../files/L1-P02/P02_fluent_meshes.zip). **help ✓** = label found on the [Boundary Conditions task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) unless another link is given; *check* = confirm on screen.
+
+<MenuPath path="Setup > Boundary Conditions > (wall zone) > Momentum" />
+
+## D-FL-WALL-01 · Moving lid: Absolute or Relative to Adjacent Cell Zone
+
+*Practise · 3 min · cavity*
+
+**Why it matters.** In a stationary domain both give the same answer. In a rotating reference frame they do not, and choosing wrongly spins the wall at twice (or zero) the speed you meant.
+
+**Do.** Set the lid as a **Moving Wall**, **Translational**, speed 1 m/s, direction (1, 0). Note the **Absolute** / **Relative to Adjacent Cell Zone** choice.
+
+**Predict.** In L4-P05 the inner ring rotates with its cell zone. If the ring wall is set to speed 0 **Relative to Adjacent Cell Zone**, does the wall move?
+
+<TryFirst title="Check your answer">
+
+- Here (stationary zone) both choices give the lid 1 m/s. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Moving Wall**, **Absolute**, **Relative to Adjacent Cell Zone**, **Translational**, **Rotational**.
+- Yes: zero speed *relative to* a moving zone means the wall moves with the zone. That is the usual way to set walls of a rotating part. An **Absolute** speed 0 would make the wall stand still while the mesh turns.
+
+</TryFirst>
+
+## D-FL-WALL-02 · The lid speed direction
+
+*Practise · 2 min · cavity*
+
+**Why it matters.** A lid set to (−1, 0) by mistake gives a mirror-image vortex. Every reference comparison then fails with a sign error that looks like a physics error.
+
+**Do.** Set the direction to (−1, 0) and run 200 iterations.
+
+**Predict.** What changes in the centreline U<sub>x</sub> profile compared with the Ghia data?
+
+<TryFirst title="Check your answer">
+
+- The flow is the mirror image: U<sub>x</sub> on the vertical centreline changes sign everywhere, and the vortex turns the other way. The magnitudes match the reference, the signs do not.
+- Before a long run, check the vector plot once: arrows along the lid must point the way the problem says.
+
+</TryFirst>
+
+## D-FL-WALL-03 · No Slip or Specified Shear
+
+*Practise · 3 min · channel*
+
+**Why it matters.** A wall with zero specified shear is a slip wall: the way to model a free surface, or a plug flow as in L6-P01.
+
+**Do.** Set **top** and **bottom** to **Specified Shear** with zero shear stress. Run.
+
+**Predict.** What is the velocity profile at x = 15 m?
+
+<TryFirst title="Check your answer">
+
+- Uniform 1 m/s across the channel (plug flow), and nearly no pressure drop. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Shear Condition**, **No Slip**, **Specified Shear**.
+- A **symmetry** boundary gives the same result here. The difference: symmetry also mirrors every other variable (zero gradient of everything), while specified shear is still a wall for heat transfer.
+
+</TryFirst>
+
+## D-FL-WALL-04 · Roughness in a laminar case
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Wall roughness inputs only act through the turbulent wall functions. Setting them in a laminar run changes nothing, which surprises people.
+
+**Do.** Find **Wall Roughness** in the wall dialog with the laminar model on, and again with k-ε on.
+
+**Predict.** Will a roughness height of 1 mm change the laminar channel result?
+
+<TryFirst title="Check your answer">
+
+- No. Roughness (**Roughness Height**, **Roughness Constant**) modifies the turbulent law of the wall; laminar flow has no wall function to modify. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_bound_cond.html)
+- With a turbulence model, the roughness height should be smaller than the first-cell centre height for the wall function to work as intended.
+
+</TryFirst>
+
+## D-FL-WALL-05 · Thermal conditions: which one?
+
+*Practise · 3 min · reading*
+
+<MenuPath path="Setup > Boundary Conditions > (wall zone) > Thermal" />
+
+**Why it matters.** Picking the thermal condition is the boundary-condition decision of every heat-transfer problem (Level 3).
+
+**Do.** With **Energy** on, open the Thermal tab. Match each situation: (a) electric heater tape of known power; (b) wall held at a bath temperature; (c) outside surface cooled by air with known h; (d) insulated wall.
+
+**Predict.** Which choice and value for (d)?
+
+<TryFirst title="Check your answer">
+
+- (a) **Heat Flux** = power / area. (b) **Temperature**. (c) **Convection** with the heat transfer coefficient and free-stream temperature. (d) **Heat Flux** = 0, which is the default: an insulated wall needs no change. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Heat Flux**, **Temperature**, **Convection**, **Radiation**, **Mixed**.
+- The default zero flux means a wall you forgot to set is adiabatic. In L3-P01 that would remove all the heating, and the run would still converge.
+
+</TryFirst>
+
+## D-FL-WALL-06 · Wall Thickness without Shell Conduction
+
+*Practise · 2 min · reading*
+
+**Why it matters.** A wall can carry a thermal resistance without being meshed. Knowing what the box does avoids meshing thin solids you do not need.
+
+**Do.** Find **Wall Thickness**, **Heat Generation Rate** and **Shell Conduction** on the Thermal tab.
+
+**Predict.** With a 2 mm steel wall thickness and no shell conduction, does heat spread *along* the wall?
+
+<TryFirst title="Check your answer">
+
+- No. **Wall Thickness** with a material adds a resistance *through* the wall only. **Shell Conduction** also lets heat conduct *along* the wall. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)
+- L3-P03 meshes the steel wall as its own zone instead, because its axial conduction is part of the answer.
+
+</TryFirst>
+
+## D-FL-WALL-07 · The wall-shadow pair
+
+*Practise · 2 min · reading*
+
+**Why it matters.** A wall between a fluid and a solid zone appears twice: **wall** and **wall-shadow**. Setting a temperature on one side breaks the coupling.
+
+**Do.** Read the L3-P03 mesh into Fluent and look at the boundary zone list.
+
+**Predict.** What thermal condition should the pair have for conjugate heat transfer?
+
+<TryFirst title="Check your answer">
+
+- **Coupled** on both sides: heat flows through, and the interface temperature is part of the solution. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Coupled**.
+- If one side is set to **Temperature** or **Heat Flux**, the two sides are uncoupled: the solid and the fluid no longer exchange heat through that face.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Set a moving wall and say when **Relative to Adjacent Cell Zone** matters.
+- [ ] Make a slip wall and say how it differs from symmetry.
+- [ ] Say when roughness inputs have any effect.
+- [ ] Pick the thermal condition for heater, bath, external convection and insulation.
+- [ ] Explain wall thickness, shell conduction and the coupled wall-shadow pair.

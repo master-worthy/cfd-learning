@@ -1,0 +1,139 @@
+---
+title: "Drills · Fluent solution methods and controls"
+description: Seven drills on pressure-velocity coupling, spatial discretisation, pseudo time and under-relaxation in Fluent 2025 R2.
+order: 23
+topics: [drills, fluent, solver]
+related: [L1-P01, L3-P02, L4-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Mesh used: `cavity_32x32.msh` from [L1-P01](../../../../files/L1-P01/P01_fluent_meshes.zip), set up as in L1-P01 (Re 100). **help ✓** = label found on the [Solution Methods task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) unless another link is given; *check* = confirm on screen.
+
+<MenuPath path="Solution > Methods" />
+
+## D-FL-METH-01 · SIMPLE, SIMPLEC or Coupled
+
+*Practise · 6 min*
+
+**Why it matters.** The coupling scheme decides how many iterations a steady case needs and how much relaxation it tolerates.
+
+**Do.** Run the cavity to the default residuals with **SIMPLE**, then with **Coupled**. Note the iteration counts.
+
+**Predict.** Which needs fewer iterations, and which costs more memory per iteration?
+
+<TryFirst title="Check your answer">
+
+- **Coupled** solves momentum and pressure together: far fewer iterations, more memory and more work per iteration. On small steady cases it is usually faster overall. **SIMPLE** and **SIMPLEC** solve them one after the other. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) for **SIMPLE**, **SIMPLEC**, **Coupled**.
+- Write your two counts down: they are your reference for later cases.
+
+</TryFirst>
+
+## D-FL-METH-02 · First Order or Second Order Upwind for momentum
+
+*Practise · 6 min*
+
+**Why it matters.** First-order upwind converges easily and smears the answer. Its result can pass a convergence check and still miss a benchmark.
+
+**Do.** Run the 32 × 32 cavity at Re 1000 with momentum **First Order Upwind**, then **Second Order Upwind**. Compare the minimum centreline U<sub>x</sub> with the L1-P01 answer key.
+
+**Predict.** Which is closer to the key, and in which direction is the other one off?
+
+<TryFirst title="Check your answer">
+
+- **Second Order Upwind** is closer. First order adds numerical diffusion, like a higher viscosity: the vortex is weaker and the centreline extremes are smaller in magnitude. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_choose_disc.html) for **First Order Upwind**, **Second Order Upwind**.
+- Use first order only to get a hard case started, then switch.
+
+</TryFirst>
+
+## D-FL-METH-03 · Pressure scheme for buoyancy and swirl
+
+*Practise · 2 min · reading*
+
+**Why it matters.** The **Pressure** discretisation list has choices for strong body forces. The default is fine for the cavity and poor for natural convection.
+
+**Do.** Look at the **Pressure** list. Pick one for L3-P02 (heated cavity) and one for a strongly swirling flow.
+
+**Predict.** Which choices, and why not the default?
+
+<TryFirst title="Check your answer">
+
+- L3-P02: **Body Force Weighted** (or **PRESTO!**). Strong swirl: **PRESTO!**. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_choose_disc.html)
+- The default interpolation assumes the pressure gradient varies smoothly between cell centres. Strong body forces make it jump, and the solution gets wiggles or converges slowly.
+
+</TryFirst>
+
+## D-FL-METH-04 · Gradient method
+
+*Practise · 2 min · reading*
+
+**Why it matters.** **Least Squares Cell Based** is the default and fine on most meshes; **Green-Gauss Node Based** is more accurate on poor tetrahedral meshes at a cost.
+
+**Do.** Find the **Gradient** list.
+
+**Predict.** For the Cartesian cavity, does switching to **Green-Gauss Node Based** change the answer much?
+
+<TryFirst title="Check your answer">
+
+- Hardly: on an orthogonal uniform mesh the methods agree closely. The choice matters on skewed and tetrahedral meshes. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_choose_disc.html) for **Least Squares Cell Based**, **Green-Gauss Node Based**.
+
+</TryFirst>
+
+## D-FL-CTRL-01 · Under-relaxation: what it trades
+
+*Practise · 6 min*
+
+<MenuPath path="Solution > Controls" />
+
+**Why it matters.** Under-relaxation buys stability with speed. Lowering factors "until it converges" without knowing this hides set-up mistakes.
+
+**Do.** With **SIMPLE**, halve the **Momentum** under-relaxation factor and run to the same residuals.
+
+**Predict.** Does the converged answer change? Does the iteration count?
+
+<TryFirst title="Check your answer">
+
+- The converged answer does not change (relaxation only scales the update between iterations), but the run takes more iterations. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_conv_stab.html) for **Under-Relaxation Factors**.
+- If a case diverges at default factors, first check the mesh, BCs and initialisation. Low factors are a last resort, not a first fix.
+
+</TryFirst>
+
+## D-FL-CTRL-02 · Coupled solver: Flow Courant Number and pseudo time
+
+*Practise · 4 min*
+
+**Why it matters.** With **Coupled**, the stability knob is the Courant number or pseudo time step, not the classic under-relaxation factors.
+
+**Do.** Switch to **Coupled**. Look at <MenuPath path="Solution > Controls" /> and at the **Pseudo Time Method** option on the Methods page.
+
+**Predict.** If the coupled run oscillates, which number do you lower?
+
+<TryFirst title="Check your answer">
+
+- Lower the **Flow Courant Number** (or, with pseudo time on, the pseudo time step / its length scale factor). The **Explicit Relaxation Factors** for momentum and pressure are the second knob. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_controls_task_page.html) for **Flow Courant Number**, **Explicit Relaxation Factors**; [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_pseudo.html) for **Pseudo Time Method**.
+
+</TryFirst>
+
+## D-FL-CTRL-03 · High Order Term Relaxation
+
+*Practise · 2 min · reading*
+
+**Why it matters.** It relaxes only the higher-order part of the schemes, which often rescues a second-order run that stalls, without falling back to first order.
+
+**Do.** Find **High Order Term Relaxation** on the Methods page.
+
+**Predict.** Does it change the converged second-order answer?
+
+<TryFirst title="Check your answer">
+
+- No. It only damps how the high-order terms change between iterations; at convergence the full second-order scheme is used. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html)
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Choose SIMPLE, SIMPLEC or Coupled and say what each costs.
+- [ ] Say what first-order upwind does to a benchmark result.
+- [ ] Pick a pressure scheme for buoyancy and for swirl.
+- [ ] Say what under-relaxation does and does not change.
+- [ ] Find the stability knobs of the coupled solver.
