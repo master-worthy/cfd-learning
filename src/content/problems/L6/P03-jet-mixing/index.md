@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact similarity solution of the laminar plane jet (Bickley) with passive scalars, derived on the Solution tab and computed by tools/l6p03_exact.py. Chosen instead of a turbulent coaxial jet with correlations so the answer is exact"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page (script included). Redefined from the plan's turbulent coaxial jet (correlations, source never confirmed); reversible, see DECISIONS.md."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "simpleFoam with two scalarTransport function objects, 3 meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "Steady incompressibleFluid case with two scalarTransport function objects run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: identical to ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L6P03_fluent_meshes.zip, label: "Half jet 60 × 20 (x from 10 to 70), 120×40 and 240×80 cells graded towards the axis; zones inlet, outlet, top, axis", tracks: [C, S], type: Fluent .msh}
   - {file: L6P03_openfoam_ESI.zip, label: "Plane-jet case, openfoam.com syntax (simpleFoam, two scalarTransport function objects, exact inlet profiles written by setInlet.py)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L6P03_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleFluid + scalarTransport function objects)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L6P03_reference_data.zip, label: "Exact values, run results, GCI table, inlet-profile table, the exact-solution and GCI scripts", tracks: [all], type: CSV / Python}
 check:
   - {key: u_c60, label: "Centreline velocity at x = 60 (m/s)"}

@@ -76,7 +76,7 @@ History and inspiration only (do not treat as current): the owner's Google Doc "
 - GitHub: **live since 2026-12-09** (repo and URL in section 4); Deploy and Checks workflows green on the first two pushes; a curl crawl of the live site found 244 linked pages, 0 broken. Fluent: on the owner's laptop, nothing run.
 
 - 2026-12-09 (cloud, evening): every problem now has a question-page schematic and a Fluent mesh figure; 69 Fluent rows confirmed against the public 2025 R2 help (DECISIONS 68); L2–L6 Fluent tables point to L1-P01 F3–F11 for the common steps; dark mode added (DECISIONS 70). Laptop batch 2 merged: Foundation v14 installed on the laptop (/opt/openfoam14, Ubuntu-24.04); Foundation runs of L1-P01…P04 and L2-P02 match ESI (L1-P03 0.16 % low on ny40, stop criterion); ESI v2606rc2 re-runs of 10 problems match v2412. Foundation 13 is also installed in the cloud (apt, /opt/openfoam13; owner approved 2026-12-09); a partial v13 run of L1-P01 (5 of 6 meshes, same iteration counts as ESI) is in cases/L1-P01/runs/foundation-v13.
-- 2026-12-09 (cloud, night): Foundation v13 cases now exist and pass for L3-P01, P02, P03, P05, L4-P02, P03, P04, L5-P03, L6-P01, P02 (see SESSION_LOG and DECISIONS 73-75). Written and running: L4-P01, L4-P05, L5-P01, L5-P02, L5-P04, L6-P03 (tools/run_<id>_foundation.sh; long runs restart from their last write).
+- 2026-12-09 (cloud, night): Foundation v13 cases exist and pass for every existing problem from L3 to L6 (L1 and L2-P02 were run on the laptop on v14). See SESSION_LOG (batches 1 and 2) and DECISIONS 73-75. Scripts: tools/make_<id>_foundation.py, tools/run_<id>_foundation.sh, tools/set_foundation.py.
 
 ## 6. Next step
 Owner, by hand (when back):

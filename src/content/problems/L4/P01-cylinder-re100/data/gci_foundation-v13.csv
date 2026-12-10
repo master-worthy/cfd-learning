@@ -1,0 +1,6 @@
+# Meshes N1 / N2 / N3 (cell size ratios 2 and 1.5); GCI after Celik et al. 2008 with unequal ratios; reference = FEATFLOW level 6
+quantity,reference,N1,N2,N3,observed_order,extrapolated,GCI_fine_percent
+cd_max,3.2200,3.1345,3.2008,3.2187,1.36,3.2433,0.95
+cd_mean,3.1884,3.1167,3.1736,3.1885,1.41,3.2077,0.76
+cl_max,0.9859,0.8870,0.9664,0.9899,1.20,1.0274,4.72
+st,0.3019,0.2803,0.2958,0.2989,1.91,0.3015,1.09

@@ -1,0 +1,7 @@
+# foamRun incompressibleVoF (OpenFOAM Foundation v13); T_at_Z = T when the front reaches Z (raw: t = 0 at release); shift = time shift that puts T = 0.80 at Z = 1.44 as in the experiment; shifted values comparable with the table; U = mean front speed dZ/dT for 3 < Z < 5
+run,cells_per_a,T_at_Z3_raw,shift,T_at_Z3_shifted,T_at_Z4_shifted,T_at_Z5_shifted,front_speed_U
+experiment a = 2.25 in,,,,1.93,2.62,3.32,1.399
+experiment a = 4.5 in,,,,1.94,2.46,3.19,1.653
+N1,20,1.754,0.148,1.902,2.508,3.092,1.676
+N2,40,1.745,0.143,1.888,2.478,3.059,1.715
+N4,80,1.748,0.141,1.889,2.480,3.057,1.715

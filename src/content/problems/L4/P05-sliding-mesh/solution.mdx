@@ -89,7 +89,22 @@ One case, `slidingCouette`, two rings of four blocks each:
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `slidingCouette`, written from the ESI case by `tools/make_l4p05_foundation.py`. openfoam.org has no `cyclicAMI`; a sliding interface is a *non-conformal coupling*:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/blockMeshDict` | the two interface patches `AMI1`, `AMI2` as plain `patch` | they are joined after meshing |
+| `Allrun` | `createNonConformalCouples -overwrite AMI1 AMI2` after blockMesh | creates the `nonConformalCyclic` coupling between rotor and stator rings |
+| `0/U`, `0/p` | `#includeEtc "caseDicts/setConstraintTypes"`; on `AMI1/2`: `movingWallSlipVelocity` (U) and `zeroGradient` (p) | the original patches only carry the parts that do not overlap (none here) |
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libfvMotionSolvers.so"); motionSolver solidBody; cellZone rotor; solidBodyMotionFunction rotatingMotion; omega 1; }` | the rotor ring turns with the inner wall |
+| `system/fvSolution` | `PIMPLE { correctPhi yes; correctMeshPhi no; nOuterCorrectors 2; nCorrectors 2; }` | `correctMeshPhi` is a required entry in openfoam.org |
+| `system/controlDict` | `solver incompressibleFluid;`, Δt = 0.01/N, `forces` on `inner` | torque from the moment's z component |
+
+```sh
+./Allrun    # blockMesh, createNonConformalCouples, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) for all five runs (`tools/run_l4p05_foundation.sh`). Torque per metre on N4: 0.209404 (exact 0.209440, −0.017 %; ESI +0.010 %); the three-mesh extrapolation gives 0.209440, the exact value. The velocity errors are smaller than with ESI's AMI (largest u_θ error on N4 0.024 % against 0.063 %), and the torque does not fluctuate on N4 (ESI 0.019 %). Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

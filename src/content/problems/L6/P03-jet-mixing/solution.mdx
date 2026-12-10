@@ -91,7 +91,19 @@ One case, `planeJet` (120 × 40 cells, graded towards the axis):
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `planeJet`, written from the ESI case by `tools/make_l6p03_foundation.py`. Same mesh, schemes, tolerances, residual controls and exact Bickley inlet profiles (`setInlet.py`, unchanged):
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver incompressibleFluid;` and `#includeFunc scalarTransport(s1, diffusivity=constant, D=0.01)`, `scalarTransport(s2, diffusivity=constant, D=0.005)` | flow and the two scalars (Sc = 1, 2) in one steady run, as ESI's simpleFoam with two function objects |
+| `system/fvSolution` | `PIMPLE { consistent yes; residualControl { p 1e-8; U 1e-9; } }`, `ddt steadyState` in fvSchemes | SIMPLE iterations with the ESI stop rule |
+| `Allrun` | `foamPostProcess -func writeCellCentres -time 0`, then `python3 setInlet.py` | the inlet profiles need the face centres |
+
+```sh
+./Allrun    # blockMesh, inlet profiles, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l6p03_foundation.sh`). The same iteration counts as ESI (345, 931, 2617) and every value in the run and GCI tables identical to ESI. Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

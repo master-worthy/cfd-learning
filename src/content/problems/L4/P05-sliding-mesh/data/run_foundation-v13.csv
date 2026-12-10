@@ -1,0 +1,8 @@
+# foamRun incompressibleFluid with a rotating inner ring and a non-conformal coupling at r = 0.75 m (OpenFOAM Foundation v13; run names as ESI, "AMI" = the coupled interface), t = 10 s; torque per metre on the inner cylinder; velocity errors relative to Omega R1 = 0.5 m/s; fluctuation = (max - min) of the torque over the last 2 s / exact torque
+run,description,cells,torque_Nm_per_m,torque_err_pct,torque_fluct_pct,u_theta_max_err_pct,u_theta_rms_err_pct,u_r_max_pct,u_theta_at_interface,u_interface_err_pct
+exact,u_theta = A r + B/r,,0.209440,0,0,0,0,0,0.194444,0
+slideN1,sliding N1,2160,0.208884,-0.265,5.3e-06,0.382,0.204,0.166,0.193702,-0.382
+slideN2,sliding N2,8640,0.209299,-0.067,5.3e-06,0.097,0.051,0.047,0.194260,-0.095
+slideN4,sliding N4,34560,0.209404,-0.017,5.6e-06,0.024,0.013,0.015,0.194398,-0.024
+staticN2,AMI without motion N2,8640,0.209301,-0.066,5.1e-06,0.097,0.051,0.037,0.194257,-0.096
+conformN2,sliding with equal counts N2,9600,0.209328,-0.053,6.1e-06,0.084,0.046,0.046,0.194285,-0.082

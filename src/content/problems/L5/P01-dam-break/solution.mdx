@@ -88,7 +88,21 @@ One case, `damBreak`, 120 × 40 cells (20 per a):
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `damBreak`, written from the ESI case by `tools/make_l5p01_foundation.py`. Same mesh, column, fluids, time-step limits and write times:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver incompressibleVoF;` (run with `foamRun`), `maxCo 0.25`, `maxAlphaCo 0.25`, alpha written every 0.002 s | replaces interFoam |
+| `constant/phaseProperties` | `phases (water air); sigma 0.07;` | |
+| `constant/physicalProperties.water`, `.air` | `viscosityModel constant;` ν and ρ (998.2 / 1) | replaces transportProperties |
+| `system/fvSchemes` | `div(phi,alpha) Gauss interfaceCompression vanLeer 1;` | the same interface compression as ESI's vanLeer with cAlpha 1 |
+| `system/fvSolution` | alpha `nCorrectors 2; nSubCycles 1; MULESCorr yes; MULES { nIter 5; }` | ESI: nAlphaCorr 2, nLimiterIter 5 |
+
+```sh
+./Allrun    # blockMesh, setFields, foamRun; front position from alpha.water along the floor (tools/plot_l5p01.py)
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l5p01_foundation.sh`). Front arrival times agree with ESI within 0.003 in T on every mesh (80 cells per a: T at Z = 5, shifted, 3.057 against 3.058). Data: `data/run_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

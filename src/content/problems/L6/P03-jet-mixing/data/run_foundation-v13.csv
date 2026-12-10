@@ -1,0 +1,6 @@
+# foamRun incompressibleFluid + scalarTransport (OpenFOAM Foundation v13); values at x = 60 interpolated between cell columns; centreline values extrapolated to y = 0 (symmetric quadratic); errors relative to the exact solution
+run,cells,iterations,u_c,err_pct,c_Sc1,err_pct,c_Sc2,err_pct,half_u,err_pct,half_c_Sc2,err_pct,max_axis_err_pct
+exact,,,0.538609,0,0.538609,0,0.673261,0,2.278634,0,1.566306,0,0
+N1,4800,345,0.538471,-0.026,0.538462,-0.027,0.672810,-0.067,2.272472,-0.270,1.566874,0.036,0.068
+N2,19200,931,0.538743,0.025,0.538689,0.015,0.673100,-0.024,2.271659,-0.306,1.567337,0.066,0.071
+N4,76800,2617,0.538803,0.036,0.538745,0.025,0.673165,-0.014,2.271326,-0.321,1.567339,0.066,0.074

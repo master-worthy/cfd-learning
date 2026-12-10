@@ -1,0 +1,4 @@
+# Celik et al. (2008) GCI on N1, N2, N4, r = 2
+quantity,finest,extrapolated,observed_order,GCI_fine_pct,exact
+alpha_d,0.343334,0.343334,8.34,0.000,0.343341
+H_bed,0.349813,0.349700,1.70,0.040,0.349507

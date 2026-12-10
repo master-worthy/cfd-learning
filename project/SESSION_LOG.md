@@ -255,3 +255,9 @@ Done: Foundation v13 cases written from the ESI cases (tools/make_<id>_foundatio
 Cases written and tested, runs still going: L4-P01 (N3 long), L4-P05 (non-conformal coupling; N1/N2 within 0.15 % of ESI torque), L5-P01, L5-P02 (DECISIONS 75), L5-P04 (multiphaseEuler), L6-P03.
 Files: tools/make_*_foundation.py, tools/run_*_foundation.sh, tools/set_foundation.py, tools/foundation_moment.py, tools/l5p02_foundation_init.py, tools/l5p02_foundation_history.py, plot scripts accept the foundation-v13 tag, cases/*/openfoam-foundation, cases/*/runs/foundation-v13, 12 problem pages, DECISIONS 73-75, tracker.
 Open items: finish the runs above and their pages; a background run is stopped when the session restarts, so long runs are restarted from their last write.
+
+## 2026-12-09 · Foundation cases, batch 2 · Claude (cloud, project thread)
+Done: Foundation v13 runs and pages for L4-P05 (non-conformal coupling; torque −0.017 % on N4, extrapolated value exact, smaller velocity errors than ESI's AMI), L5-P01 (front times within 0.003 of ESI), L5-P02 (benchmark quantities within 0.0006), L5-P04 (multiphaseEuler; bed fraction and height within 0.05 %), L6-P03 (identical), and L4-P01 (see its page). The L5-P02 Foundation download now carries its two helper scripts. Long runs stopped by a session restart were restarted from their last write (L4-P01 N3) or rerun.
+Files: problem pages and data for the six problems, tools/make_downloads.py, tools/make_l5p02_foundation.py (Allrun finds the init script in the zip or the repository), tracker.
+Open items: every existing problem now has a Foundation case run on v13; laptop v14 re-runs are optional.
+Open item (L4-P01): Foundation N3 differs from ESI N3 by up to 0.9 % (Cl max) while N1/N2 agree to 3-4 digits; N3 was restarted at t = 5 s. Re-run N3 uninterrupted (about 1.5 h on one core) to tell restart from solver differences.

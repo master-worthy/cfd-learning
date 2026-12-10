@@ -11,18 +11,19 @@ time: 4-6 h
 difficulty: 3
 tracks: [C, S]
 source: {name: "FEATFLOW, DFG flow around cylinder benchmark 2D-2 (Re = 100), finest reference row (level 6, k = 1/200)", url: "https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark2_re100.html"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Reference values read from the opened FEATFLOW benchmark page (mirror at wwwold.mathematik.tu-dortmund.de)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "pimpleFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "incompressibleFluid case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: N1 and N2 as ESI to 3-4 digits; N3 within 1 % (restarted run, difference not yet explained)."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L4P01_fluent_meshes.zip, label: "Meshes N2 (16 800 cells) and N3 (37 800 cells), the same as the OpenFOAM runs; zones inlet, outlet, walls, cylinder", tracks: [C, S], type: Fluent .msh}
   - {file: L4P01_openfoam_ESI.zip, label: "Cylinder case, openfoam.com syntax (12-block mesh with an O-grid, parabolic inlet by setExprBoundaryFields, pimpleFoam, forceCoeffs and probes)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L4P01_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleFluid, fixedProfile parabolic inlet)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L4P01_reference_data.zip, label: "Run results, GCI table, Cd and Cl histories of the three runs", tracks: [all], type: CSV}
 check:
   - {key: cd_max, label: "Maximum drag coefficient over one shedding cycle"}

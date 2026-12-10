@@ -97,7 +97,22 @@ One case, `fluidisedBed` (60 cells along the column):
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `fluidisedBed`, written from the ESI case by `tools/make_l5p04_foundation.py`. openfoam.org has no `twoPhaseEulerFoam`; the equivalent is `foamRun -solver multiphaseEuler`:
+
+| File | Contents | Why |
+|---|---|---|
+| `constant/phaseProperties` | `particles` (`purePhaseModel`, d = 1 mm, alphaMax 0.62) and `water`; `blending { default { type continuous; phase water; } }`; surface tension 0 | the same phases as ESI |
+| `constant/momentumTransfer` | `drag { particles_dispersedIn_water { type WenYu; residualRe 1e-3; } }`, virtual mass `constantCoefficient` 0.5 | interfacial forces (ESI: in phaseProperties) |
+| `constant/heatTransfer` | `RanzMarshall` | as ESI (isothermal in practice) |
+| `constant/momentumTransport.particles` | `model phasePressure;` (preAlphaExp 500, expMax 1000, g0 1000) | particle pressure near packing only |
+| `system/fvConstraints` | `limitPressure`, min 10⁴ Pa | ESI's pMin |
+| `system/fvSolution` | alpha `nCorrectors 1; nSubCycles 2; implicitPhasePressure yes;`, `PIMPLE { nOuterCorrectors 3; nCorrectors 2; faceMomentum no; }` | as ESI |
+
+```sh
+./Allrun    # blockMesh, setFields, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on N = 1, 2, 4 (`tools/run_l5p04_foundation.sh`). Bed solid fraction 0.343334 on N4 (ESI 0.343315, exact 0.343341), bed height 0.3498 m (ESI 0.3497), bed pressure drop within 0.002 %. The solid fraction in the inlet cell and the settling time differ slightly (0.348 against 0.340; t₉₉ 7 s against 5 s on N4): the two solvers treat the inlet cell differently. Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

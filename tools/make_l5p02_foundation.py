@@ -76,7 +76,9 @@ cd "${0%/*}" || exit 1
 if [ ! -d constant/polyMesh ]; then
     blockMesh > log.blockMesh 2>&1
     checkMesh > log.checkMesh 2>&1
-    python3 "${L5P02_INIT:-../../../../tools/l5p02_foundation_init.py}" . > log.init 2>&1
+    init=${L5P02_INIT:-../l5p02_foundation_init.py}            # next to the case in the download zip
+    [ -f "$init" ] || init=../../../../tools/l5p02_foundation_init.py   # repository layout
+    python3 "$init" . > log.init 2>&1
 fi
 foamRun >> log.solver 2>&1
 touch case.foam

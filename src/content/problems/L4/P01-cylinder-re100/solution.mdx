@@ -91,7 +91,20 @@ One case, `cylinder`, 12 blocks: four O-grid blocks around the cylinder inside a
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `cylinder`, written from the ESI case by `tools/make_l4p01_foundation.py`. Same mesh, schemes, tolerances, time-step control and function objects:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver incompressibleFluid;` (run with `foamRun`), `maxCo 0.5`, `writeControl adjustableRunTime`; `forceCoeffs` and `probes` as ESI | replaces pimpleFoam |
+| `0/U` | inlet `fixedProfile` with `profile polynomial ((0 0 0) (14.6341463415 0 0) (-35.6930398572 0 0)); direction (0 1 0);` | u = 4 U<sub>m</sub> y (H − y)/H² with U<sub>m</sub> = 1.5, H = 0.41 (openfoam.org has no setExprBoundaryFields) |
+| `constant/physicalProperties` | `viscosityModel constant; nu 0.001;` | Re = 100 |
+| `system/fvSchemes`, `system/fvSolution` | `backward`, `Gauss linear`; PIMPLE 1 outer, 2 correctors | as ESI |
+
+```sh
+./Allrun    # blockMesh, foamRun to t = 10 s; Cd, Cl in postProcessing/coeffs/0/forceCoeffs.dat (columns Cm, Cd, Cl)
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on N1, N2, N3 (`tools/run_l4p01_foundation.sh`, the same end times as ESI). On N1 and N2 every coefficient agrees with ESI to 3–4 digits (N2: C<sub>D,max</sub> 3.2008, St 0.2958 against 0.2959). On N3 the Foundation values are slightly higher (C<sub>D,mean</sub> 3.1885 against ESI 3.1836, C<sub>L,max</sub> 0.9899 against 0.9811; reference 3.1884 and 0.9859); this run was restarted from its t = 5 s write after an interruption, and the cause of the difference is not yet checked. Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

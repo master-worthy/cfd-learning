@@ -11,18 +11,19 @@ time: 4-6 h
 difficulty: 3
 tracks: [C, S]
 source: {name: "FEATFLOW 2D bubble benchmark (Hysing, Turek et al.), test case 1, benchmark quantity files of the finest level of each group", url: "https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/bubble/bubble_reference.html"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Reference values computed from the opened benchmark data files (three groups agree to 0.2 % on rise velocity)."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "interFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09): inside the pass bands, but the rise velocity is 2 % low and does not converge towards the benchmark (see the Answer key). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "incompressibleVoF case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: benchmark quantities within 0.0006 of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L5P02_fluent_meshes.zip, label: "Box 1 × 2, uniform quads 40×80, 80×160, 160×320; zones bottom, top, sides", tracks: [C, S], type: Fluent .msh}
   - {file: L5P02_openfoam_ESI.zip, label: "Bubble case, openfoam.com syntax (interFoam, setAlphaField, benchmark quantities by function objects)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L5P02_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleVoF; initial circle and centroid scripts included)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L5P02_reference_data.zip, label: "Benchmark quantities derived from the reference files, run results, histories, GCI table, the post-processing script", tracks: [all], type: CSV / Python}
 check:
   - {key: v_max, label: "Maximum rise velocity v_c"}

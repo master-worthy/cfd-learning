@@ -91,7 +91,21 @@ One case, `bubble`, 40 × 80 cells:
 </Tab>
 <Tab name="OpenFOAM Foundation">
 
-**Not prepared yet.**
+**Case structure (openfoam.org v13/v14):** `bubble`, written from the ESI case by `tools/make_l5p02_foundation.py`. Same mesh, fluids, surface tension, time-step limits and write times. openfoam.org has neither `setAlphaField` nor the `exprField` function object, so two parts are done differently:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver incompressibleVoF;` (run with `foamRun`) | replaces interFoam |
+| `tools/l5p02_foundation_init.py` (run by `Allrun`) | writes `0/alpha.bubble` as the area fraction of the circle in each cell (20 × 20 sub-samples) | replaces setAlphaField; initial area 0.196369 against π/16 = 0.196350 |
+| `system/controlDict` functions | `volFieldValue` of `alpha.bubble` and of `U` with `weightField alpha.bubble`, every time step | bubble area and ∫α v dA |
+| `tools/l5p02_foundation_history.py` | ∫α y dA from the time integral of ∫α v dA, reset from the written field every 0.02 | gives y_c; the drift over one interval is below 2 × 10⁻⁵ |
+| `system/fvSchemes`, `system/fvSolution` | `interfaceCompression vanLeer 1`; alpha `nCorrectors 2; MULES { nIter 5; }` | as ESI |
+
+```sh
+./Allrun    # blockMesh, initial circle, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-09) on the three meshes (`tools/run_l5p02_foundation.sh`). Minimum circularity, maximum rise velocity and centre of mass at t = 3 agree with ESI within 0.0006 (160 × 320: y_c 1.0694 against 1.0700, reference 1.0813). Data: `data/run_foundation-v13.csv`, `data/gci_foundation-v13.csv`.
 
 </Tab>
 </SoftwareTabs>

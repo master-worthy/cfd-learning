@@ -11,18 +11,19 @@ time: 3-4 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Martin, J. C., Moyce, W. J. (1952). Part IV. An experimental study of the collapse of liquid columns on a rigid horizontal plane. Phil. Trans. R. Soc. Lond. A 244:312-324, table 1", url: "https://doi.org/10.1098/rsta.1952.0006"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Front positions read from the printed table 1 (mean columns) of the opened paper."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "interFoam on three meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "incompressibleVoF case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: front arrival times within 0.003 of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L5P01_fluent_meshes.zip, label: "Tank 6a × 2a (a = 57.15 mm), 120×40 and 240×80 cells; zones floor, walls, atmosphere", tracks: [C, S], type: Fluent .msh}
   - {file: L5P01_openfoam_ESI.zip, label: "Dam-break case, openfoam.com syntax (interFoam, setFields column)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L5P01_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun -solver incompressibleVoF)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L5P01_reference_data.zip, label: "Experimental front positions (table 1 means), run results, front histories, the post-processing script", tracks: [all], type: CSV / Python}
 check:
   - {key: T_Z3, label: "T = t √(g/a) when the front reaches Z = 3, times aligned as in the experiment"}

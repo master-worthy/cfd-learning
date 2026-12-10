@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact circular Couette solution (as in L4-P04), derived on the Solution tab"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution derived on the page."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending. Fluent meshes (two cell zones, interface pair) converted from the OpenFOAM blockMesh; not yet read in Fluent."
   esi: "pimpleFoam with a rotating inner ring and a cyclicAMI interface, five runs, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "Non-conformal coupling case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09), five runs: torque within 0.02 % of exact on N4."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L4P05_fluent_meshes.zip, label: "Two rings, 2 160 and 8 640 cells; cell zones rotor and stator; interface zones AMI1 and AMI2 at r = 0.75 m", tracks: [C, S], type: Fluent .msh}
   - {file: L4P05_openfoam_ESI.zip, label: "Sliding Couette case, openfoam.com syntax (two rings, cellZone rotor, cyclicAMI, solidBody rotatingMotion, pimpleFoam)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L4P05_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun incompressibleFluid, createNonConformalCouples, solidBody mover)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L4P05_reference_data.zip, label: "Run results, GCI table, torque histories, velocity fields", tracks: [all], type: CSV}
 check:
   - {key: torque, label: "Steady torque on the inner cylinder per metre of length (N·m/m)"}

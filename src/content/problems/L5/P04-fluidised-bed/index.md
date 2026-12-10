@@ -11,18 +11,19 @@ time: 2-3 h
 difficulty: 2
 tracks: [C, S]
 source: {name: "Exact steady state and start-up of the two-fluid model with the Wen-Yu drag law (force balance and kinematic-wave argument), derived on the Solution tab and computed by tools/l5p04_exact.py. No published benchmark used"}
-badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pending, results: 0}
+badges: {answer: pass, fluent_paths: pending, fluent_script: pending, esi: amber, foundation: pass, results: 0}
 notes:
   answer: "Exact solution of the model equations derived on the page (script included). Chosen instead of a published bubble-column or fluidised-bed benchmark so the answer is exact; reversible, see DECISIONS.md."
   fluent_paths: "Rows marked 'check' wait for confirmation on the owner's screen."
   fluent_script: "Fluent batch run on the owner's PC pending."
   esi: "twoPhaseEulerFoam, 3 meshes, OpenFOAM ESI v2412 (cloud, 2026-12-09). Run on v2606 pending."
-  foundation: "Not prepared yet."
+  foundation: "multiphaseEuler case for v13/v14 run with Foundation OpenFOAM v13 (cloud, 2026-12-09) on three meshes: bed solid fraction and height within 0.05 % of ESI."
 fluent_student_ok: true
 added: 2026-12-09
 downloads:
   - {file: L5P04_fluent_meshes.zip, label: "Column 0.05 × 0.6 m, one cell across, 60 and 120 cells high; zones inlet, outlet, walls", tracks: [C, S], type: Fluent .msh}
   - {file: L5P04_openfoam_ESI.zip, label: "Fluidised-bed column, openfoam.com syntax (twoPhaseEulerFoam, Wen-Yu drag, phase pressure near packing)", tracks: [C, S], type: OpenFOAM case}
+  - {file: L5P04_openfoam_Foundation.zip, label: "The same case in openfoam.org syntax (foamRun -solver multiphaseEuler, Wen-Yu drag, phasePressure)", tracks: [C, S], type: OpenFOAM case, note: "run on v13"}
   - {file: L5P04_reference_data.zip, label: "Exact values, run results, GCI table, bed-height and pressure histories, the exact-solution and GCI scripts", tracks: [all], type: CSV / Python}
 check:
   - {key: alpha_d, label: "Solid volume fraction in the fluidised bed, steady state (–)"}

@@ -1,0 +1,6 @@
+# foamRun multiphaseEuler (OpenFOAM Foundation v13), Wen-Yu drag, 1D column; alpha_d = mean solid fraction for 0.1 < y < 0.25 m at the end of the run (30 s; N4 15 s); spread = max - min there; bed height where alpha_d falls to half the bed value; dp = p_in - p_out - rho_c g (0.6 m) averaged over the last 5 s; rise speed = slope of the bed height for 1 < t < 4 s; t99 = first written time (every 0.5 s) within 1 % of the final expansion
+run,cells,alpha_d,alpha_d_err_pct,spread,alpha_d_inlet_cell,dp_bed,dp_err_pct,H_bed,H_err_pct,rise_speed,t99_s,solid_volume
+exact,,0.343341,0,0,0.343341,1764.96,0,0.3495,0,0.03273,4.57,0.1200
+N1,60,0.343141,-0.058,0.00406,0.35630,1765.05,0.005,0.3509,0.39,0.03269,6.0,0.120010
+N2,120,0.343333,-0.002,0.00009,0.35144,1765.00,0.002,0.3501,0.16,0.03256,6.0,0.120005
+N4,240,0.343334,-0.002,0.00009,0.34783,1764.98,0.001,0.3498,0.09,0.03276,7.0,0.120003
