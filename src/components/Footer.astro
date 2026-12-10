@@ -3,14 +3,26 @@ import { url } from '../lib/url';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
-  <div class="wrap">
-    <div>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
       <img src={url('/brand/mwi-logo.svg')} alt="MWI, Master Worthy Infinite" width="150" height="37" />
-      <p style="margin:.4rem 0 0">CFD Learning is built for my own practice first and shared because it might help you too.</p>
+      <p>CFD Learning is built for my own practice first and shared because it might help you too.</p>
+      <p class="muted">Answer keys from published benchmarks or exact solutions · Figures from real runs · No Ansys help content reproduced.</p>
     </div>
-    <div>
-      <p style="margin:0">Answer keys from published benchmarks or exact solutions · Figures from real runs · No Ansys help content reproduced.</p>
-      <p style="margin:.3rem 0 0"><a href={url('/about/')}>About</a> · <a href={url('/about/contribute/')}>Contribute a result</a> · <a href={url('/progress/')}>My progress</a> · © {year} MWI</p>
-    </div>
+    <nav aria-label="Explore">
+      <b>Explore</b>
+      <a href={url('/practice/')}>Practice problems</a>
+      <a href={url('/learn/')}>Learn</a>
+      <a href={url('/methods/')}>Methods</a>
+      <a href={url('/resources/')}>Resources</a>
+    </nav>
+    <nav aria-label="Project">
+      <b>Project</b>
+      <a href={url('/about/')}>About</a>
+      <a href={url('/about/contribute/')}>Contribute a result</a>
+      <a href={url('/progress/')}>My progress</a>
+      <a href={url('/blog/')}>Blog</a>
+    </nav>
   </div>
+  <div class="wrap footer-base">© {year} MWI · Master Worthy Infinite</div>
 </footer>

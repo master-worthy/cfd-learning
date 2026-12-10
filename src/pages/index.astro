@@ -20,19 +20,30 @@ const learn = [
 ];
 const figs = import.meta.glob<{ src: string; width: number; height: number }>('/src/content/problems/L1/P01-lid-driven-cavity/fig/p01-streamlines.svg', { eager: true, import: 'default' });
 const hero = Object.values(figs)[0];
+const live = built.length;
+const nLevels = levels.filter((l) => l.key !== 'CERT').length;
+const nCert = levels.find((l) => l.key === 'CERT')?.problems.length ?? 0;
 const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.map((p) => p.id)).join(',');
 ---
 <BaseLayout title="CFD Learning" section="home">
   <section class="hero">
-    <div class="wrap">
-      <h1>CFD Learning: Fluent and OpenFOAM practice, with answer keys</h1>
-      <p>Well-posed problems, ready geometry and meshes, answer keys from published benchmarks or exact solutions, and step-by-step solutions that explain the reason behind every setting.</p>
-      <p>I built this for my own practice. It's public because it might help you too. Take it slow, one problem at a time.</p>
-      <p class="meta">{total} problems in 6 levels · 4 certification problems · Fluent 2025 R2 · OpenFOAM ESI and Foundation</p>
-      <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-        <a class="btn btn-primary" style="background:#fff;color:#0f2f57;border-color:#fff" href={problemUrl('L1-P01')}>Start with P01</a>
-        <a class="btn" style="color:#fff;border-color:#9fb3d1" href={url('/practice/')}>Browse problems</a>
-      </p>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Fluent 2025 R2 · OpenFOAM ESI and Foundation</span>
+        <h1>Practise CFD on problems with real answer keys</h1>
+        <p>Well-posed problems, ready geometry and meshes, answer keys from published benchmarks or exact solutions, and step-by-step solutions that explain the reason behind every setting.</p>
+        <p class="hero-note">I built this for my own practice. It's public because it might help you too. Take it slow, one problem at a time.</p>
+        <div class="hero-cta">
+          <a class="btn btn-hero" href={problemUrl('L1-P01')}>Start with L1-P01</a>
+          <a class="btn btn-hero-ghost" href={url('/practice/')}>Browse all problems</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>{live}</dt><dd>problems live</dd></div>
+          <div><dt>{nLevels}</dt><dd>levels</dd></div>
+          <div><dt>{nCert}</dt><dd>certification problems</dd></div>
+        </dl>
+      </div>
+      {hero && <figure class="hero-fig"><img src={hero.src} width={hero.width} height={hero.height} alt="Streamlines of the lid-driven cavity at Re = 100 and 1000 from the OpenFOAM run." /><figcaption>L1-P01 lid-driven cavity, streamlines from the OpenFOAM run</figcaption></figure>}
     </div>
   </section>
   <div class="wrap">
@@ -41,7 +52,7 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
         <section class="card">
           <h2>What you'll be able to do</h2>
           <ul class="learn-list">
-            {learn.map((x) => <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0f2f57" stroke-width="2.5"><path d="m5 12 5 5 9-10" /></svg><span>{x}</span></li>)}
+            {learn.map((x) => <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--navy)"><path d="m5 12 5 5 9-10" /></svg><span>{x}</span></li>)}
           </ul>
         </section>
 
@@ -60,7 +71,7 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
               <a class="level-card" href={url(`/practice/level/${l.key.toLowerCase()}/`)} style="text-decoration:none;color:inherit" data-progress-of={l.problems.map((p) => p.id).join(',')}>
                 <b>{l.key === 'CERT' ? 'Certification' : `Level ${l.key}`}</b>
                 <span>{l.short}</span>
-                <span class="muted">{l.problems.length} problems · {l.problems.filter((p) => p.entry).length} live</span>
+                <span class="muted">{l.problems.filter((p) => p.entry).length} of {l.problems.length} live</span>
                 <span class="muted" style="font-size:12.5px">{l.physics}</span>
                 <span class="muted" style="font-size:12.5px">Done: <span data-progress-label>0 of {l.problems.length}</span></span>
                 <span class="meter"><span></span></span>
@@ -103,8 +114,8 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
         </section>
       </main>
       <aside class="card side-card" data-progress-of={allIds}>
-        {hero && <img src={hero.src} width={hero.width} height={hero.height} alt="Streamlines of the lid-driven cavity at Re = 100 and 1000 from the OpenFOAM run." style="width:100%;height:auto;border:1px solid var(--line);border-radius:4px" />}
-        <b style="font-size:16px">Start with L1-P01: lid-driven cavity</b>
+        <span class="eyebrow-dark">Where to begin</span>
+        <b style="font-size:17px;color:var(--navy)">L1-P01: lid-driven cavity</b>
         <span style="font-size:14px;color:var(--ink-2)">The whole workflow on the friendliest flow there is: a moving lid, a closed box, two Reynolds numbers.</span>
         <span style="font-size:14px;color:var(--ink-2)">Your progress: <span data-progress-label>0 of {total}</span> problems. Saved in this browser only.</span>
         <span class="meter"><span></span></span>

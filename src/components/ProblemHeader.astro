@@ -2,20 +2,36 @@
 import Badges from './Badges.astro';
 import Difficulty from './Difficulty.astro';
 import MarkDone from './MarkDone.astro';
-import type { Problem } from '../lib/problems';
+import { badgeLabels, badgeState, type Problem } from '../lib/problems';
 interface Props { p: Problem }
 const d = Astro.props.p.data;
+const states = badgeLabels.map(([k]) => badgeState(d.badges[k] as string).cls);
+const nPass = states.filter((c) => c === 'pass').length;
+const nAmber = states.filter((c) => c === 'amber').length;
+const nPending = states.length - nPass - nAmber;
 ---
 <div class="p-head">
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+  <div class="p-head-top">
     <span class="id">{d.id}</span>
     <MarkDone id={d.id} />
   </div>
   <h1>{d.title}</h1>
-  <p class="meta">
-    Competencies {d.competencies.join(' ')} · {d.time} · Difficulty <Difficulty n={d.difficulty} />
-    {d.fluent_student_ok && <> · <span class="student">Fits the Ansys Student limit</span></>}
-  </p>
+  <dl class="facts">
+    <div><dt>Time</dt><dd>{d.time}</dd></div>
+    <div><dt>Difficulty</dt><dd><Difficulty n={d.difficulty} /></dd></div>
+    <div><dt>Competencies</dt><dd>{d.competencies.join(' ')}</dd></div>
+    {d.fluent_student_ok && <div><dt>Licence</dt><dd class="student">Fits the Ansys Student limit</dd></div>}
+  </dl>
   <div class="chips">{d.physics.map((x) => <span class="chip">{x}</span>)}</div>
-  <Badges data={d} />
+  <details class="verify" data-open-wide>
+    <summary>
+      <span class="verify-title">Verification</span>
+      <span class="verify-sum">
+        {nPass > 0 && <span class="vdot pass">{nPass} passed</span>}
+        {nAmber > 0 && <span class="vdot amber">{nAmber} with a note</span>}
+        {nPending > 0 && <span class="vdot">{nPending} pending</span>}
+      </span>
+    </summary>
+    <Badges data={d} />
+  </details>
 </div>

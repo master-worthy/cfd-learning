@@ -112,3 +112,31 @@ function paintProgress() {
 }
 paintProgress();
 window.addEventListener('cfdl:progress', paintProgress);
+
+// Sidebar drawer on small screens (course content / section pages)
+document.querySelectorAll<HTMLButtonElement>('.side-toggle').forEach((b) => {
+  b.addEventListener('click', () => {
+    const nav = b.closest('.sidebar');
+    const open = !nav?.classList.contains('open');
+    nav?.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', String(open));
+  });
+});
+
+// Verification badges: open on wide screens, folded to a one-line summary on phones
+const wide = matchMedia('(min-width: 861px)');
+const syncVerify = () => document.querySelectorAll<HTMLDetailsElement>('details[data-open-wide]').forEach((d) => (d.open = wide.matches));
+syncVerify();
+wide.addEventListener('change', syncVerify);
+
+// Back to top
+const topBtn = document.createElement('button');
+topBtn.type = 'button';
+topBtn.className = 'to-top no-print';
+topBtn.setAttribute('aria-label', 'Back to top');
+topBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 15 6-6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+document.body.append(topBtn);
+const onScroll = () => topBtn.classList.toggle('show', window.scrollY > 900);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();

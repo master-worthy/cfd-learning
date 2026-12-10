@@ -17,13 +17,12 @@ const tabTitle = { question: '', 'answer-key': ' · Answer key', solution: ' · 
 ---
 <CoursePage title={title ?? `${p.data.id} ${p.data.title}${tabTitle}`} section="practice" headings={headings}>
   <CourseSidebar slot="sidebar" currentId={p.data.id} />
-  <p class="muted no-print" style="font-size:13px;margin:0 0 8px"><a href={url('/practice/')}>Practice</a> › {level?.name}</p>
+  <nav class="crumbs no-print" aria-label="Breadcrumb"><a href={url('/practice/')}>Practice</a><span aria-hidden="true">/</span>{level ? <a href={url(`/practice/level/${level.key.toLowerCase()}/`)}>{level.name}</a> : null}<span aria-hidden="true">/</span><span aria-current="page">{p.data.id}</span></nav>
   <ProblemHeader p={p} />
   <ProblemTabs id={p.data.id} current={tab} hasKey={hasKey} hasSolution={hasSolution} />
   <slot />
-  <nav class="no-print" aria-label="Previous and next problem" style="display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px">
-    <span>{prev && <a href={problemUrl(prev.data.id)}>← {prev.data.id} {prev.data.title}</a>}</span>
-    <a href={url('/practice/')}>All problems</a>
-    <span>{next && <a href={problemUrl(next.data.id)}>{next.data.id} {next.data.title} →</a>}</span>
+  <nav class="pager no-print" aria-label="Previous and next problem">
+    {prev ? <a class="pager-prev" href={problemUrl(prev.data.id)}><small>← Previous</small><span>{prev.data.id} · {prev.data.title}</span></a> : <span></span>}
+    {next ? <a class="pager-next" href={problemUrl(next.data.id)}><small>Next →</small><span>{next.data.id} · {next.data.title}</span></a> : <a class="pager-next" href={url('/practice/')}><small>Done with this level?</small><span>All problems</span></a>}
   </nav>
 </CoursePage>
