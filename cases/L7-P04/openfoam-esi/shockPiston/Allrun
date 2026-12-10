@@ -1,0 +1,8 @@
+#!/bin/sh
+# L7-P04 piston in a closed tube, OpenFOAM ESI: blockMesh, rhoPimpleFoam with a stretching mesh.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+rhoPimpleFoam > log.solver 2>&1
+touch case.foam
+# volume averages of p and T: postProcessing/average/0/volFieldValue.dat; mass: postProcessing/mass/0/volFieldValue.dat

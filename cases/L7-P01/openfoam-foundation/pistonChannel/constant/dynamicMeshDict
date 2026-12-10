@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston in a slip channel, deforming mesh - CFD Learning (MWI), L7-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+mover
+{
+    type            motionSolver;
+    libs            ("libfvMotionSolvers.so");
+    motionSolver    displacementLaplacian;
+    diffusivity     uniform;        // tools/run_l7p01.sh: "inverseDistance (piston)" for the second variant
+}
+
+// ************************************************************************* //

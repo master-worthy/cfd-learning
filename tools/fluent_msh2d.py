@@ -9,6 +9,8 @@
   python tools/fluent_msh2d.py ramp <n_runin> <n_ramp> <ny> <out.msh>   # L4-P03 10-degree ramp, zones inlet/outlet/top/runin/ramp
   python tools/fluent_msh2d.py annulus <R1> <R2> <n_theta> <n_r> <out.msh>   # L4-P04 Taylor-Couette O-grid, zones inner / outer
   python tools/fluent_msh2d.py channel <L> <H> <nx> <ny> <out.msh> [problem id]   # channel, zones inlet / outlet / top / bottom
+  python tools/fluent_msh2d.py piston <L> <H> <nx> <ny> <out.msh>    # L7-P01, zones piston (wall) / outlet / top / bottom
+  python tools/fluent_msh2d.py tube <L> <H> <nx> <ny> <out.msh>      # L7-P04, zones piston / endwall (walls), sides (symmetry)
   python tools/fluent_msh2d.py box <L> <H> <nx> <ny> <out.msh> [problem id]   # closed box, zones bottom / top / sides (walls)
   python tools/fluent_msh2d.py tank <L> <H> <nx> <ny> <out.msh> [problem id]   # open tank, zones floor / walls / atmosphere
   python tools/fluent_msh2d.py compare <a.msh> <b.msh>                 # same nodes, faces, cells and zones?
@@ -159,6 +161,16 @@ if __name__ == '__main__':
         open(a[5], 'w').write(structured(xs, ys, {'left': ('inlet', 'velocity-inlet'), 'right': ('outlet', 'pressure-outlet'),
                                                   'top': ('top', 'wall'), 'bottom': ('bottom', 'wall')},
                                          f'Plane channel {nx}x{ny} uniform quad mesh, L={L} m, H={H} m. CFD Learning (' + (a[6] if len(a) > 6 else 'L1-P02') + ').'))
+    elif a and a[0] == 'piston':        # L7-P01: piston (wall, x = 0), outlet (pressure-outlet), top and bottom (walls, set to slip)
+        L, H, nx, ny = float(a[1]), float(a[2]), int(a[3]), int(a[4])
+        xs = [L * k / nx for k in range(nx + 1)]; ys = [H * k / ny for k in range(ny + 1)]
+        open(a[5], 'w').write(structured(xs, ys, {'left': ('piston', 'wall'), 'right': ('outlet', 'pressure-outlet'), 'top': ('top', 'wall'), 'bottom': ('bottom', 'wall')},
+                                         f'Piston channel {nx}x{ny} uniform quad mesh, {L} x {H}. CFD Learning (L7-P01).'))
+    elif a and a[0] == 'tube':          # L7-P04: piston (wall, x = 0), endwall (wall, x = L), sides (symmetry)
+        L, H, nx, ny = float(a[1]), float(a[2]), int(a[3]), int(a[4])
+        xs = [L * k / nx for k in range(nx + 1)]; ys = [H * k / ny for k in range(ny + 1)]
+        open(a[5], 'w').write(structured(xs, ys, {'left': ('piston', 'wall'), 'right': ('endwall', 'wall'), 'top': ('sides', 'symmetry'), 'bottom': ('sides', 'symmetry')},
+                                         f'Closed tube {nx}x{ny} uniform quad mesh, {L} x {H}. CFD Learning (L7-P04).'))
     elif a and a[0] == 'box':           # closed box (L5-P02 bubble): zones bottom / top / sides, all walls
         L, H, nx, ny = float(a[1]), float(a[2]), int(a[3]), int(a[4])
         xs = [L * k / nx for k in range(nx + 1)]; ys = [H * k / ny for k in range(ny + 1)]

@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston compressing air in a closed tube - CFD Learning (MWI), L7-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            hePsiThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+mixture
+{
+    specie          { molWeight 28.96; }
+    thermodynamics  { Cp 1004.5; Hf 0; }     // gamma = Cp / (Cp - R) = 1.4 with R = 8314.46 / 28.96
+    transport       { mu 0; Pr 0.72; }       // inviscid: the exact answers have no friction or heat conduction
+}
+
+// ************************************************************************* //

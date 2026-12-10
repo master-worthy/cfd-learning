@@ -1,0 +1,137 @@
+---
+problem: L7-P04
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Run 1: why isentropic
+
+<TryFirst title="When is a piston compression isentropic, and what are p and T after the stroke? Reveal">
+
+The gas is inviscid and the walls are adiabatic, so entropy can only change in shocks. The piston is slow: its peak speed 0.25π/0.05 = 15.7 m/s is under 5 % of the sound speed (347 m/s), and a pressure wave crosses the tube in 3 ms, many times during the 50 ms stroke. So the gas stays nearly uniform and the compression is isentropic: pV^γ = const and TV^(γ−1) = const. The volume halves, so p = 100 × 2^1.4 = 263.902 kPa and T = 300 × 2^0.4 = 395.852 K.
+
+</TryFirst>
+
+### Run 2: the piston-driven shock
+
+<TryFirst title="A piston starts suddenly at 100 m/s. What happens? Reveal">
+
+The gas next to the piston must move at 100 m/s at once. A compression wave runs ahead and, since it starts at full strength, it is a shock from the start. Behind the shock the gas moves with the piston (u₂ = u_p). In the shock frame the normal-shock relations hold; the velocity jump across a shock of Mach M_s moving into gas at rest is
+
+u_p = a₁ · 2/(γ+1) · (M_s − 1/M_s),
+
+so with u_p/a₁ = 100/347.25 = 0.2880: M_s − 1/M_s = 0.3456, M_s = 1.1876. Then p₂/p₁ = 1 + 2γ/(γ+1)(M_s² − 1) = 1.4788 and ρ₂/ρ₁ = (γ+1)M_s²/((γ−1)M_s² + 2) = 1.3201. The shock moves at M_s a₁ = 412.4 m/s and is at x = 0.6186 m after 1.5 ms. The pressure on the piston is p₂: constant, because nothing reaches the piston until the shock reflects off the end wall (at about 2.4 ms).
+
+</TryFirst>
+
+### Why layering
+
+<TryFirst title="Why not stretch the cells, as in L7-P01? Reveal">
+
+In run 1 the piston sweeps half the tube. Stretching every cell equally would halve every cell, which still works in 1D. But in a real engine the stroke is most of the cylinder, the piston has a bowl and the cells near it are thin boundary-layer cells: stretching would crush them. Layering moves the cells next to the piston with it, unchanged, and removes a row when it gets thinner than a set fraction of the ideal height (the collapse factor), or adds one when it gets thicker (the split factor). The cell size stays the same through the whole stroke.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>, and <a href="../../l4-p02/solution/">L4-P02</a> for the compressible set-up. The table lists only what is different for this problem.</p>
+
+Track C: read `tube_200x2.msh` (1 m × 0.01 m, 200 × 2 cells). Zones: **piston** and **endwall** (walls), **sides** (symmetry). Read the profile file for the run (`piston_slow.prof` or `piston_shock.prof`, File › Read › Profile): it gives the piston velocity v_x against time.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General | Solver type, Time | **Pressure-Based** (or Density-Based), **Transient** | Both work; density-based is sharper for run 2. | check |
+| Models › Energy | on | **on** | Compressible. | check |
+| Models › Viscous | Inviscid | **Inviscid** | The exact answers have no friction. | check |
+| Materials › air | Density, c_p | **ideal-gas**, **1004.5 J/(kg K)**, molecular weight **28.96** | γ = 1.4. | check |
+| Operating Conditions | Operating Pressure | **0** | Then gauge = absolute pressure. | check |
+| Initialization | p, T, u | **100 000 Pa, 300 K, 0** | | check |
+| Dynamic Mesh | Dynamic Mesh, Mesh Methods | **on**, **Layering only** (Smoothing and Remeshing off) | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_update) |
+| Mesh Method Settings › Layering | Height Based / Ratio Based; Split Factor; Collapse Factor | **Height Based**, Split **0.4**, Collapse **0.2** (defaults) | Height based: new layers have the ideal height. Ratio based grows layers by a ratio, useful for graded boundary-layer cells. Try both: the answers must not change. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_layer_meth) |
+| Dynamic Mesh Zones › piston | Type, Motion | **Rigid Body**, Motion UDF/Profile **piston-slow** (or **piston-shock**); Meshing Options › Cell Height **0.005 m** | The ideal layer height = the mesh spacing (1 m / 200). | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_move_dynamic_zones) |
+| Dynamic Mesh Zones › sides | Type | **Deforming**, geometry **plane** (y = 0 or y = 0.01, normal (0, 1)); or leave Stationary | The side nodes next to the piston slide along the sides. | check |
+| Preview Mesh Motion | | **run 1: 0.0005 s, 100 steps** | PP1: rows disappear at the piston while the cell size stays the same. Save the case first. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_preview) |
+| Run Calculation | Time Step | **run 1: 5 × 10⁻⁶ s, 12 000 steps; run 2: 10⁻⁶ s, 1500 steps** | Acoustic Courant number about 0.35 (run 1) and 0.07 (run 2). | check |
+| Report Definitions | volume average of p and T; area average of p on piston; mass integral (density, volume integral) | **every 10 steps** | Deliverables 1, 2 and 4. | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Graphics › Mesh at several times (or Preview Mesh Motion). | ParaView, Surface With Edges, step through time. | Fluent: the number of cell rows falls from 200 to 100 while the row next to the piston stays near 5 mm. OpenFOAM (stretching): always 200 rows, each half as thick at the end. |
+| PP2 | Report File of the volume-average pressure, plotted against Flow Time, with the isentropic curve from a file. | `volFieldValue` (in the case). | The run lies on the isentropic curve (Answer key Fig. 2). |
+| PP3 | Line along y = 0.005; XY Plot of Static Pressure at t = 1.5 ms. | Plot Over Line. | A plateau at 147.9 kPa from the piston to about 0.62 m, then 100 kPa (Answer key Fig. 1). |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+OpenFOAM can add and remove cell layers (ESI: the `layerAdditionRemoval` mesh modifier with `dynamicMotionSolverTopoFvMesh`, as in the ESI tutorial `compressibleInterDyMFoam/laminar/sphereDrop`; openfoam.org v13 has no layering mover), but it needs extra face and cell zones and is tied to topology-changing meshes. These cases stretch the mesh instead (as in L7-P01), which is enough for a 1D tube: the comparison with the Fluent layered run shows that both methods give the exact answer here.
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Two cases, `slowPiston` and `shockPiston` (written by `tools/make_l7p04_cases.py`):
+
+| File | Content | Why |
+|---|---|---|
+| `system/blockMeshDict` | 200 × 1 × 1 cells; patches `piston`, `endWall` (walls), `sides` (empty) | 1D |
+| `0/pointDisplacement` | piston `uniformFixedValue` with a `table` of x_p(t) (101 rows for run 1; two rows, 0 and 100 m at 1 s, for run 2) | linear between rows: run 2 is exactly 100 m/s |
+| `constant/dynamicMeshDict` | `dynamicMotionSolverFvMesh`, `displacementLaplacian`, `diffusivity uniform` | the cells stretch evenly |
+| `constant/thermophysicalProperties` | `hePsiThermo`, `perfectGas`, `hConst` (c_p 1004.5), `const` transport with mu 0, molWeight 28.96 | inviscid ideal gas, γ = 1.4 |
+| `0/U` | piston `movingWallVelocity` | |
+| `system/fvSchemes` | Euler; vanLeer for U (`vanLeerV`), e, K and p; `div(meshPhi,p)` | the transonic pressure equation with a moving mesh needs `div(meshPhi,p)` |
+| `system/fvSolution` | PIMPLE `transonic yes`, 2 outer and 2 inner correctors, `moveMeshOuterCorrectors yes` | |
+| `system/controlDict` | rhoPimpleFoam, Δt 5 × 10⁻⁶ s (run 1) and 10⁻⁶ s (run 2); `volFieldValue` volAverage of p, T and volIntegrate of rho; piston-face p | |
+
+```sh
+./Allrun    # blockMesh, checkMesh, rhoPimpleFoam
+```
+
+`tools/run_l7p04.sh` runs the five runs on the Answer key tab (about 10 minutes on one core).
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-10 (cloud). v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** written from the ESI cases by `tools/make_l7p04_foundation.py`. Differences:
+
+| File | Contents | Why |
+|---|---|---|
+| `system/controlDict` | `solver fluid;` | foamRun solver module |
+| `constant/physicalProperties` | same thermo as ESI's `thermophysicalProperties` | openfoam.org name |
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libfvMotionSolvers.so"); motionSolver displacementLaplacian; diffusivity uniform; }` | |
+| `system/fvSchemes` | `div(phi,(p|rho))` instead of `div(meshPhi,p)` | openfoam.org's transonic formulation |
+| `system/fvSolution` | `rho` solved with PCG; `correctPhi no; correctMeshPhi no;` | required entries |
+
+```sh
+./Allrun    # blockMesh, checkMesh, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-10), all five runs (`FLAV=foundation bash tools/run_l7p04.sh`). Same results as ESI to within 0.02 %.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Operating pressure left at 101 325 Pa with gauge 0 initialisation | Wrong initial pressure, wrong final values | Operating pressure 0 and absolute initial values, or gauge values consistently |
+| Cell Height on the piston zone left at 0 or far from the mesh spacing | Layers split or collapse every step, or the first layer becomes very thin | Ideal height = local mesh spacing |
+| Smoothing switched on together with layering on a 1D strip | Cells deform as well as being layered; harder to see what layering does | Layering only for this problem |
+| Time step from the piston speed only | Unstable or smeared pressure waves | The time step is limited by the sound speed, not the piston speed |
+
+**What-if experiments** (predict first, then run):
+
+1. Run 2 to t = 3 ms. The shock reflects from the end wall: what pressure does the reflected shock leave? (Check with the reflected-shock relations.)
+2. Make the slow stroke ten times faster (5 ms). Is it still isentropic? What does the piston-face pressure do?
+3. Switch Height Based to Ratio Based with ratio 1.2. Does run 1 change?

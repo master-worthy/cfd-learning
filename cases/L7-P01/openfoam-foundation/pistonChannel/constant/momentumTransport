@@ -1,0 +1,15 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston in a slip channel, deforming mesh - CFD Learning (MWI), L7-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransport;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+simulationType  laminar;
+
+// ************************************************************************* //

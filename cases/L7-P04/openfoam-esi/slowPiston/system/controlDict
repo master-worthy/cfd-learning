@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston compressing air in a closed tube - CFD Learning (MWI), L7-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     rhoPimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         0.06;
+deltaT          5e-06;       // tools/run_l7p04.sh scales it with the mesh
+writeControl    adjustable;
+writeInterval   0.01;
+writeFormat     ascii;
+writePrecision  10;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+adjustTimeStep  no;
+
+functions
+{
+    average
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   10;
+        regionType      all;
+        operation       volAverage;
+        fields          (p T);
+        writeFields     false;
+    }
+    mass
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   10;
+        regionType      all;
+        operation       volIntegrate;
+        fields          (rho);
+        writeFields     false;
+    }
+    pistonFace
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   10;
+        regionType      patch;
+        name            piston;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,22 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston compressing air in a closed tube - CFD Learning (MWI), L7-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    piston  { type movingWallVelocity; value uniform (0 0 0); }
+    endWall { type noSlip; }
+    sides   { type empty; }
+}
+
+// ************************************************************************* //

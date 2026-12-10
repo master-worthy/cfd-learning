@@ -261,3 +261,11 @@ Done: Foundation v13 runs and pages for L4-P05 (non-conformal coupling; torque �
 Files: problem pages and data for the six problems, tools/make_downloads.py, tools/make_l5p02_foundation.py (Allrun finds the init script in the zip or the repository), tracker.
 Open items: every existing problem now has a Foundation case run on v13; laptop v14 re-runs are optional.
 Open item (L4-P01): Foundation N3 differs from ESI N3 by up to 0.9 % (Cl max) while N1/N2 agree to 3-4 digits; N3 was restarted at t = 5 s. Re-run N3 uninterrupted (about 1.5 h on one core) to tell restart from solver differences.
+
+## 2026-12-10 · Level 7 dynamic meshes · Claude (project thread "Plan dynamic meshing practice section")
+Goal: plan Level 7 (every Fluent dynamic mesh option + OpenFOAM equivalents), then build it (owner: "start the dynamic meshing as well").
+Done:
+- Syllabus `project/08-dynamic-mesh-plan.md` (14 problems, coverage matrix from Fluent 2025 R2 UG §14.6); Level 7 added to PLAN.md, tracker.csv, catalogue.json; content.config.ts accepts level 7.
+- L7-P01 piston in a slip channel (exact plug flow): ESI + Foundation cases (`make_l7p01_cases.py`, `make_l7p01_foundation.py`), 5 runs each (`run_l7p01.sh`, ESI v2412 conda-forge and Foundation v13 apt, cloud), `l7p01_exact.py` (data + figures), Fluent meshes (`fluent_msh2d.py piston`) and transient profile, pages, downloads.
+- Verified: build OK (Level 7 page and l7-p01 pages), check-data 0 errors (22 problems), check-links 0 broken.
+- L7-P04 piston in a closed tube (exact isentropic + piston shock): ESI + Foundation cases (`make_l7p04_cases.py`, `make_l7p04_foundation.py`), 5 runs each (`run_l7p04.sh`), `l7p04_exact.py`, Fluent tube meshes (`fluent_msh2d.py tube`) and profiles, pages, downloads. OpenFOAM stretches the mesh; layering is Fluent-side (ESI layerAdditionRemoval noted). Build 344 pages, check-data 0 errors (23 problems), check-links 0 broken.

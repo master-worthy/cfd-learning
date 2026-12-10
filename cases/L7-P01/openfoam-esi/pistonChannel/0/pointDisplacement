@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston in a slip channel, deforming mesh - CFD Learning (MWI), L7-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       pointVectorField;
+    location    "0";
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    piston       { type oscillatingDisplacement; amplitude (0.25 0 0); omega 6.2831853072; value uniform (0 0 0); }
+    outlet       { type fixedValue; value uniform (0 0 0); }
+    walls        { type slip; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

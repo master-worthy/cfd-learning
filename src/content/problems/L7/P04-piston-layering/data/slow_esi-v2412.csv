@@ -1,0 +1,3 @@
+run,cells,mean_p_kPa,err_pct,mean_T_K,err_pct,mass_change_ppm
+slowN1,200,263.943,0.0156,395.914,0.0156,-1.21
+slowN2,400,263.941,0.0148,395.911,0.0148,-1.21

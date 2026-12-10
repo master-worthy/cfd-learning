@@ -1,0 +1,56 @@
+---
+problem: L7-P04
+check:
+  - {key: p_slow, value: 263.902, tolerance: 0.005, mode: rel, note: "Exact: p0 2^1.4"}
+  - {key: T_slow, value: 395.852, tolerance: 0.005, mode: rel, note: "Exact: T0 2^0.4"}
+  - {key: p_shock, value: 147.880, tolerance: 0.01, mode: rel, note: "Exact: Rankine-Hugoniot, Ms = 1.1876"}
+  - {key: x_shock, value: 0.6186, tolerance: 0.02, mode: abs, note: "Exact: Ms a1 t, a1 = 347.25 m/s"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+**Run 1.** The stroke is slow compared with the sound speed (the piston peaks at 15.7 m/s, Mach 0.045), so the gas stays nearly uniform and is compressed isentropically. The volume halves: **p = p₀ 2^1.4 = 263.902 kPa**, **T = T₀ 2^0.4 = 395.852 K**.
+
+**Run 2.** Sound speed a₁ = √(γRT₀) = 347.25 m/s. The shock Mach number M_s solves u_p/a₁ = 2/(γ+1) (M_s − 1/M_s): **M_s = 1.1876**. Behind the shock **p₂ = 147.880 kPa** (this is the piston pressure), T₂ = 336.06 K, ρ₂ = 1.5327 kg/m³, and the gas moves with the piston at 100 m/s. At t = 1.5 ms the piston is at x = 0.150 m and the **shock at x = M_s a₁ t = 0.6186 m**. Derivation on the Solution tab.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 and Foundation v13 (cloud, 2026-12-10): rhoPimpleFoam / foamRun `fluid`, transonic PIMPLE, Euler in time, vanLeer limiters. The piston position comes from a table; the mesh stretches (`displacementLaplacian`). Fluent uses layering for the same runs (Solution tab).
+
+**Run 2, sudden start (ESI):**
+
+<CsvTable src="L7/P04-piston-layering/data/shock_esi-v2412.csv" headers={['Run', 'Cells', 'Piston p (kPa)', 'Error %', 'Plateau p (kPa)', 'Error %', 'Shock x (m)', 'Error (mm)', 'Mass change (ppm)']} />
+
+**Run 1, slow stroke (ESI):**
+
+<CsvTable src="L7/P04-piston-layering/data/slow_esi-v2412.csv" headers={['Run', 'Cells', 'Mean p (kPa)', 'Error %', 'Mean T (K)', 'Error %', 'Mass change (ppm)']} />
+
+Foundation v13 gives the same values to within 0.02 % (`data/shock_foundation-v13.csv`, `data/slow_foundation-v13.csv`).
+
+What the numbers say:
+
+- **The pressure behind the shock is right on every mesh**, because it follows from conservation across the shock, which a conservative solver gets right even when the shock is smeared over several cells.
+- **The shock position converges** as the mesh is refined (Fig. L7P04-1); a coarse mesh smears the step but puts its middle in the right place.
+- **Mass is conserved** to about one part per million, although every cell changes volume every time step. That is the geometric conservation check of L7-P01 again, now for a compressible gas.
+- **Run 1 is isentropic to 0.02 %:** a slight excess of p and T comes from the small acoustic waves the piston leaves in the tube (visible on the piston-face curve in Fig. L7P04-2) and from numerical dissipation, which adds a little entropy.
+
+<Figure src="L7/P04-piston-layering/fig/l7p04-shock.svg" alt="Pressure along the tube at t = 1.5 ms. The exact solution is a step from 147.9 kPa behind the shock down to 100 kPa at x = 0.619 m. The run curves follow the plateau and drop at the same place, more sharply on finer meshes." caption="Fig. L7P04-1. Run 2: pressure along the tube at t = 1.5 ms against the exact solution." />
+
+<Figure src="L7/P04-piston-layering/fig/l7p04-slow.svg" alt="Pressure against time in run 1. The isentropic curve rises from 100 kPa to 264 kPa over 50 ms and then stays flat. The run's mean pressure lies on it; the piston-face pressure follows it with small acoustic ripples." caption="Fig. L7P04-2. Run 1: mean pressure and piston-face pressure against the isentropic curve." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+0.5 % for run 1 leaves room for more numerical dissipation (first-order schemes, coarser time steps) but catches a mesh motion that loses mass. 1 % on the piston pressure and 0.02 m on the shock position allow a 200-cell mesh with any reasonable shock-capturing scheme.
+
+</div>
+
+## Sources
+
+1. Exact solutions: derived on the Solution tab from the isentropic relation and the normal-shock (Rankine–Hugoniot) relations, as in L4-P02.
+2. Ansys Fluent 2025 R2 User's Guide, §14.6.2.2 Dynamic Layering ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_layer_meth)).

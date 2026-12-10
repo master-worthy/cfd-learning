@@ -184,6 +184,26 @@ PLANS = {
                                          ('tools/plot_l5p01.py', 'L5P01_reference_data/plot_l5p01.py')],
         },
     },
+    'L7-P01': {
+        'folder': 'src/content/problems/L7/P01-piston-channel',
+        'zips': {
+            'L7P01_fluent_meshes.zip': [('cases/L7-P01/fluent-meshes', 'L7P01_fluent_meshes')],
+            'L7P01_openfoam_ESI.zip': [('cases/L7-P01/openfoam-esi', 'L7P01_openfoam_ESI')],
+            'L7P01_openfoam_Foundation.zip': [('cases/L7-P01/openfoam-foundation', 'L7P01_openfoam_Foundation')],
+            'L7P01_reference_data.zip': [('{folder}/data', 'L7P01_reference_data'), ('cases/L7-P01/runs', 'L7P01_reference_data/runs'),
+                                         ('tools/l7p01_exact.py', 'L7P01_reference_data/l7p01_exact.py')],
+        },
+    },
+    'L7-P04': {
+        'folder': 'src/content/problems/L7/P04-piston-layering',
+        'zips': {
+            'L7P04_fluent_meshes.zip': [('cases/L7-P04/fluent-meshes', 'L7P04_fluent_meshes')],
+            'L7P04_openfoam_ESI.zip': [('cases/L7-P04/openfoam-esi', 'L7P04_openfoam_ESI')],
+            'L7P04_openfoam_Foundation.zip': [('cases/L7-P04/openfoam-foundation', 'L7P04_openfoam_Foundation')],
+            'L7P04_reference_data.zip': [('{folder}/data', 'L7P04_reference_data'), ('cases/L7-P04/runs', 'L7P04_reference_data/runs'),
+                                         ('tools/l7p04_exact.py', 'L7P04_reference_data/l7p04_exact.py')],
+        },
+    },
     'L4-P05': {
         'folder': 'src/content/problems/L4/P05-sliding-mesh',
         'zips': {

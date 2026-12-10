@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston compressing air in a closed tube - CFD Learning (MWI), L7-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "rho.*"     { solver PCG; preconditioner DIC; tolerance 1e-15; relTol 0; }
+    "p.*"       { solver smoothSolver; smoother GaussSeidel; tolerance 1e-10; relTol 0; }
+    "(U|e).*"   { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }
+    "cellDisplacement.*" { solver PCG; preconditioner DIC; tolerance 1e-12; relTol 0; }
+}
+PIMPLE
+{
+    transonic           yes;
+    nOuterCorrectors    2;
+    nCorrectors         2;
+    nNonOrthogonalCorrectors 0;
+    moveMeshOuterCorrectors yes;
+    correctPhi          no;
+    correctMeshPhi      no;
+}
+
+// ************************************************************************* //

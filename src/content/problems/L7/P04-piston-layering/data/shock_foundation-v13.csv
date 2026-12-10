@@ -1,0 +1,4 @@
+run,cells,piston_p_kPa,err_pct,plateau_p_kPa,err_pct,shock_x_m,err_mm,mass_change_ppm
+shockN1,200,147.915,0.024,147.937,0.038,0.6146,-3.9,-0.92
+shockN2,400,147.895,0.010,147.907,0.018,0.6163,-2.3,-0.92
+shockN4,800,147.886,0.004,147.884,0.002,0.6175,-1.1,-0.93

@@ -1,0 +1,8 @@
+#!/bin/sh
+# L7-P01 piston in a slip channel, OpenFOAM Foundation (v13/v14): blockMesh, foamRun (incompressibleFluid) with mesh motion.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+# probes: postProcessing/probes/0/U and p; piston pressure: postProcessing/pistonPressure/0/surfaceFieldValue.dat

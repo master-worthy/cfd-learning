@@ -1,0 +1,46 @@
+---
+problem: L7-P01
+check:
+  - {key: u_probe, value: 1.110721, tolerance: 0.005, mode: rel, note: "Exact: a w cos(w t) at t = 1.125 s"}
+  - {key: p_piston, value: -12.7240, tolerance: 0.02, mode: rel, note: "Exact: -rho a w^2 sin(w t) (L - a sin(w t)) at t = 1.125 s"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The fluid moves as a plug with the piston: u(x, t) = aω cos(ωt) everywhere, and p(x, t) = −ρ aω² sin(ωt) (L − x), linear in x and zero at the outlet. At t = 1.125 s (ωt = 2.25π, sin = cos = 1/√2): **u = 1.110721 m/s** at every point, the piston is at x_p = 0.176777 m, and the **piston pressure is −12.7240 Pa**. Derivation on the Solution tab.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 and Foundation v13 (cloud, 2026-12-10): `displacementLaplacian` mesh motion with the piston patch moved by `oscillatingDisplacement`, `backward` in time unless stated. Errors are the largest over the second period (1 ≤ t ≤ 2 s), as a percentage of the amplitude (aω for velocity, aω²L for pressure).
+
+<CsvTable src="L7/P01-piston-channel/data/run_esi-v2412.csv" headers={['Run', 'Set-up', 'Max error u at probe %', 'Max error piston p %', 'Max error p at probe %']} />
+
+Foundation v13 gives the same numbers to the fourth digit (`data/run_foundation-v13.csv`).
+
+What the numbers say:
+
+- **The moving mesh conserves the flow.** The velocity error falls by 4 each time the mesh and time step are halved (0.13 %, 0.033 %, 0.008 %): second order, as the schemes are. A moving mesh that broke the geometric conservation law would leave a velocity error that does not shrink.
+- **The smoothing method does not matter here.** Uniform and inverse-distance diffusivity move the interior nodes very differently, but the errors are the same. That is the point of the test: on a flow with an exact answer, the mesh motion must be invisible.
+- **The pressure errors are first order** (0.80 %, 0.40 %, 0.22 %) because the piston pressure is read from the cell next to the wall (half a cell away), and the probe reads the nearest cell centre, not an interpolated value. The pressure varies linearly in x, so a half-cell offset is a first-order error. It is a read-out error, not a solver error.
+- **Euler in time is 50 times worse** for velocity (1.6 % against 0.033 %): with a moving mesh, the time scheme matters as much as on a fixed one.
+
+<Figure src="L7/P01-piston-channel/fig/l7p01-history.svg" alt="Two stacked plots against time from 0 to 2 s. Top: velocity at the probe, a cosine of amplitude 1.57 m/s; the run's circles lie on the exact curve. Bottom: piston pressure, a sine-like curve of amplitude about 17 Pa that is slightly asymmetric because the distance to the outlet changes; the run's squares lie on the exact curve." caption="Fig. L7P01-1. Probe velocity and piston pressure against time, ESI 80 × 20, against the exact solution." />
+
+<Figure src="L7/P01-piston-channel/fig/l7p01-error.svg" alt="Log-log plot of the largest error in the second period against relative cell size for three meshes. Velocity errors follow the slope-2 line from 0.13 % to 0.008 %; piston pressure errors follow the slope-1 line from 0.8 % to 0.22 %." caption="Fig. L7P01-2. Error against mesh size (time step refined with the mesh)." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The 40 × 10 mesh with Δt = 0.01 s is within 0.13 % in velocity and 0.8 % in pressure. A 0.5 % velocity band and a 2 % pressure band leave room for a coarser mesh or a different pressure read-out, but catch a set-up in which the mesh motion is wrong.
+
+</div>
+
+## Sources
+
+1. Exact solution: derived on the Solution tab (one-dimensional incompressible momentum balance).
+2. Ansys Fluent 2025 R2 User's Guide, §14.6 Using Dynamic Meshes ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html)).

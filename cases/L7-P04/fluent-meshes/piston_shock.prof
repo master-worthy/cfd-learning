@@ -1,0 +1,8 @@
+((piston-shock transient 2 0)
+(time
+0
+1)
+(v_x
+100
+100)
+)

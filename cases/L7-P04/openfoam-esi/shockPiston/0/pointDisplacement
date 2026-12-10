@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston compressing air in a closed tube - CFD Learning (MWI), L7-P04
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       pointVectorField;
+    location    "0";
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    piston
+    {
+        type            uniformFixedValue;     // piston position x_p(t) from a table (linear between rows)
+        uniformValue    table
+        (
+            (0 (0 0 0))
+            (1 (100 0 0))
+        );
+        value           uniform (0 0 0);
+    }
+    endWall { type fixedValue; value uniform (0 0 0); }
+    sides   { type empty; }
+}
+
+// ************************************************************************* //

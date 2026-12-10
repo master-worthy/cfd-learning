@@ -431,6 +431,10 @@ Twenty-six problems in six levels plus a four-problem certification set, all bui
 | L6-P02 | T-junction mixing | Mass balance and mixing index; published data if found (confirm) | Mixture properties, mixing metrics |
 | L6-P03 | Coaxial jet mixing | Free-jet correlations; ERCOFTAC (confirm) | Turbulent mixing, Schmidt number |
 
+### Level 7 · Dynamic and moving meshes (added 2026-12-10, owner's yes; built after existing problems)
+
+Fourteen problems, L7-P01 to L7-P14, covering every Fluent 2025 R2 dynamic mesh option plus OpenFOAM ESI/Foundation equivalents. Full syllabus, references and coverage matrix: `08-dynamic-mesh-plan.md`.
+
 ### Certification (blind, timed, statement + answer key only)
 
 | ID | Problem | Reference | Pass criterion |

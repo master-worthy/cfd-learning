@@ -1,0 +1,6 @@
+run,setup,max_err_u_probe_pct,max_err_p_piston_pct,max_err_p_probe_pct
+uniN1,uniform diffusivity · 40x10 · dt 0.01,0.1315,0.7972,1.2540
+uniN2,uniform · 80x20 · dt 0.005,0.0329,0.3999,0.5981
+uniN4,uniform · 160x40 · dt 0.0025,0.0082,0.2218,0.3002
+invN2,inverseDistance · 80x20 · dt 0.005,0.0329,0.3986,0.6895
+eulerN2,uniform · 80x20 · dt 0.005 · Euler in time,1.5707,3.3668,1.0080

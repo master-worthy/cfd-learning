@@ -1,0 +1,139 @@
+---
+problem: L7-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact answer
+
+<TryFirst title="Why must the fluid move as a plug, and what is the pressure? Reveal">
+
+Incompressible flow in a channel with slip walls and a flat piston: continuity ∂u/∂x + ∂v/∂y = 0 with v = 0 on the walls admits u = u(t) only, and the piston sets u(t) = dx_p/dt = aω cos(ωt). The x-momentum equation then has no convection (u does not vary in x) and no viscous term (u does not vary in y; the walls exert no shear), so ρ du/dt = −∂p/∂x. With p = 0 at the outlet x = L:
+
+p(x, t) = −ρ aω² sin(ωt) (L − x).
+
+On the piston face x = x_p(t) = a sin(ωt), so the pressure there depends on how much fluid the piston must accelerate (L − x_p). Viscosity does not enter at all: ν is given only because the solver needs it.
+
+</TryFirst>
+
+### Why this tests the mesh motion
+
+<TryFirst title="What could go wrong in a moving-mesh solver on such a simple flow? Reveal">
+
+When cells change shape, the solver must count the volume they sweep each time step (the *geometric conservation law*, GCL). If the swept volume used in the fluxes does not match the actual change of cell volume, the solver creates or destroys mass, and a uniform flow is no longer uniform. Errors also come from the wrong velocity on the moving wall (the wall must move with the mesh) and from a frozen outlet or wall nodes that cannot slide. Because the exact answer is uniform, all of these show up immediately as non-uniform velocity.
+
+</TryFirst>
+
+### Which mesh update method
+
+<TryFirst title="Smoothing, layering or remeshing? Reveal">
+
+The piston moves 0.25 m in a 2 m channel: cells stretch or squeeze by at most ±12.5 % on average. That is well within what **smoothing** handles: the nodes move, the connectivity stays. Layering (adding and removing cell rows at the piston, L7-P04) would also work; remeshing is not needed for so small a motion.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
+Track C: read `piston_channel_80x20.msh`. Zones: **piston** (wall, x = 0), **outlet** (pressure-outlet), **top** and **bottom** (walls, set to zero shear). Read the transient profile `piston_velocity.prof` (File › Read › Profile): it holds one period of the piston velocity v_x = aω cos(ωt) and repeats.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Transient | **Transient** | The mesh moves in time. | check |
+| Models › Viscous | Laminar | **Laminar** | | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Materials | fluid | **ρ = 1 kg/m³, μ = 0.01 kg/(m s)** | | check |
+| Boundary Conditions › top, bottom | Wall › Shear Condition | **Specified Shear, 0** (or symmetry) | Slip walls; the plug needs no shear. | check |
+| Boundary Conditions › outlet | Gauge Pressure | **0** | | check |
+| Dynamic Mesh | Dynamic Mesh | **on** | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_model_pars) |
+| Dynamic Mesh › Mesh Methods | Smoothing, Layering, Remeshing | **Smoothing only** | Small deformation; see Pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_update) |
+| Mesh Method Settings › Smoothing | Spring/Laplace/Boundary Layer, Diffusion, Linearly Elastic Solid, Radial Basis Function | **Diffusion**, Diffusion Parameter **0** | Parameter 0 spreads the motion evenly, like OpenFOAM's `uniform` diffusivity. Try 1.5 to see the cells near the piston move rigidly: the answer must not change. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dyna_diff_smooth_bound) |
+| Dynamic Mesh Zones › piston | Type | **Rigid Body**, Motion UDF/Profile: **piston-velocity** | The piston moves as a solid; the profile gives its velocity. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_move_dynamic_zones) |
+| Dynamic Mesh Zones › top, bottom | Type | **Deforming**, Geometry Definition **plane** (point (0, 0.5) or (0, 0), normal (0, 1)) | The wall nodes must slide along the wall as the cells stretch. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_dynam_deform_motion) |
+| Dynamic Mesh Zones › fluid | Type | **Deforming**, smoothing on | The interior nodes follow the smoothing. | check |
+| Dynamic Mesh › Preview Mesh Motion | Time step, number of steps | **0.005 s, 200 steps** | PP1: watch the mesh move before solving. Save the case first: the preview moves the mesh for real. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_preview) |
+| Solution › Methods | Transient Formulation | **Second Order Implicit** | First order is the Euler run of deliverable 4. | check |
+| Initialization | x velocity | **1.570796 m/s** (aω) | The exact value at t = 0; start at rest and the first step must accelerate the whole column at once. | check |
+| Run Calculation | Time Step Size, Number of Time Steps | **0.005 s, 400 steps** | Two periods; 200 steps per period. | check |
+| Report Definitions | point velocity at (1.5, 0.25); area-weighted average of static pressure on piston | **every time step** | Deliverable 1. | check |
+
+## Post-processing exercises: how to and what you should see
+
+Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Dynamic Mesh › Preview Mesh Motion, with Graphics › Mesh displayed. | `moveDynamicMesh` (ESI) or `moveMesh` (Foundation) on a copy of the case, then step through the times in ParaView with Surface With Edges. | All columns of cells stretch together (uniform diffusivity / parameter 0); with inverse-distance diffusivity the cells next to the piston keep their size and the far ones stretch more. |
+| PP2 | Report Files of the two report definitions; plot them against Flow Time; overlay the exact curves from a file. | `probes` and `surfaceFieldValue` function objects (in the case). | The run lies on the exact curves (Answer key Fig. 1). The piston pressure is not a pure sine: it is larger when the piston is near x = 0 (more fluid to push). |
+| PP3 | Line from (0.3, 0.25) to (2, 0.25); XY Plot of X Velocity. | Plot Over Line. | A flat line at aω cos(ωt). A slope or a step at the piston end means the mesh motion or the wall velocity is wrong. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `pistonChannel` (written by `tools/make_l7p01_cases.py`):
+
+| File | Content | Why |
+|---|---|---|
+| `system/blockMeshDict` | one block, 40 × 10 cells; patches `piston` (wall), `outlet`, `walls` (wall), `frontAndBack` (empty) | |
+| `constant/dynamicMeshDict` | `dynamicMotionSolverFvMesh`, `motionSolverLibs (fvMotionSolvers)`, `motionSolver displacementLaplacian`, `diffusivity uniform` | the mesh moves by solving a Laplace equation for the node displacement (smoothing) |
+| `0/pointDisplacement` | piston `oscillatingDisplacement` (amplitude (0.25 0 0), omega 2π); outlet `fixedValue` 0; walls `slip` | `slip` lets the wall nodes slide along the wall, like Fluent's plane geometry |
+| `0/U` | piston `movingWallVelocity`; walls `slip`; outlet `zeroGradient` | `movingWallVelocity` gives the wall the velocity of the moving mesh, so no fluid crosses it |
+| `system/fvSolution` | `correctPhi yes`, `moveMeshOuterCorrectors yes`, solvers for `pcorr.*` and `cellDisplacement.*` | the mesh flux is corrected after each move |
+| `system/controlDict` | pimpleFoam, Δt 0.01 s, end 2 s; `probes`, `surfaceFieldValue` (piston, areaAverage of p), `fieldMinMax` | |
+
+```sh
+./Allrun    # blockMesh, checkMesh, pimpleFoam
+moveDynamicMesh    # PP1, on a copy: moves the mesh without solving the flow
+```
+
+`tools/run_l7p01.sh` runs the five variants on the Answer key tab (about a minute in all).
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-10 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** `pistonChannel`, written from the ESI case by `tools/make_l7p01_foundation.py`. Differences:
+
+| File | Contents | Why |
+|---|---|---|
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libfvMotionSolvers.so"); motionSolver displacementLaplacian; diffusivity uniform; }` | openfoam.org's fvMeshMover syntax |
+| `constant/physicalProperties`, `momentumTransport` | `viscosityModel constant; nu 0.01;` and `simulationType laminar;` | openfoam.org names |
+| `system/fvSolution` | adds `correctMeshPhi yes;` | a required entry in openfoam.org |
+| `system/controlDict` | `solver incompressibleFluid;`; `surfaceFieldValue` with `select patch; patch piston;`; `volFieldValue` max and min of U instead of `fieldMinMax` | openfoam.org function-object syntax |
+
+```sh
+./Allrun    # blockMesh, checkMesh, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-10), all five runs (`FLAV=foundation bash tools/run_l7p01.sh`). The errors agree with ESI to four digits. Data: `data/run_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Top and bottom walls left Stationary (Fluent) or `fixedValue` displacement (OpenFOAM) | The wall nodes cannot follow the stretching cells: badly skewed cells near the walls, or negative volumes | Deforming with a plane geometry / `slip` point displacement |
+| Piston wall velocity not tied to the mesh (a fixed `noSlip` in OpenFOAM) | Fluid leaks through the piston: the velocity is wrong from the first step | `movingWallVelocity` (OpenFOAM); in Fluent a rigid-body wall moves with its zone |
+| Started from rest | A large pressure spike in the first step | Initialise with u = aω, the exact value at t = 0 |
+| Time step too large | The error grows as Δt²; with Euler as Δt | 100 to 200 steps per period |
+| Previewed the mesh motion and then solved from the moved mesh (Fluent) | The piston starts from the wrong place | Read the saved case again after the preview |
+
+**What-if experiments** (predict first, then run):
+
+1. Double the amplitude to a = 0.5 m. Does smoothing still work? Watch the cell next to the piston on the compression stroke.
+2. Make the walls no-slip. Is there still an exact answer? (Hint: Stokes's oscillating-plate problem, but in a channel.)
+3. Move the piston and the outlet together as one rigid body. What should the mesh do now, and what does the solver compute?

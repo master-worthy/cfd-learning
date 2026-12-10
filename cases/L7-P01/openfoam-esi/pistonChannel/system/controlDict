@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Piston in a slip channel, deforming mesh - CFD Learning (MWI), L7-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         2;              // two piston periods
+deltaT          0.01;           // tools/run_l7p01.sh sets 0.01 / N
+writeControl    adjustable;
+writeInterval   0.25;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  no;
+
+functions
+{
+    probes
+    {
+        type            probes;
+        libs            (sampling);
+        writeControl    timeStep;
+        fields          (U p);
+        probeLocations  ( (1.5 0.25 0.05) (1.0 0.05 0.05) );
+        fixedLocations  true;
+    }
+    pistonPressure
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        regionType      patch;
+        name            piston;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+    }
+    velocityRange
+    {
+        type            fieldMinMax;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        fields          (U);
+        mode            component;
+    }
+}
+
+// ************************************************************************* //

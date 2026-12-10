@@ -1,0 +1,9 @@
+#!/bin/sh
+# L7-P01 piston in a slip channel, OpenFOAM ESI: blockMesh, preview the mesh motion (moveDynamicMesh), then pimpleFoam.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+# optional preview of the mesh motion alone (no flow): moveDynamicMesh -checkAMI is not needed here
+pimpleFoam > log.solver 2>&1
+touch case.foam
+# probes: postProcessing/probes/0/U and p; piston pressure: postProcessing/pistonPressure/0/surfaceFieldValue.dat
