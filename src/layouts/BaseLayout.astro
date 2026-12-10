@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import { url } from '../lib/url';
 
 interface Props { title: string; description?: string; section?: string; noindex?: boolean; variant?: string }
-const { title, description = 'CFD Learning by MWI: Fluent and OpenFOAM practice problems with published answer keys and reasoned solutions.', section = '', noindex = false, variant = '' } = Astro.props;
+const { title, description = 'CFD Learning by MWI: learn CFD with Ansys Fluent and OpenFOAM through notes, methods and practice problems with published answer keys.', section = '', noindex = false, variant = '' } = Astro.props;
 const fullTitle = title === 'CFD Learning' ? 'CFD Learning · MWI' : `${title} · CFD Learning`;
 ---
 <!doctype html>

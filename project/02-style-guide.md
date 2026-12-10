@@ -1,6 +1,6 @@
 # 02 · Style guide
 
-Site name: **CFD Learning**, by **MWI · Master Worthy Infinite** (DECISIONS #20). Logo: `public/brand/mwi-mark.svg` (an infinity loop drawn as one navy streamline with an orange particle), `mwi-logo.svg` (mark + wordmark), `favicon.svg`; hand-made SVG, generated from the lemniscate equation, no AI images. Tone: chill and personal ("built for my own practice, shared because it might help you"), still precise.
+Site name: **CFD Learning**, by **MWI · Master Worthy Initiatives** (DECISIONS #20). Logo: `public/brand/mwi-mark.svg` (an infinity loop drawn as one navy streamline with an orange particle), `mwi-logo.svg` (mark + wordmark), `favicon.svg`; hand-made SVG, generated from the lemniscate equation, no AI images. Tone: chill and personal ("built for my own practice, shared because it might help you"), still precise.
 
 Source: PLAN.md, plus the owner's 2026-12-09 direction: "GitHub hostable first; then a great, easy-to-navigate, well-structured UI, not a website showing documents." Items not yet settled are marked **TO DEFINE**.
 

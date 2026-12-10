@@ -1,7 +1,7 @@
 # CFD Learning
 
 Fluent and OpenFOAM practice problems with published answer keys and step-by-step, reasoned solutions.
-By **MWI · Master Worthy Infinite**. Built for my own practice first, shared because it might help others too.
+By **MWI · Master Worthy Initiatives**. Built for my own practice first, shared because it might help others too.
 
 - Site: static [Astro](https://astro.build) site, deployed to GitHub Pages by `.github/workflows/deploy.yml`.
 - Project plan, decisions and handoff log: [`project/`](project/) (start with `project/HANDOFF.md`).

@@ -5,7 +5,7 @@ Read this file first in any new chat, account or AI tool. With it and the other 
 Last updated: 2026-12-09 (cloud: figures, Fluent label checks, dark mode; laptop batch 2 merged)
 
 ## 1. What this project is
-**CFD Learning**, by **MWI · Master Worthy Infinite** (renamed from "CFD Practice", DECISIONS #20): a free, public, GitHub-hosted website of CFD practice problems (Ansys Fluent 2025 R2 and OpenFOAM ESI + Foundation), in the spirit of CSWA/CSWP practice sites. 26 problems in 6 levels plus 4 certification problems. Each problem has a question page, a published answer key, and step-by-step solutions that explain the reason behind every setting. The owner practises every problem and sets the quality bar.
+**CFD Learning**, by **MWI · Master Worthy Initiatives** (renamed from "CFD Practice", DECISIONS #20): a free, public, GitHub-hosted website of CFD practice problems (Ansys Fluent 2025 R2 and OpenFOAM ESI + Foundation), in the spirit of CSWA/CSWP practice sites. 26 problems in 6 levels plus 4 certification problems. Each problem has a question page, a published answer key, and step-by-step solutions that explain the reason behind every setting. The owner practises every problem and sets the quality bar.
 
 ## 2. Sources of truth
 The files in this `project/` folder are the source of truth, maintained every session and committed to GitHub with the site:

@@ -26,6 +26,9 @@ const nLevels = levels.filter((l) => l.key !== 'CERT').length;
 const nCert = levels.find((l) => l.key === 'CERT')?.problems.length ?? 0;
 const refs = Array.from(new Set(levels.flatMap((l) => l.problems.filter((p) => p.entry).flatMap((p) => p.ref.split(/;\s*/))))).filter((r) => !/^(Exact|Analytical|Mass balance|Benchmark)/i.test(r));
 const lvColour = ['#1f5fa8', '#7c4dff', '#e5484d', '#f47230', '#12a594', '#3e9b4f', '#d4a72c', '#8e4ec6'];
+const pages = await getCollection('pages');
+const sec = (k: string) => pages.filter((p) => p.id.startsWith(k + '/') && !p.id.endsWith('/index') && p.id !== k + '/index').sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+const methods = sec('methods'), start = sec('start');
 const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.map((p) => p.id)).join(',');
 ---
 <BaseLayout title="CFD Learning" section="home" variant="home">
@@ -34,16 +37,16 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
     <div class="xhero-shade" aria-hidden="true"></div>
     <div class="wrap xhero-in">
       <span class="pill"><span class="pill-dot"></span>Fluent 2025 R2 · OpenFOAM ESI and Foundation</span>
-      <h1>Practise CFD against <span class="grad">real answer keys.</span></h1>
-      <p class="lede">Well-posed problems, ready meshes, answer keys from published benchmarks or exact solutions, and solutions that explain the reason behind every setting.</p>
+      <h1>Learn CFD the way it is <span class="grad">really done.</span></h1>
+      <p class="lede">Theory notes, methods and software guides for Ansys Fluent and OpenFOAM, tied to practice problems with answer keys from published benchmarks and solutions that explain the reason behind every setting.</p>
       <div class="hero-cta">
-        <a class="btn btn-glow" href={problemUrl('L1-P01')}>Start with L1-P01 <span aria-hidden="true">→</span></a>
-        <a class="btn btn-glass" href={url('/practice/')}>Browse all problems</a>
+        <a class="btn btn-glow" href={url('/start/')}>Start here <span aria-hidden="true">→</span></a>
+        <a class="btn btn-glass" href={url('/practice/')}>Practice problems</a>
       </div>
       <dl class="xstats">
         <div><dt>{live}</dt><dd>problems live</dd></div>
-        <div><dt>{nLevels}</dt><dd>levels</dd></div>
-        <div><dt>2</dt><dd>solvers per problem</dd></div>
+        <div><dt>{methods.length}</dt><dd>method guides</dd></div>
+        <div><dt>2</dt><dd>solvers covered</dd></div>
         <div><dt>0</dt><dd>invented reference values</dd></div>
       </dl>
     </div>
@@ -56,6 +59,43 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
   </section>
 
   <main id="content" data-pagefind-body>
+    <section class="wrap sec">
+      <div class="sec-head reveal">
+        <span class="kicker">One site, four ways in</span>
+        <h2>Everything you need to learn CFD, in one place</h2>
+        <p>Read the idea, learn the method, practise it on a real problem, then check yourself against published data.</p>
+      </div>
+      <div class="pillars">
+        <a class="pillar reveal" href={url('/learn/')} style="--pc:#7c4dff">
+          <span class="pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <b>Learn</b>
+          <p>Theory notes on governing equations, turbulence, discretisation and meshing, each linked to the problems that use it.</p>
+          <span class="pillar-tag">Growing: first notes in progress</span>
+        </a>
+        <a class="pillar reveal" href={url('/practice/')} style="--pc:#f47230">
+          <span class="pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <b>Practice</b>
+          <p>Graded problems from a lid-driven cavity to shocks, free surfaces and moving meshes, with meshes, cases and answer keys.</p>
+          <span class="pillar-tag">{live} problems live · {nLevels} levels</span>
+        </a>
+        <a class="pillar reveal" href={url('/methods/')} style="--pc:#12a594">
+          <span class="pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <b>Methods</b>
+          <p>The habits that make results trustworthy: mesh studies and GCI, convergence, post-processing and a case sheet.</p>
+          <span class="pillar-list">{methods.slice(0, 4).map((m) => <span>{m.data.title}</span>)}</span>
+        </a>
+        <a class="pillar reveal" href={url('/resources/')} style="--pc:#1f5fa8">
+          <span class="pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <b>Resources</b>
+          <p>The benchmarks and data behind every answer key, software documentation and install guides for Fluent and OpenFOAM.</p>
+          <span class="pillar-tag">Benchmarks · docs · installs</span>
+        </a>
+      </div>
+      <div class="startrow reveal">
+        <span class="startrow-k">New here?</span>
+        {start.slice(0, 5).map((p) => <a href={url(`/${p.id}/`)}>{p.data.title}</a>)}
+      </div>
+    </section>
     <section class="wrap sec">
       <div class="sec-head reveal">
         <span class="kicker">Why it works</span>
@@ -103,7 +143,7 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
 
     <section class="wrap sec">
       <div class="sec-head reveal">
-        <span class="kicker">The route</span>
+        <span class="kicker">The practice route</span>
         <h2>{nLevels} levels, one workflow</h2>
         <p>Start with a closed box and a moving lid. Finish with turbulence, shocks, free surfaces and moving meshes.</p>
       </div>
@@ -126,7 +166,7 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
 
     <section class="wrap sec">
       <div class="sec-head reveal">
-        <span class="kicker">How to practise</span>
+        <span class="kicker">Practice tracks</span>
         <h2>Pick a track for each problem</h2>
       </div>
       <div class="tracks">

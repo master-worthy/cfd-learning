@@ -5,7 +5,7 @@ order: 1
 topics: [about]
 ---
 
-**CFD Learning** is a free practice site for computational fluid dynamics, made by **MWI · Master Worthy Infinite**.
+**CFD Learning** is a free practice site for computational fluid dynamics, made by **MWI · Master Worthy Initiatives**.
 
 It started as my own practice workbook: well-posed problems, answer keys I can trust, and solutions that say *why* each setting is what it is. It's public because other students and early-career engineers might find it useful too. No accounts, no ads, nothing tracked.
 

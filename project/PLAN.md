@@ -2,7 +2,7 @@
 
 Source of truth for the project plan, maintained in this repository. Ported on 2026-12-09 from the owner's Google Doc "CFD Practice Website Project Plan" (now kept only as history and inspiration) and updated for the decisions of that day: Astro instead of MkDocs Material, a course-style interface like the P01 pilot, figures only from real run data, and the project/ handoff log. Change this file only when the owner agrees a plan change, and log it in DECISIONS.md.
 
-Renamed 2026-12-09 at the owner's request: the site is **CFD Learning**, published under the organisation name **MWI · Master Worthy Infinite** (DECISIONS.md #20). The repository folder is `cfd-learning/`. Old names in history files (the Google Doc, the pilot PDF) are left as they were.
+Renamed 2026-12-09 at the owner's request: the site is **CFD Learning**, published under the organisation name **MWI · Master Worthy Initiatives** (DECISIONS.md #20). The repository folder is `cfd-learning/`. Old names in history files (the Google Doc, the pilot PDF) are left as they were.
 
 ## Vision and principles
 
