@@ -64,6 +64,18 @@ Inlet profiles, with B = (K/(48ν²))<sup>1/3</sup> and η = B y / $x^{2/3}$ at 
 2. The velocity and tracer half-widths at x = 60.
 3. The profiles at x = 60 in the similarity variable η, compared with the exact shapes.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Centreline decay** (F56, F02). Plot centreline velocity and both tracers against x.
+2. **PP2 · Half-widths from profiles** (F56, F14). Plot profiles at several x on one plot and read the half-widths at x = 60.
+3. **PP3 · Similarity collapse** (F22, F23). Plot the x = 60 profile against the similarity variable η and compare with the exact shapes.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Tracer contours side by side** (F05). Show both tracers with the same colour range.
+
 </div>
 <div class="q-aside">
 

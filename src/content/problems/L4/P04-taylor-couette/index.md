@@ -59,6 +59,18 @@ Model a 2D cross-section (the cylinders are long, so end effects are ignored).
 3. A 3-mesh study for the torque.
 4. Check that the radial velocity is zero (to solver precision) everywhere.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Tangential velocity against r** (F47, F03). Plot u_θ along a radius against the exact solution.
+2. **PP2 · Torque on the inner cylinder** (F46). Report the moment on the inner wall about the axis, per metre of length.
+3. **PP3 · Radial velocity is zero** (F09, F22). Show that the radial velocity is zero to solver precision.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Vectors in a rotating view** (F07). Velocity vectors coloured by tangential velocity.
+
 </div>
 <div class="q-aside">
 

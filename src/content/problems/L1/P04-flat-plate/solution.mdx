@@ -56,7 +56,7 @@ Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **r
 
 ## Post-processing exercises: how to and what you should see
 
-For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions follow in a later update.
+For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions are in the second table.
 
 | Exercise | Fluent: where and settings | What you should see | Doc |
 |---|---|---|---|
@@ -69,6 +69,22 @@ For the exercises on the Question tab. **check** in the Doc column means the lab
 | E1 | Line/Rake (rake) from (−0.2, 0.001) to (−0.2, 0.05), 15 points. Results › Graphics › Pathlines, Release from Surfaces: that rake. | The lines bend slightly upward over the plate and keep rising slowly. The slow flow in the layer pushes the outer flow up by δ*: the displacement effect. | check |
 | E2 | Contours › Velocity… › Y Velocity, Filled, manual range 0 to 0.02. | A small positive v above the layer, about 0.86 U/√Re_x (about 0.01 m/s at x = 0.8 m). Fluid slowed in the layer has to go somewhere, so the outer flow moves up (the same displacement as E1). | check |
 | E3 | Views › Restore LE, then Vectors › Velocity, Skip 0, Scale small. | Arrows shorten near the wall within a few cells of the leading edge. The jump from free stream to no slip at x = 0 is the hardest spot in the mesh. | check |
+
+### OpenFOAM (ParaView and command line)
+
+The same exercises with the downloadable OpenFOAM cases. Open the case in ParaView with `case.foam` (Allrun creates it). Commands marked **run** are already in this problem's Allrun and were run for this site. For any other command, confirm the function name first with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation), because names differ between the two and between versions. Note that incompressible OpenFOAM solvers work with kinematic pressure p/ρ and kinematic wall shear stress τ/ρ. With ρ = 1, as here, the numbers are the same as Fluent's.
+
+| Exercise | ESI (openfoam.com) | Foundation (openfoam.org) | ParaView and notes |
+|---|---|---|---|
+| PP1 | `checkMesh` (**run**) | same | Camera: zoom with the mouse; **Camera › Save** (the camera-position buttons above the view) to keep the leading-edge view. |
+| PP2 | – | – | **Threshold** on U (X) between 0.99 and 1, or a Contour at 0.99. |
+| PP3 | `postProcess -func sampleLines -latestTime` (**run**) | the three `graphUniform` lines in Allrun (**run**) | Python: η = y·√(U/(νx)) for each file, plot u against η, add `blasius_hatta1985.csv`. In ParaView, a **Calculator** on each Plot Over Line output: `coordsY*sqrt(1/(0.0001*0.8))`. |
+| PP4 | `simpleFoam -postProcess -func wallShearStress -latestTime` (**run**) | `foamPostProcess -solver incompressibleFluid -func wallShearStress -latestTime` (**run**) | Extract Block (plate), Calculator `2*mag(wallShearStress)*sqrt(10000*coordsX)` (Cf√Re_x with ρ = U = 1), Plot Data against Points_X. |
+| PP5 | – | – | Plot Over Line (0.8, 0, z) → (0.8, 0.3, z), Calculator `1-U_X` and `U_X*(1-U_X)`, then **Integrate Variables**: the line integrals are δ* and θ. |
+| PP6 | `postProcess -func writeCellCentres -latestTime` (**run**) writes the cell centres, so you can pair them with wallShearStress in Python | same (**run**) | Or Extract Block (plate) › File › Save Data as CSV. |
+| E1 | – | – | Stream Tracer with a Line seed at x = −0.2 from y = 0.001 to 0.05. |
+| E2 | – | – | Colour by U (Y), custom range 0 to 0.02. |
+| E3 | – | – | Glyph in the saved leading-edge view. |
 
 ## Fluent reference script
 

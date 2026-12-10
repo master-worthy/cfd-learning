@@ -58,6 +58,19 @@ Track C: read `dambreak_240x80.msh` (zones **floor**, **walls**, **atmosphere**;
 | Methods | Volume Fraction | **Geo-Reconstruct** (or Compressive) |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_choose_disc.html) |
 | Run Calculation | Time Step | **variable, Courant 0.25; save data every 0.002 s** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Phases… › Volume fraction (water) at saved times. | Colour by alpha.water at each time. | The column collapses, a surge runs along the floor and hits the far wall. |
+| PP2 | Iso-Surface of Volume fraction (water) = 0.5. | Contour filter on alpha.water at 0.5. | A sharp line; how many cells the 0.5 band spans tells you how well the interface is resolved. |
+| PP3 | A report that gives the largest x where water is present, e.g. Facet Maximum of a custom function x·(alpha > 0.5) on the floor surface, with Report File. | Python over the saved times (find the largest x with alpha > 0.5 on the first cell row), or a `sample` of alpha along the floor at each time. | Z grows almost linearly after the start-up; compare with the experiment as the deliverable asks. |
+| PP4 | Solution Animations of the volume fraction. | Save Animation. | A short clip you can check against the snapshots. |
+| E1 | Contours of Courant number (if listed under Velocity…). | `CourantNo` function object; the solver log prints the maximum. | Max Co below the limit you set; it peaks in the fast surge front. |
+| E2 | Reports › Volume Integrals › Volume Integral of Volume fraction (water). | `volFieldValue` sum of alpha·V (operation volIntegrate). | Constant to many digits: VOF should conserve volume. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

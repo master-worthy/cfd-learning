@@ -49,6 +49,17 @@ Track C: read `mixing_channel_1000x40.msh` (zones **inlet**, **outlet**, **top**
 | Methods › Species | First / Second Order Upwind | **Second Order Upwind** | See the pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Results | XY plot of mass fraction on bottom | **export along x** | Read x = 5 and 10 m and the 0.51 crossing. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Species… › Mass fraction of A. | Colour by the species field. | A mixing layer that grows from the splitter and spreads to the walls downstream. |
+| PP2 | XY Plot of Mass fraction of A on bottom. | Extract Block (bottom), Plot Data. | Rising towards 0.5; values in the answer key. |
+| PP3 | Write to File. | Save Data as CSV, Python. | The mixing length in the answer key. |
+| E1 | Fluxes or Surface Integrals of the species mass flow. | `surfaceFieldValue` sum of phi·Y. | Inlet in equals outlet out: species is conserved. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

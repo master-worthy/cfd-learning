@@ -58,6 +58,20 @@ Ub is the DNS bulk velocity in wall units, integrated from the DNS mean profile.
 3. The turbulent kinetic energy k+ = k/$u_\tau$² against y+, with the DNS.
 4. A 3-mesh study for the wall-resolved model, and a y+ sensitivity test (three first-cell heights) for the wall-function model.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · y⁺ of the first cell** (F27). Plot y⁺ along the wall for both meshes. Is the first cell where each model needs it?
+2. **PP2 · u⁺ against y⁺ on a log axis** (F22, F23, F29). Make u⁺ and y⁺ as custom quantities, plot u⁺ against y⁺ with a logarithmic x-axis and overlay the DNS profile.
+3. **PP3 · Turbulence fields** (F28). Contours of turbulent kinetic energy and of the turbulent viscosity ratio μt/μ. Then plot k⁺ against y⁺ with the DNS.
+4. **PP4 · Wall shear and $C_f$ from reports** (F15, F24). Report the area-averaged wall shear stress, then $u_\tau$ and $C_f$ from it. Check your Reference Values first.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Export for your own log plot** (F11). Export the profile across the channel to CSV and make the u⁺–y⁺ plot in Python or a spreadsheet.
+- **E2 · Histogram of y⁺** (F57). A histogram of y⁺ over the wall faces.
+
 </div>
 <div class="q-aside">
 

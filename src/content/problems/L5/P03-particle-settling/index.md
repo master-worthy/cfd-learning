@@ -58,6 +58,14 @@ Ignore the added-mass and history (Basset) forces; include buoyancy.
 2. The terminal velocity, the particle Reynolds number at terminal velocity, and the time to reach 63.2 % of terminal velocity.
 3. The effect of the particle time step: at least three time steps, from much smaller than the relaxation time to larger than it.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Particle track** (F52). Display the particle track coloured by velocity.
+2. **PP2 · Velocity against time** (F52, F11). Export the particle velocity against time and plot it with the exact solution.
+3. **PP3 · DPM summary** (F52). Read the particle summary report and check that every particle is accounted for.
+
 </div>
 <div class="q-aside">
 

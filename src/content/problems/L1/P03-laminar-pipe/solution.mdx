@@ -72,7 +72,7 @@ Track C: read `pipe_axisym_300x20.msh` (zones **inlet**, **outlet**, **wall**, *
 
 ## Post-processing exercises: how to and what you should see
 
-For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions follow in a later update.
+For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions are in the second table.
 
 | Exercise | Fluent: where and settings | What you should see | Doc |
 |---|---|---|---|
@@ -84,6 +84,21 @@ For the exercises on the Question tab. **check** in the Doc column means the lab
 | E1 | User Defined › Field Functions › Custom: `8 * wall-shear / (1 * 1^2)` (pick Wall Fluxes… › Wall Shear Stress from the list), name f_darcy. XY Plot of f_darcy on wall, direction (1, 0). | High near the inlet, then a plateau at 0.64 = 64/Re from about 6 m on. | check |
 | E2 | Reports › Volume Integrals › Volume, fluid zone. | Full pipe: πR² × 15 = 2.95 m³. Per radian: 1.875 m³. It should follow the same rule as the area in PP3. | check |
 | E3 | XY Plot › Static Pressure on axis, direction (1, 0). | A straight line of slope −0.32 Pa/m after about 6 m. Near the inlet the slope is steeper: the pressure there must also speed up the core from 1 to 2 m/s, and the wall shear is higher in the thin entrance layer. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_graphics_plot.html) |
+
+### OpenFOAM (ParaView and command line)
+
+The same exercises with the downloadable OpenFOAM cases. Open the case in ParaView with `case.foam` (Allrun creates it). Commands marked **run** are already in this problem's Allrun and were run for this site. For any other command, confirm the function name first with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation), because names differ between the two and between versions. Note that incompressible OpenFOAM solvers work with kinematic pressure p/ρ and kinematic wall shear stress τ/ρ. With ρ = 1, as here, the numbers are the same as Fluent's.
+
+| Exercise | ESI (openfoam.com) | Foundation (openfoam.org) | ParaView and notes |
+|---|---|---|---|
+| PP1 | – | – | The mesh is a 5° wedge. Extract Block (internalMesh), then **Reflect** with Plane Y Min: the full diameter, seen from +z. |
+| PP2 | `postProcess -func sampleLines -latestTime` (**run**) | `graphUniform` with start (12 0 0), end (12 0.5 0) | Or **Slice** with normal (1, 0, 0) at x = 12, then Plot Over Line across it. Overlay `exact_profile.csv`. |
+| PP3 | `postProcess -func "patchIntegrate(name=inlet,U)"` or `flowRatePatch(name=inlet)` | `patchFlowRate(patch=inlet)` | OpenFOAM integrates over the wedge actually meshed: 5° here, so expect 5/360 of the full-pipe value (0.785 × 5/360 ≈ 0.0109 kg/s). Neither "full 2π" nor "per radian": always check what your tool means. |
+| PP4 | `pimpleFoam -postProcess -func wallShearStress -latestTime` (**run**); `patchAverage` of p on x-sections needs cutting planes, so do this one in ParaView | same | **Clip** the wall patch by x (two clips: x > 9, x < 13), then **Integrate Variables** with Divide Cell Data By Volume ticked for the average τ. Slice at x = 9 and 13 with Integrate Variables for the average p. The ratio is independent of the wedge angle. |
+| PP5 | the axis is the line y = 0 | same | Plot Over Line (0, 0, 0) → (15, 0, 0). In a wedge the axis has no patch: the line samples the cells next to it. |
+| E1 | – | – | Calculator on the wall patch: `8*mag(wallShearStress)`, then Plot Data against Points_X. |
+| E2 | – | – | Integrate Variables on internalMesh gives the wedge volume: 5/360 of the full pipe. |
+| E3 | – | – | Plot Over Line along the axis, array p. |
 
 ## Fluent reference script
 

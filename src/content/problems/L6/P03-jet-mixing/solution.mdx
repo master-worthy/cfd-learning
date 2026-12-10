@@ -60,6 +60,17 @@ Track C: read `planejet_4800cells.msh` (zones **inlet**, **outlet**, **top**, **
 | Methods | Momentum, Species | **Second Order Upwind** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Reports | XY plot along the axis; values at x = 60 | **Centreline velocity and tracers; profile line at x = 60** | | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | XY Plot on the axis zone. | Plot Over Line along the axis. | Both fall with x; the higher-Schmidt tracer decays differently from the velocity. |
+| PP2 | Lines across the jet at several x, all in one XY Plot. | Several Plot Over Lines in one chart. | The jet spreads; half-widths at x = 60 as in the answer key. |
+| PP3 | Custom field function for η, X Axis Function (as in L1-P04). | Calculator on the sampled line. | Your profile on the exact shape. |
+| E1 | Fixed range in both. | Rescale to Custom Range. | The tracer with the higher Schmidt number stays narrower. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

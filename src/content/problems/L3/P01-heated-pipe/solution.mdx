@@ -60,6 +60,19 @@ Track C: read `heated_pipe_axisym_800x20.msh` (zones **inlet**, **outlet**, **wa
 | wall › Thermal | Temperature / Heat Flux | **Temperature = 1 °C** (case A) or **Heat Flux = 0.01 W/m²** (case B) |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
 | Results › local Nu | Surface Nusselt Number, or your own calculation | **your own calculation** | The built-in report is based on a reference temperature set under Reference Values, not on the local bulk temperature. Export wall heat flux and wall temperature along x and compute T_b as a mass-weighted average on lines x = const. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Temperature… › Static Temperature, mirrored as in L1-P03. XY Plot › Wall Fluxes… › Total Surface Heat Flux and Temperature on wall. | ESI `wallHeatFlux` function object; Foundation `foamPostProcess -solver fluid -func wallHeatFlux`. ParaView: Reflect, colour by T; Extract Block (wall) › Plot Data. | A cold core that warms along the pipe and a thermal layer growing from the wall. Wall temperature rises along x with the heat input. |
+| PP2 | Iso-Surfaces of X-Coordinate (as in L1-P03). Reports › Surface Integrals › **Mass-Weighted Average** of Static Temperature. | ParaView: Slice at each x, Calculator `U_X*T`, Integrate Variables; T_b = ∫uT dA / ∫u dA. | Mass-weighted and area-weighted averages differ: the fast core carries more of the flow. h is defined with the mixing-cup value. |
+| PP3 | Bulk temperature varies with x, so the quickest route is: export Tw and q″w along the wall, and Tb at a set of x stations, and compute Nu in a spreadsheet. A custom field function works only with a single Tb value at one station. | Python on the wallHeatFlux and T samples. | High near the inlet, falling to a constant downstream: the fully developed value given in the answer key. |
+| PP4 | Reports › Fluxes › **Total Heat Transfer Rate**, all boundaries. | `wallHeatFlux` writes the integrated heat per patch in `postProcessing/`; enthalpy flux from `surfaceFieldValue` of phi·T (sum). | The net total over all boundaries is close to zero (well below 1 % of the wall heat). |
+| E1 | Untick Auto Range, same Min/Max in both. | Rescale to Custom Range, same values in both. | The turbulent case has a much flatter core temperature and a thinner thermal layer. |
+| E2 | Report Definitions › New › Surface Report › Area-Weighted Average. | `wallHeatFlux` function object in controlDict. | It settles together with the temperature residual: a good second check of convergence. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

@@ -64,6 +64,18 @@ For the bubble region (where the volume fraction of fluid 2 is 1; in VOF, weight
 3. Circularity c = (perimeter of the circle with the bubble's area) / (bubble perimeter), against time; its minimum.
 4. The bubble shape at t = 3, and a 3-mesh study.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Bubble shape** (F49, F18). Show the bubble interface at several times and at t = 3.
+2. **PP2 · Centre of mass and rise velocity** (F51, F40). Compute y_c and v_c with volume integrals of the bubble phase, against time.
+3. **PP3 · Animation** (F43). Animate the rise.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Velocity vectors around the bubble** (F07, F36). Vectors on top of the interface line.
+
 </div>
 <div class="q-aside">
 

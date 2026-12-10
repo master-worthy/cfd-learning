@@ -63,6 +63,20 @@ Only Ra and Pr matter. Choose any consistent fluid properties, ΔT and g that gi
 3. Temperature contours and streamlines at each Ra.
 4. The maximum horizontal velocity on the vertical centreline x = L/2 and the maximum vertical velocity on the horizontal centreline y = L/2, in units of α/L, with their positions.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Isotherms with velocity vectors on top** (F36). Show temperature contours and velocity vectors in one picture.
+2. **PP2 · Streamlines** (F06). Line contours of the stream function at each Ra.
+3. **PP3 · Mean Nusselt number on the hot wall** (F33, F15). Report the average wall heat flux on the hot and cold walls and turn it into Nu.
+4. **PP4 · Velocity maxima in α/L units** (F02, F22). Plot u along x = L/2 and v along y = L/2 in units of α/L and read the maxima and their positions.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Local Nu along the hot wall** (F02). Plot the local Nusselt number along the hot wall.
+- **E2 · Save a scene as a picture** (F10). Save the contours-plus-vectors picture as a PNG for each Ra.
+
 </div>
 <div class="q-aside">
 

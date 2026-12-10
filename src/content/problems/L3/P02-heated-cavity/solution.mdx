@@ -56,6 +56,19 @@ Track C: read `heated_cavity_80x80.msh` (zones **hot**, **cold**, **adiabatic**)
 | Methods › Pressure | Standard, PRESTO!, Body Force Weighted, Second Order | **Body Force Weighted** or **PRESTO!** | Recommended for buoyancy-driven flows; Standard can give spurious velocities near walls. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
 | Reports › Surface Integrals › Total Heat Transfer Rate | hot, cold | **both** | Sum ≈ 0 when converged; Nu = Q / (k ΔT · depth). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Display the contours, then in Vectors tick **Overlays** (or build a Scene) and display the vectors. | ParaView: colour by T, then add a Glyph of U to the same view. | Isotherms bunched against the hot and cold walls, flatter and nearly horizontal in the core at high Ra. The vectors show one big clockwise or counter-clockwise cell, depending on which side is hot. |
+| PP2 | Contours › Velocity… › Stream Function, Filled off (as in L1-P01). | `streamFunction` function object, then Contour; or Stream Tracer. | One cell at low Ra. At high Ra the cell flattens and secondary cells may appear inside it. |
+| PP3 | Reports › Surface Integrals › Area-Weighted Average › Wall Fluxes… › Total Surface Heat Flux on hot and cold. | `wallHeatFlux`; the log and `postProcessing/` give the integral per patch. | Hot and cold values equal and opposite (a closed box); Nu at each Ra as in the answer key. |
+| PP4 | Custom function `x-velocity * L / alpha` with your numbers; XY Plot on the two lines. | Plot Over Line plus Calculator. | Compare the maxima and positions with the answer key; positions to about one cell. |
+| E1 | XY Plot of a custom function of Total Surface Heat Flux on hot, plotted against y. | Plot Data of wallHeatFlux on the hot patch. | Highest at the bottom of the hot wall, where cold fluid arrives, lowest at the top. |
+| E2 | File › Save Picture. | Save Screenshot. | A set of pictures that shows how the cell changes with Ra. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

@@ -59,6 +59,17 @@ Track C: read `sliding_couette_N1_2160cells.msh` (the OpenFOAM N1 mesh: inner ri
 | Run Calculation | Time Step | **0.005 s, 2000 steps** | | check |
 | Report Definitions | Moment on the inner wall about z | **every 10 steps** | Per metre of depth in 2D. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Graphics › Mesh at two time steps; Solution Animations of the mesh. | ParaView: step through time with the mesh shown (Surface With Edges). | The rotor cells turn; the stator cells stay; the interface faces no longer line up. |
+| PP2 | Report Definition › Moment on inner, Report File. | `forces` function object. | A start-up transient that settles to the steady torque in the answer key. |
+| PP3 | Line across the gap; XY Plot of Tangential Velocity. | Plot Over Line plus Calculator for u_θ. | A smooth curve with no visible jump: the interface passes the flow through correctly. |
+| E1 | Solution Animations of contours with Draw Mesh. | Save Animation. | The flow field stays steady while the mesh rotates: a good test that the sliding interface does no harm. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

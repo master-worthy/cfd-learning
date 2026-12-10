@@ -58,6 +58,19 @@ Density is constant and A is dilute: it does not change the flow.
 2. The outlet mass fraction of A averaged two ways: weighted by mass flow (mixing-cup) and weighted by area. Say which one a mass balance can check and why they differ.
 3. The outlet profile of A and a measure of mixing quality (the coefficient of variation), with a 3-mesh study.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Velocity and mass fraction with overlay** (F36, F54). Contours of the mass fraction with velocity vectors on top.
+2. **PP2 · Mass-weighted against area-weighted outlet value** (F35, F13). Report both averages of the mass fraction at the outlet.
+3. **PP3 · Mixing quality** (F55). Report the coefficient of variation (or uniformity index) of A on the outlet.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Histogram of outlet mass fraction** (F57). A histogram of A on the outlet.
+- **E2 · Export to VTK** (O30). Export the case for another viewer.
+
 </div>
 <div class="q-aside">
 

@@ -62,6 +62,19 @@ The numbers are non-dimensional values written in SI units. Choose a gas constan
 3. A mesh study (at least three meshes), with the L1 error of the density.
 4. A comparison of your second-order scheme with a first-order one on the same mesh.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Profiles at t = 0.2 against the exact solution** (F45, F03). Plot density, velocity, pressure and internal energy along the tube at t = 0.2 with the exact solution.
+2. **PP2 · Plots at several times** (F45). Plot density at t = 0.05, 0.1, 0.15 and 0.2 on one figure.
+3. **PP3 · Numerical schlieren** (F44, F22). Show the density gradient magnitude along the tube to locate the shock and contact.
+4. **PP4 · L1 error from exported data** (F11). Export density at t = 0.2 and compute the L1 error against the exact solution for each mesh.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Point history** (F40, O26). Plot pressure against time at x = 0.7.
+
 </div>
 <div class="q-aside">
 

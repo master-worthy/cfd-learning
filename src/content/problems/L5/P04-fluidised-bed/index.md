@@ -58,6 +58,18 @@ Drag (Wen–Yu): the force on the beads per unit volume is K ($u_{c}$ − $u_{d}
 2. The steady pressure drop across the column, minus the hydrostatic head of water over the full 0.6 m.
 3. The bed height against time during the start-up, and the time to full expansion.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Solid fraction and bed height** (F53). Contours of solid volume fraction and a plot along the column axis.
+2. **PP2 · Pressure drop** (F09). Report the pressure difference between inlet and outlet.
+3. **PP3 · Bed height against time** (F40). Monitor the bed height during start-up.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Phase velocities** (F07). Vectors of each phase velocity.
+
 </div>
 <div class="q-aside">
 

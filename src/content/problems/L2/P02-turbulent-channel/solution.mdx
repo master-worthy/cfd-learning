@@ -53,6 +53,19 @@ Track C: read `halfchannel_wallresolved_4x80.msh` or `halfchannel_wallfunction_4
 | Results › Wall Fluxes › Wall Shear Stress | – | **Area-weighted average on wall** | $u_\tau$ = √$\tau_w$. Compare with 1. | check |
 | Reports › y+ on wall | – | **check the range** | Wall-resolved: below 1; wall functions: 30–100. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | XY Plot › Turbulence… › Wall Yplus on wall, direction (1, 0). | ESI `simpleFoam -postProcess -func yPlus -latestTime` (log prints min/max/average per wall); Foundation `foamPostProcess -solver incompressibleFluid -func yPlus -latestTime`. ParaView: colour the wall patch by yPlus. | Wall-resolved mesh: y⁺ below 1 along the whole wall. Wall-function mesh: about 30. If either is far off, the model is used outside its range and $C_f$ will be wrong. |
+| PP2 | Custom field functions `x-velocity / u_tau` and `wall-distance * u_tau / nu` with your $u_\tau$ typed in as a number (Mesh… › Wall Distance; Cell Wall Distance if it is the name shown). XY Plot with X Axis Function y⁺ on a line across the channel; Axes… › X › Log. | Sample a line across the channel (as in L1), then Python: `plt.semilogx(y*u_tau/nu, U/u_tau)`. ParaView: Calculator on the Plot Over Line output, then tick the log scale in the chart view settings. | The wall-resolved curve follows the DNS from y⁺ = 1 through the buffer layer into the log law. The wall-function curve starts at its first cell (y⁺ ≈ 30) and has no points below it: the wall function stands in for the inner layer. |
+| PP3 | Contours › Turbulence… › Turbulent Kinetic Energy (k) and Turbulent Viscosity Ratio. For k⁺ a custom function `turb-kinetic-energy / u_tau^2`. | Colour by k and nut. ParaView Calculator `nut/1e-4` style (your ν) for the viscosity ratio; k⁺ by Calculator on the sampled line. | k peaks close to the wall (y⁺ around 10–15 in the DNS); RANS models usually get the peak height wrong, which is expected. μt/μ is zero at the wall and largest towards the centre. |
+| PP4 | Reports › Surface Integrals › Area-Weighted Average › Wall Fluxes… › Wall Shear Stress on wall. Reference Values: Velocity = Ub, Density 1. | `wallShearStress` then `patchAverage(name=wall,wallShearStress)` (as in L1-P02). | $u_\tau = \sqrt{\tau_w/\rho}$. Compare with the answer key for each model. |
+| E1 | File › Export › Solution Data… on the line. | Plot Over Line › File › Save Data. | The same curve as PP2: useful when you want both models and the DNS on one tidy figure. |
+| E2 | Results › Plots › Histogram › Wall Yplus on wall. | ParaView Histogram filter on yPlus (wall patch). | A single narrow spike on these uniform meshes. On a real 3D mesh this is the quickest way to see whether y⁺ is in range everywhere. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

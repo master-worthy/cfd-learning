@@ -59,6 +59,18 @@ Use different numbers of cells round the circle on the two sides of the interfac
 3. The velocity error across the gap: is there a jump or a kink at the interface?
 4. A 3-mesh study (refine the time step with the mesh).
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Watch the mesh move** (F48). Display the mesh at two times and see the rotor slide past the stator.
+2. **PP2 · Torque against time** (F46, F40). Monitor the inner-wall moment during the run.
+3. **PP3 · Velocity across the interface** (F47, F02). Plot u_θ across the gap at one time and look for a jump or kink at r = 0.75 m.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Animation with the mesh** (F43). Animate velocity contours with the mesh edges drawn.
+
 </div>
 <div class="q-aside">
 

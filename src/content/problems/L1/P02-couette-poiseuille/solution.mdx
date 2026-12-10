@@ -114,7 +114,7 @@ Track C: read `channel_periodic_8x40.msh` (cases a, b) or `channel_developing_40
 
 ## Post-processing exercises: how to and what you should see
 
-For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions follow in a later update.
+For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions are in the second table.
 
 | Exercise | Fluent: where and settings | What you should see | Doc |
 |---|---|---|---|
@@ -127,6 +127,22 @@ For the exercises on the Question tab. **check** in the Doc column means the lab
 | E1 | XY Plot › Wall Fluxes… › Wall Shear Stress, surface bottom, Plot Direction (1, 0). | Very high right at the inlet, where the uniform flow meets the wall, then a fall to the fully developed 0.06 Pa over the same distance as in PP6. | check |
 | E2 | Results › Graphics › Pathlines, Release from Surfaces: inlet, Path Skip a few. | Straight, parallel lines. The flow speeds up in the core and slows near the walls, but in 2D laminar flow with no separation nothing pushes it sideways for long. | check |
 | E3 | Results › Plots › Histogram › X Velocity, all cells. | More cells at high speeds than at low ones: a parabola is flat near its peak, so many cells sit near 1.5 m/s, and only the cells next to the walls are slow. | check |
+
+### OpenFOAM (ParaView and command line)
+
+The same exercises with the downloadable OpenFOAM cases. Open the case in ParaView with `case.foam` (Allrun creates it). Commands marked **run** are already in this problem's Allrun and were run for this site. For any other command, confirm the function name first with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation), because names differ between the two and between versions. Note that incompressible OpenFOAM solvers work with kinematic pressure p/ρ and kinematic wall shear stress τ/ρ. With ρ = 1, as here, the numbers are the same as Fluent's.
+
+| Exercise | ESI (openfoam.com) | Foundation (openfoam.org) | ParaView and notes |
+|---|---|---|---|
+| PP1 | `checkMesh` (**run**; read `log.checkMesh`): cell count and the patch list. The periodic pair is a `cyclic` patch in `constant/polyMesh/boundary` | same | Reader panel › Mesh Regions: tick the patches; Representation Surface With Edges. |
+| PP2 | `postProcess -func sampleLines -latestTime` (**run**) | `graphUniform(...)` line in Allrun (**run**) | Plot Over Line (0.5, 0) → (0.5, 1), with `exact_profiles.csv` in the same chart. |
+| PP3 | `simpleFoam -postProcess -func wallShearStress -latestTime` (**run**), then `postProcess -func "patchAverage(name=bottom,wallShearStress)" -latestTime` | `foamPostProcess -solver incompressibleFluid -func wallShearStress -latestTime` (**run**), then `patchAverage` the same way | Compare the magnitude: OpenFOAM's sign follows the wall normal. $u_{max}$ is the largest Ux in the sampled line file. |
+| PP4 | The `meanVelocityForce` source in `system/fvOptions` prints the pressure gradient it applies in `log.simpleFoam` each iteration | same, in `system/fvConstraints` and `log.foamRun` | Colour by p: almost uniform, for the same reason as in Fluent. The driving gradient is in the momentum source, not in p. |
+| PP5 | `simpleFoam -postProcess -func "flowRatePatch(name=inlet)" -latestTime` and the same for outlet | `foamPostProcess -func "patchFlowRate(patch=inlet)" -latestTime` | One Plot Over Line along (0, 0.5) → (20, 0.5); five more across the channel. Several Plot Over Line outputs can share one Line Chart View. |
+| PP6 | – | – | Python on a Plot Over Line export (File › Save Data as CSV): find the first x with Ux ≥ 1.485. |
+| E1 | wallShearStress as in PP3 | same | Extract Block (patch bottom), then **Plot Data** with X Array Points_X. |
+| E2 | – | – | **Stream Tracer**, Seed Type Line along the inlet. |
+| E3 | – | – | Histogram filter on U (X). |
 
 ## Fluent reference script
 

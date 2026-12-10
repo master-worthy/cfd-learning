@@ -62,6 +62,20 @@ Coefficients use $U_{mean}$ and D: $C_{D}$ = 2 $F_{D}$ / (ρ $U_{mean}$² D), pe
 3. The Strouhal number St = f D / $U_{mean}$.
 4. A 3-mesh study with GCI for $C_{D,max}$, $C_{L,max}$ and St.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Force coefficients against time** (F21, F31, F40). Monitor $C_D$ and $C_L$ during the run and save them to a file.
+2. **PP2 · Strouhal number by FFT** (F41). Find the shedding frequency from the lift history.
+3. **PP3 · Time-averaged and RMS fields** (F42). Average the velocity and pressure over several shedding cycles and plot the mean and RMS fields.
+4. **PP4 · Animation of the wake** (F43). Make an animation of vorticity over one shedding cycle.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Probe in the wake** (F17, F40). Monitor the cross-stream velocity at a point 2D behind the cylinder.
+- **E2 · Q-criterion** (F22). Show vortex cores with Q.
+
 </div>
 <div class="q-aside">
 

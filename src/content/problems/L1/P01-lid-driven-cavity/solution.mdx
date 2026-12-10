@@ -194,7 +194,7 @@ Repeat on the 64², 128² and 256² meshes (read each mesh, re-check BCs, initia
 
 ## Post-processing exercises: how to and what you should see
 
-For the exercises on the Question tab. Doc column as above: **check** means the label is normal Fluent practice but not yet confirmed in the public help, so confirm it on your screen. OpenFOAM (ParaView and command-line) versions of these exercises follow in a later update.
+For the exercises on the Question tab. Doc column as above: **check** means the label is normal Fluent practice but not yet confirmed in the public help, so confirm it on your screen. OpenFOAM versions are in the second table.
 
 | Exercise | Fluent: where and settings | What you should see | Doc |
 |---|---|---|---|
@@ -209,6 +209,24 @@ For the exercises on the Question tab. Doc column as above: **check** means the 
 | E1 | Probe tool on the graphics toolbar, then click near the core of a Velocity Magnitude contour plot. | The minimum speed sits within a cell or two of the vortex centre from PP5. | check |
 | E2 | Contours › Velocity… › Vorticity Magnitude, Filled; set a manual range of about 0 to 5 so that the core is not washed out by the lid. | At Re = 1000 the core of the main vortex has almost uniform vorticity, with steep changes only near the walls. This is Batchelor's classic result for high-Re closed eddies. | check |
 | E3 | Results › Plots › Histogram › Velocity Magnitude, all cells. | Most cells sit at low speed (well below 0.3 m/s). Only the thin layer under the lid moves near 1 m/s. | check |
+
+### OpenFOAM (ParaView and command line)
+
+The same exercises with the downloadable OpenFOAM cases. Open the case in ParaView with `case.foam` (Allrun creates it). Commands marked **run** are already in this problem's Allrun and were run for this site. For any other command, confirm the function name first with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation), because names differ between the two and between versions. Note that incompressible OpenFOAM solvers work with kinematic pressure p/ρ and kinematic wall shear stress τ/ρ. With ρ = 1, as here, the numbers are the same as Fluent's.
+
+| Exercise | ESI (openfoam.com) | Foundation (openfoam.org) | ParaView and notes |
+|---|---|---|---|
+| PP1 | `postProcess -func sampleLines -latestTime` (**run**; lines defined in `system/sampleLines`) | `foamPostProcess -func "graphUniform(start=(0.5 0 0.05), end=(0.5 1 0.05), nPoints=201, fields=(U))" -latestTime` (**run**) | The text files go to `postProcessing/<function>/<time>/`. In ParaView: Plot Over Line from (0.5, 0, 0.05) to (0.5, 1, 0.05). Open `centreline_reference_Re100.csv` (reference download) in the same Line Chart View, untick Use Index For X Axis, and plot u_Ghia against y. |
+| PP2 | same files | same files | Python: `numpy.loadtxt` on the sampled file, then `numpy.interp` at Ghia's 17 y values. |
+| PP3 | edit `(128 128 1)` in `system/blockMeshDict`, re-run, keep each `postProcessing` folder | same | One matplotlib figure with the three curves, `plt.xlim/ylim` around $u_{min}$. |
+| PP4 | – | – | Colour by p. **Rescale to Custom Range** (colour-map toolbar), for example −0.1 to 0.1. Same corner peaks as in Fluent. |
+| PP5 | `simpleFoam -postProcess -func streamFunction -latestTime` | `foamPostProcess -solver incompressibleFluid -func streamFunction -latestTime` | Contour filter on streamFunction, 30 values across its range (Information tab shows the range). For the eddies, a second Contour with a few values just past the wall value. Alternative: **Stream Tracer** with a Point Cloud seed in each corner. |
+| PP6 | – | – | **Glyph** filter: Orientation U, Scale Array U, Glyph Mode Every Nth Point; colour by U magnitude. |
+| PP7 | Residuals: `foamLog log.simpleFoam` (**run**) writes `logs/Ux_0`, `logs/p_0` … for plotting. A monitor during the run: add a `fieldMinMax` function object (`libs (fieldFunctionObjects); fields (U); mode component;`) to `controlDict` | `foamLog log.foamRun`; for the monitor look for `minMaxComponents` in `foamPostProcess -list` | fieldMinMax gives the smallest Ux in the whole cavity, not just on the centreline, but it flattens at the same time and is a good habit. |
+| PP8 | – | – | File › Save Screenshot: resolution 1600 × 1600, tick Override Color Palette › White Background. |
+| E1 | – | – | Hover Points On tool (spreadsheet-style tooltips), or the **Probe Location** filter. |
+| E2 | `postProcess -func vorticity -latestTime` | `foamPostProcess -func vorticity -latestTime` | Colour by the magnitude of vorticity, manual range 0–5. Or use the Gradient filter with Compute Vorticity ticked. |
+| E3 | – | – | **Histogram** filter on U (Magnitude), about 50 bins. |
 
 ## Fluent reference script
 

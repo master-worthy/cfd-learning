@@ -54,6 +54,18 @@ Track C: read `ramp_80x60.msh` (zones **inlet**, **outlet**, **top**, **runin**,
 | Methods › Flux Type | Roe-FDS, AUSM | **Roe-FDS**, second-order upwind |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
 | Monitors | Surface report on ramp | **area-weighted average static pressure** | Converged when it changes by less than 0.1 % over a few hundred iterations. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Velocity… › Mach Number; Pressure… › Static Pressure. | ESI `MachNo` function object; Foundation `foamPostProcess -func MachNo`. Colour by Ma. | A straight oblique shock from the ramp corner; uniform states before and after it. |
+| PP2 | Two Line surfaces at different heights; XY Plot of pressure; the jump positions give the slope. | Two Plot Over Lines. | β from the two methods within about a cell height. Values in the answer key. |
+| PP3 | Custom field function of the density gradient magnitude. | Gradient filter on rho. | A thin bright line along the shock; its thickness shows how many cells the shock spans. |
+| PP4 | Write to File, Load File for each mesh. | Plot Over Line per mesh, one chart. | About 2–4 cells on every mesh: the shock gets thinner in metres as the mesh is refined. |
+| E1 | Surface Integrals › Area-Weighted Average of Static Pressure on ramp. | `patchAverage(name=ramp,p)`. | p₂ for the pressure ratio, without reading a plot. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

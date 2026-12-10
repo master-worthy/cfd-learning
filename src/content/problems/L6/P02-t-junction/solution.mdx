@@ -59,6 +59,18 @@ Track C: read `tjunction_0.05m.msh` (zones **inletMain**, **inletBranch**, **out
 | Methods | Coupled, Second Order Upwind | **Second Order Upwind for momentum and species** | | check |
 | Report Definitions › Surface | Mass-Weighted Average / Area-Weighted Average | **both, of the mass fraction of A on outlet** | Only the mass-weighted one checks against 1/3. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours of Mass fraction of A, Vectors with Overlays. | Colour by the species field, Glyph of U. | The branch stream hugs one wall of the main pipe after the junction. |
+| PP2 | Surface Integrals › Mass-Weighted Average and Area-Weighted Average on outlet. | `surfaceFieldValue` with and without weightField phi. | They differ; only the mass-weighted value can be checked with a mass balance of the inlets. |
+| PP3 | Surface Integrals › Standard Deviation and Area-Weighted Average (CoV = σ/mean); Uniformity Index is also offered. | Python on the outlet face values, or ParaView Descriptive Statistics. | CoV well above zero: laminar mixing over this length is incomplete. |
+| E1 | Histogram on outlet. | Histogram filter on the outlet patch. | Two humps if the streams have not mixed; one narrow peak if they have. |
+| E2 | File › Export › Solution Data (EnSight or CGNS). | `foamToVTK -latestTime`. | Files that open in ParaView or other tools without OpenFOAM. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

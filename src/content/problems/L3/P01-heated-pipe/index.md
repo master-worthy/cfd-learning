@@ -61,6 +61,20 @@ Choose any viscosity you like that keeps the flow laminar (for example Re = 100 
 2. The fully developed Nu_D for each case, and the distance at which it is reached.
 3. A 3-mesh study for the fully developed values, with the observed order.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Temperature and heat flux on the wall** (F33). Contours of static temperature over the pipe (mirrored about the axis), then plot the wall heat flux and the wall temperature along x.
+2. **PP2 · Bulk temperature by mass-weighted average** (F18, F35). Cut iso-surfaces at several x and report the mass-weighted (mixing-cup) average temperature on each. Why not the area-weighted average?
+3. **PP3 · Local Nusselt number as a custom field function** (F22, F35). Build Nu(x) = q″w D / (k (Tw − Tb(x))) and plot it along the wall.
+4. **PP4 · Energy balance** (F13, F33). Check that the heat entering through the wall equals the enthalpy rise of the fluid between inlet and outlet.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Contours with a fixed colour range** (F05). Show temperature with the same fixed range for the laminar and the turbulent case so that they can be compared side by side.
+- **E2 · Heat-flux report during the run** (F08). Add a report definition of the wall heat flux and plot it during the run.
+
 </div>
 <div class="q-aside">
 

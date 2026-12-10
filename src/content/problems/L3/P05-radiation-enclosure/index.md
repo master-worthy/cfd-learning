@@ -55,6 +55,19 @@ With black walls the answer follows from view factors alone, so it is exact. Tha
 2. The flux absorbed along the top wall, and its value at the middle.
 3. How these depend on the number of rays (angular discretisation) and on the mesh.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Radiation fields** (F38). Contours of incident radiation in the enclosure.
+2. **PP2 · Heat per wall** (F38, F13). Report the radiation heat transfer rate on each wall per metre of depth.
+3. **PP3 · Flux along the top wall** (F02). Plot the absorbed flux along the top wall and read its value at the middle.
+4. **PP4 · Ray-count study on one plot** (F04). Write the top-wall flux to a file for each angular discretisation and plot them together.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Wall temperature check** (F09). Report the facet minimum and maximum temperature on each wall.
+
 </div>
 <div class="q-aside">
 

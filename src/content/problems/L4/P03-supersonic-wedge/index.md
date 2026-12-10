@@ -57,6 +57,19 @@ The flow is 2D and inviscid. Make the domain tall enough that the shock leaves t
 3. A 3-mesh study for β and p₂/p₁.
 4. A pressure profile across the shock on a horizontal line, showing how many cells the shock is spread over.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Mach and pressure contours** (F44, F05). Contours of Mach number and of static pressure, with the shock clearly visible.
+2. **PP2 · Shock angle from a picture and from data** (F02). Measure β from contours, then from where the pressure jumps along two horizontal lines.
+3. **PP3 · Numerical schlieren** (F22). A density-gradient picture of the shock.
+4. **PP4 · Shock thickness** (F02, F04). Plot pressure on one horizontal line for each mesh and count the cells across the jump.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Ramp pressure from a report** (F09). Report the area-weighted average pressure on the ramp.
+
 </div>
 <div class="q-aside">
 

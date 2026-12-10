@@ -59,6 +59,18 @@ Track C: read `enclosure_40x40.msh` (zones **bottom**, **top**, **sides**).
 | Solution | Equations | **only Energy (and DO)** | Flow is not needed; turn it off. | check |
 | Reports | Surface Integrals › Radiation Heat Flux | **per zone; XY plot along top** | | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Radiation… › Incident Radiation. | Colour by G (incident radiation; the field name depends on the model, e.g. G for P1, also written by fvDOM). | Highest near the hot wall, falling towards the far corners. |
+| PP2 | Reports › Fluxes › **Radiation Heat Transfer Rate** (or Total Heat Transfer Rate), all walls. | `wallHeatFlux` (it includes the radiative part when radiation is on); integrated values per patch in `postProcessing/`. | Hot-wall loss equals the sum absorbed by the other walls. Values in the answer key. |
+| PP3 | XY Plot › Wall Fluxes… › Radiation Heat Flux on top, direction (1, 0). | Extract Block (top), Plot Data of wallHeatFlux against Points_X. | Symmetric about the middle, largest at the middle. Too few rays leave ripples ("ray effects"). |
+| PP4 | Write to File, then Load File for each. | Save the CSVs, one Python figure. | The ripples shrink as the number of rays grows. |
+| E1 | Surface Integrals › Facet Minimum/Maximum of Static Temperature. | ParaView Information tab ranges per patch. | Each wall at its set temperature: a quick check of the boundary conditions. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

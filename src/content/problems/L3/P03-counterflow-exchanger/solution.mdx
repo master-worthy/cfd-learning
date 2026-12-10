@@ -73,6 +73,19 @@ Track C: read `counterflow_N1_2400cells.msh`. It has three cell zones (**fluidA*
 | Methods › Energy | spatial discretisation | **Second Order Upwind** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
 | Reports | Surface Integrals, Line plot | **Area-weighted average of temperature on a line across each channel at x = 0.5 m; Total Heat Transfer Rate on the coupled wall** | U = q / ($T_{b,A}$ − $T_{b,B}$). | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Results › Graphics › Mesh, colour by zone; Boundary Conditions shows each interface wall and its shadow. | Multi-region case: ParaView reader › Mesh Regions lists each region; `checkMesh -allRegions`. | Three bands: fluid A, solid, fluid B. Each interface appears twice (wall and shadow), one per side. |
+| PP2 | Line/Rake across the three zones; XY Plot of Static Temperature (it runs through solid cells too). | Plot Over Line across all regions (load all regions in the reader). | A curved profile in each fluid and a straight line through the solid, with the same temperature on both sides of each interface. |
+| PP3 | Reports › Fluxes › Total Heat Transfer Rate on the interface walls; Mass-Weighted Average on iso-surfaces in each fluid. | `wallHeatFlux` per region; Slice + Integrate Variables for bulk T. | The heat on the two sides of the solid is equal and opposite. Use these numbers for U and θ in the answer key. |
+| PP4 | Mass-Weighted Average on each outlet; Total Heat Transfer Rate for the balance. | `surfaceFieldValue` on each outlet (weightField phi). | Compare ε with the ε-NTU formula as the deliverable asks. |
+| E1 | Contours › Surfaces: only the solid zone, Auto Range off. | Extract Block (solid region), Rescale. | A nearly linear gradient across the wall, changing slowly along the exchanger. |
+| E2 | Pathlines from each inlet, coloured by temperature. | Stream Tracer from each inlet patch, coloured by T. | Straight counter-flowing streams that cool (A) and warm (B) along their length. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

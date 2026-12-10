@@ -51,6 +51,16 @@ Track C: read `box_1mm_10x10.msh` (any small domain of still water). Solve nothi
 | Unsteady particle tracking | on/off | **on, particle time step 1e-6 s** | To see the acceleration; steady tracking gives the trajectory only. | check |
 | Results › Particle Tracks › Report | velocity vs time | **export the particle velocity** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_graphics_animation_task_page.html) |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Results › Graphics › **Particle Tracks**, Color by Particle Velocity Magnitude. | ParaView: load the lagrangian cloud (reader lists it), colour by U. | A straight vertical track that speeds up and then reaches a constant speed. |
+| PP2 | Particle Tracks › Report Type Step-by-Step, Report to File (or XY Plot of particle velocity against time). | Python on the cloud data at each time, or a `cloudFunctions` output. | The exponential approach to terminal velocity; the 63.2 % time equals the relaxation time. |
+| PP3 | Reports › Discrete Phase › Summary. | Solver log: cloud statistics per time step. | Number of particles tracked, escaped and incomplete: all accounted for. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

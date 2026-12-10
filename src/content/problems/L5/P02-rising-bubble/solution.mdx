@@ -61,6 +61,17 @@ Track C: read `bubble_box_80x160.msh` (zones **bottom**, **top**, **sides**).
 | Report Definitions | Volume integral of the bubble volume fraction, of y × fraction, of v × fraction | **every time step** | $y_{c}$ and $v_{c}$ are the ratios. | check |
 | Run Calculation | Time Step Size | **0.001 (80 × 160)** | Below the capillary limit. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Iso-Surface of the volume fraction at 0.5. | Contour on alpha at 0.5. | The bubble rises and flattens into a cap shape. |
+| PP2 | Report Definitions › Volume Report › Volume Integral of (bubble fraction × y) and of the bubble fraction; ratio as an expression; Report File. | `volFieldValue` with weightField on the bubble alpha (or Python on saved times). | Curves like the benchmark; values at t = 3 in the answer key. |
+| PP3 | Solution Animations. | Save Animation. | A smooth rise with no spurious break-up on a fine mesh. |
+| E1 | Vectors with the iso-surface overlaid. | Glyph plus Contour. | A wake vortex pair below the bubble. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

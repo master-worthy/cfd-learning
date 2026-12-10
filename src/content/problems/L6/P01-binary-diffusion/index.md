@@ -60,6 +60,18 @@ Treat A as a dilute passive species: it does not change the density or the veloc
 3. The mixing length: the distance at which the lower-wall value is within 0.01 of the fully mixed value 0.5.
 4. A 3-mesh study for the wall values.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Mass fraction contours** (F54). Contours of the mass fraction of A.
+2. **PP2 · Wall values along the channel** (F02, F54). Plot the mass fraction on the lower wall against x and read it at 5 and 10 m.
+3. **PP3 · Mixing length from exported data** (F04). Write the wall curve to file and find where it comes within 0.01 of 0.5.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Diffusive flux** (F13). Report the species flux through the inlet and outlet.
+
 </div>
 <div class="q-aside">
 

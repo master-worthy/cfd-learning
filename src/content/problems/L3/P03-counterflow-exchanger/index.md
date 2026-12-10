@@ -60,6 +60,20 @@ Treat it as 2D (per metre of depth).
 2. The temperature of the wall surface on the hot side, as the ratio θ = ($T_{wall,A}$ − $T_{b,B}$) / ($T_{b,A}$ − $T_{b,B}$), at the same place.
 3. The outlet temperatures and the effectiveness ε. Compare with the ε-NTU formula and explain the difference.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Zones and interfaces** (F12, F37). Display the mesh by zone, with the two fluids and the solid wall in different colours, and find the coupled interface walls.
+2. **PP2 · Temperature through the wall** (F37). Plot temperature along a line crossing fluid A, the solid and fluid B at mid-length.
+3. **PP3 · Heat through the wall and bulk temperatures** (F33, F35). Report the heat transfer rate through each interface wall and the mass-weighted temperatures at mid-length in each stream.
+4. **PP4 · Outlet temperatures and effectiveness** (F13). Report the mass-weighted outlet temperature of each stream and compute ε.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Contours in the solid only** (F05). Show temperature contours in the solid zone alone with its own colour range.
+- **E2 · Pathlines in both streams** (F34). Release pathlines from both inlets.
+
 </div>
 <div class="q-aside">
 

@@ -57,6 +57,20 @@ Results are compared in the paper's variables: front distance from the left wall
 3. T at which the front reaches Z = 3 and Z = 4, with the time origin chosen as in the experiment (see below).
 4. A 3-mesh study.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, in Fluent and in OpenFOAM, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Free surface snapshots** (F49, F45). Show the water volume fraction at several times.
+2. **PP2 · Interface as an iso-surface** (F18, F49). Draw only the free surface, as the 0.5 level of the volume fraction.
+3. **PP3 · Front position against time** (F50, F40). Track the surge front Z(T) during the run.
+4. **PP4 · Animation** (F43). Animate the collapse.
+
+**Extra practice (optional).** Not needed here, but these practise skills used in other problems.
+
+- **E1 · Courant number** (F05). Check the Courant number during the run.
+- **E2 · Water volume conservation** (F51). Report the water volume at several times.
+
 </div>
 <div class="q-aside">
 

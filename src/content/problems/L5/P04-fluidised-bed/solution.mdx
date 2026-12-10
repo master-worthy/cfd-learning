@@ -65,6 +65,17 @@ Track C: read `column_60cells.msh` (zones **inlet**, **outlet**, **walls**).
 | Run Calculation | Time Step Size | **0.001 s, 15 s** | | check |
 | Report Definitions | Area-Weighted Average Static Pressure on inlet and outlet; Volume fraction along the column | **every step / at 0.5 s intervals** | Pressure drop and bed height. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours › Phases… › Volume fraction (solid); XY Plot along a vertical line. | Colour by alpha.particles; Plot Over Line. | A uniform bed with a sharp top; the bed height is where the fraction drops. |
+| PP2 | Area-Weighted Average of Static Pressure on inlet and outlet. | `patchAverage` of p on both. | Minus the water head, it equals the bed weight per area (the answer key). |
+| PP3 | Report of a volume integral of the solid fraction over the column with Report File; height = volume / (area × solid fraction). | `volFieldValue` on alpha.particles each time. | A rise that levels off at the steady height. |
+| E1 | Vectors › Phases… for each phase. | Glyph of U.water and U.particles. | Water moves up through the bed; the solids hardly move once steady. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

@@ -60,6 +60,19 @@ Track C: read `cylinder_N2_16800cells.msh` (zones **inlet**, **outlet**, **walls
 | Report Definitions | Drag, Lift on cylinder | **every time step, written to file** | | check |
 | Run Calculation | Time Step Size | **0.001 s, 10 000 steps** | Check Co near the cylinder. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. Fluent labels here are normal Fluent practice, not yet checked against the public help: confirm them on your screen. For OpenFOAM, confirm function names with `postProcess -list` (ESI) or `foamPostProcess -list` (Foundation); where only one name is given it is the ESI one, and Foundation runs it as `foamPostProcess -solver <solver> -func <name>`. Skills met in Level 1 (lines, XY plots, reference overlays, export) are not explained again: see [L1-P01](../../l1-p01/solution/) to [L1-P04](../../l1-p04/solution/).
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Report Definitions › New › Force Report › Drag and Lift (coefficients), Report File and Report Plot on. Reference Values: U_mean, D, depth as in the problem. | `forceCoeffs` function object in controlDict (patches (cylinder), magUInf, lRef, Aref); output in `postProcessing/forceCoeffs*/`. | Lift grows from zero, oscillates and settles into a steady periodic signal; drag oscillates at twice the lift frequency. |
+| PP2 | Results › Plots › FFT: load the report file, pick the lift column, use only the periodic part. | Python: `numpy.fft.rfft` on the periodic part of the lift column (or count zero crossings). | One sharp lift peak; St = fD/U_mean as in the answer key. The drag peak is at twice the frequency. |
+| PP3 | Run Calculation › **Data Sampling for Time Statistics**; after the run, Contours › Unsteady Statistics… › Mean / RMS. | `fieldAverage` function object (fields (U p), mean on, prime2Mean on). ParaView: colour by UMean, UPrime2Mean. | A symmetric mean wake with a recirculation bubble behind the cylinder; the RMS peaks off the centreline where the vortices pass. |
+| PP4 | Solution › Calculation Activities › **Solution Animations**: Contours of Vorticity Magnitude, every few time steps; play back and save as video or picture series. | ESI `vorticity` function object written each output time; ParaView colour by vorticity Z, then File › Save Animation. | The von Kármán street: vortices of alternating sign shed from each side. |
+| E1 | Surface › Create › Point, then a Surface Report (Vertex Average of Y Velocity) with Report File. | `probes` function object with one location; output in `postProcessing/probes/`. | Same frequency as the lift: a cheap way to get St without forces. |
+| E2 | Contours › Velocity… › Q Criterion (if listed) or a custom function. | ESI `Q` function object; ParaView Gradient filter › Compute QCriterion. | Positive Q in the vortex cores, negative in the shear layers between them. |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
