@@ -1,0 +1,127 @@
+---
+title: "Drills · Fluent transient settings"
+description: Six drills on the transient formulation, time step size, iterations per time step, adaptive time stepping and time statistics in Fluent 2025 R2.
+order: 26
+topics: [drills, fluent, transient]
+related: [L4-P01, L4-P02, L5-P01]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Mesh used: the L4-P01 cylinder meshes ([L4-P01 problem page](../../../../practice/l4-p01/)). **help ✓** = label found on the linked Fluent 2025 R2 help page ([Run Calculation task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html), [Solution Methods task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) or [Performing time-dependent calculations](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_calc_time.html)); *check* = confirm on screen.
+
+## D-FL-TRAN-01 · Pick the time step from the physics
+
+*Practise · 4 min · pen and paper*
+
+**Why it matters.** A time step chosen as "small" has no meaning. Choose it from the period you want to resolve and from the Courant number.
+
+**Do.** L4-P01: D = 0.1 m, mean inflow 1 m/s, St ≈ 0.3, smallest cell near the cylinder about 0.002 m, local speed up to 1.5 m/s.
+
+**Predict.** How many time steps per shedding period do you get with Δt = 0.01 s, and what is the Courant number?
+
+<TryFirst title="Check your answer">
+
+- Period T = D / (St U) ≈ 0.1 / 0.3 ≈ 0.33 s: Δt = 0.01 s gives only about **33 steps per period**; aim for 100 or more for a clean lift signal, Δt ≈ 0.003 s.
+- Co = U Δt / Δx = 1.5 × 0.01 / 0.002 = **7.5**. Fluent's implicit solver runs at that, but accuracy suffers. With Δt = 0.003 s, Co ≈ 2.
+
+</TryFirst>
+
+## D-FL-TRAN-02 · Time Step Size, Number of Time Steps, Max Iterations/Time Step
+
+*Practise · 3 min*
+
+<MenuPath path="Solution > Run Calculation" />
+
+**Why it matters.** Three numbers set the run. Mixing up "iterations per step" and "number of steps" ends runs at a tenth of the simulated time you wanted.
+
+**Do.** Set the run to simulate 10 s with Δt = 0.005 s and up to 20 iterations per step.
+
+**Predict.** What goes in each box? How do you know 20 is enough?
+
+<TryFirst title="Check your answer">
+
+- **Time Step Size** 0.005, **Number of Time Steps** 2000, **Max Iterations/Time Step** 20. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html)
+- 20 is enough if the residuals drop to the criteria *before* 20 in each step. If every step uses all 20, either the step is too large or the criteria too tight: look at the residual plot within one step.
+
+</TryFirst>
+
+## D-FL-TRAN-03 · First Order Implicit or Second Order Implicit
+
+*Practise · 2 min · reading*
+
+<MenuPath path="Solution > Methods" />
+
+**Why it matters.** The **Transient Formulation** sets the time accuracy. First order damps oscillations, so vortex shedding comes out weaker.
+
+**Do.** Find the **Transient Formulation** list.
+
+**Predict.** Which choice for L4-P01, and which for a first rough start-up?
+
+<TryFirst title="Check your answer">
+
+- L4-P01: **Second Order Implicit** (or **Bounded Second Order Implicit**). Start-up: **First Order Implicit** is fine, then switch. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html)
+- With first order at the same Δt, the lift amplitude comes out lower. The same lesson as the OpenFOAM [Euler vs backward drill](../../openfoam/fvschemes/).
+
+</TryFirst>
+
+## D-FL-TRAN-04 · Adaptive time stepping
+
+*Practise · 3 min · reading*
+
+**Why it matters.** When the speed changes a lot (a dam break, a start-up), a fixed Δt is either wasteful early or unstable later.
+
+**Do.** Find the **Type** list under time stepping: **Fixed** and **Adaptive**.
+
+**Predict.** What does the adaptive method keep constant?
+
+<TryFirst title="Check your answer">
+
+- It adjusts Δt to hold a target **Courant Number**, within limits you set (minimum and maximum step, change factors). [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_solve_calc_time.html) for **Fixed**, **Adaptive**, **Courant Number**.
+- For VOF (L5-P01) the volume-fraction Courant number matters most. Report files then have uneven time spacing: plot against flow time, not time step.
+
+</TryFirst>
+
+## D-FL-TRAN-05 · Wash out the start before you average
+
+*Practise · 4 min · reading*
+
+**Why it matters.** The first periods of a shedding run still carry the start-up. Averaging them in biases the mean drag.
+
+**Do.** You have a lift report file from t = 0 to 30 s for L4-P01.
+
+**Predict.** How do you decide from which time to start averaging?
+
+<TryFirst title="Check your answer">
+
+- Plot lift against time: wait until the amplitude and period are constant (often 10–20 periods), then average over a whole number of periods. L4-P01 restarted the finest mesh from the medium-mesh field for this reason.
+- Then turn on **Data Sampling for Time Statistics** from that time to collect mean and RMS fields. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html)
+
+</TryFirst>
+
+## D-FL-TRAN-06 · Write files without filling the disk
+
+*Practise · 2 min · reading*
+
+<MenuPath path="Solution > Calculation Activities" />
+
+**Why it matters.** A 10 000-step run that saves data every step fills the disk; one that saves never leaves nothing to animate.
+
+**Do.** Find the autosave settings (**Autosave Every**) in Calculation Activities.
+
+**Predict.** For a 2000-step run you want 20 snapshots. What interval?
+
+<TryFirst title="Check your answer">
+
+- Every **100** time steps. Keep report files every step (they are small); save full data files sparsely. The autosave options can also keep only the most recent files. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_calculation_activities_task_page.html) for **Autosave Every**.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Choose Δt from the period and the Courant number.
+- [ ] Fill the three Run Calculation boxes for a target simulated time.
+- [ ] Pick the transient formulation for accuracy and for start-up.
+- [ ] Say what adaptive time stepping holds constant.
+- [ ] Decide when to start averaging and collect time statistics.
+- [ ] Set autosave for a set number of snapshots.

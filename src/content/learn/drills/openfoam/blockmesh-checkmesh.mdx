@@ -1,0 +1,138 @@
+---
+title: "Drills · OpenFOAM blockMesh and checkMesh"
+description: Seven drills on vertex order, grading, patches and merging in blockMesh, and on reading checkMesh output.
+order: 14
+topics: [drills, openfoam, meshing]
+related: [L1-P01, L1-P02, L1-P04]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+
+Cases used: L1-P01 **cavity_Re100** and L1-P02 **developing** ([P01 ESI](../../../../files/L1-P01/P01_openfoam_ESI.zip), [P02 ESI](../../../../files/L1-P02/P02_openfoam_ESI.zip)). `blockMeshDict` is the same in both forks. Work on a copy and run `blockMesh` then `checkMesh` after each change.
+
+## D-OF-BLOCK-01 · Vertex order and the right-hand rule
+
+*Practise · 4 min*
+
+**Why it matters.** A `hex` lists its 8 vertices in a fixed order: the bottom face anticlockwise seen from above, then the top face in the same order. Get it wrong and blockMesh stops or makes inside-out cells.
+
+**Do.** In the cavity `blockMeshDict`, swap vertices 1 and 3 in the `hex (...)` line. Run `blockMesh`.
+
+**Predict.** What does blockMesh report?
+
+<TryFirst title="Check your answer">
+
+- It stops with a message about an inside-out block or a negative volume. The order must follow the local axes x₁ (0→1), x₂ (1→2) and x₃ (0→4), right-handed.
+- Quick self-check: write the vertex numbers on a sketch of the block before typing the line.
+
+</TryFirst>
+
+## D-OF-BLOCK-02 · simpleGrading: what the number means
+
+*Practise · 4 min · developing channel*
+
+**Why it matters.** The grading number is the ratio of the **last** cell to the **first** cell along that direction, not the growth rate between neighbours. Misreading it makes the first cell much bigger or smaller than intended.
+
+**Do.** Change the channel block to 20 cells in y with `simpleGrading (1 4 1)`. Run blockMesh and look at the mesh (paraFoam, or `foamToVTK`).
+
+**Predict.** Is the first cell at the bottom wall larger or smaller than the last cell at the top wall, and by how much?
+
+<TryFirst title="Check your answer">
+
+- Smaller by a factor 4: grading > 1 means cells grow along the axis. The neighbour-to-neighbour ratio is 4<sup>1/19</sup> ≈ 1.076.
+- To refine at *both* walls use multi-grading: `simpleGrading (1 ((0.5 0.5 4) (0.5 0.5 0.25)) 1)`: half the height, half the cells, grow 4 times; then the other half, shrink 4 times.
+
+</TryFirst>
+
+## D-OF-BLOCK-03 · First-cell height from a grading
+
+*Practise · 4 min · pen and paper*
+
+**Why it matters.** For a wall-resolved turbulence mesh you start from the first-cell height and need the grading that gives it.
+
+**Do.** A 0.5 m high block with 40 cells should have a first cell of 0.5 mm at the wall.
+
+**Predict.** Roughly what grading (last/first) and growth ratio?
+
+<TryFirst title="Check your answer">
+
+- With growth ratio r: total height = h₁ (r<sup>N</sup> − 1)/(r − 1). Solving 0.5 = 0.0005 (r<sup>40</sup> − 1)/(r − 1) gives r ≈ 1.13, so the grading is r<sup>39</sup> ≈ 120.
+- Growth ratios above about 1.2 harm accuracy. If you need more, add cells.
+
+</TryFirst>
+
+## D-OF-BLOCK-04 · Name and type the patches
+
+*Practise · 3 min · cavity*
+
+**Why it matters.** Patch names in `blockMeshDict` must match the names in every `0/` file, and the patch type sets what the field may do there.
+
+**Do.** Rename `movingWall` (or `lid`) to `top` in `blockMeshDict` only. Run blockMesh and the solver.
+
+**Predict.** Which command fails, and what does it say?
+
+<TryFirst title="Check your answer">
+
+- blockMesh runs. The solver stops reading `0/U` (or `0/p`) because the file has no entry for patch `top`; the message names the missing patch.
+- Faces you forget to put in any patch go into `defaultPatch` (of type `empty` unless you set `defaultPatch`): blockMesh warns about it. Read that warning, it often means a missing face.
+
+</TryFirst>
+
+## D-OF-CHECK-01 · Read checkMesh in 30 seconds
+
+*Practise · 3 min · any case*
+
+**Why it matters.** checkMesh prints a lot. Four lines decide whether you can run.
+
+**Do.** Run `checkMesh` on the cavity and find: cell count, the max non-orthogonality, the max skewness, and the final line.
+
+**Predict.** What are the values for the uniform cavity?
+
+<TryFirst title="Check your answer">
+
+- Cells: 32 × 32 = 1024 (or your block size); max non-orthogonality 0; max skewness near 0; final line "Mesh OK."
+- Lines starting with `***` are failed checks; they say how many faces fail and can write them to a set (`checkMesh -writeSets vtk` in ESI) for viewing.
+
+</TryFirst>
+
+## D-OF-CHECK-02 · A failed check is not always fatal
+
+*Practise · 3 min · reading*
+
+**Why it matters.** Some checks fail on perfectly usable meshes (high aspect ratio on a wall-resolved mesh). Others will break the solver.
+
+**Do.** Sort these by risk: (a) `***High aspect ratio cells`; (b) `***Number of non-orthogonality errors` above 70°; (c) `***Zero or negative cell volume`; (d) `***Error in face pyramids`.
+
+**Predict.** Which two must be fixed before running?
+
+<TryFirst title="Check your answer">
+
+- Must fix: (c) negative volumes and (d) face-pyramid errors (inverted or badly twisted cells).
+- Manage: (b) high non-orthogonality: use `limited` schemes and correctors ([D-OF-SCH-05](../fvschemes/)). Usually fine: (a) high aspect ratio in thin wall layers, which is what a boundary-layer mesh looks like.
+
+</TryFirst>
+
+## D-OF-CHECK-03 · Convert and check a Fluent mesh
+
+*Practise · 4 min · L1-P01 Fluent mesh*
+
+**Why it matters.** The site's Fluent meshes are checked by converting them to OpenFOAM. You can do the same to compare a Fluent mesh with the blockMesh one.
+
+**Do.** In an empty case with a `system/controlDict`, run `fluentMeshToFoam cavity_32x32.msh`, then `checkMesh`.
+
+**Predict.** Which patch types do you need to check before a 2D run?
+
+<TryFirst title="Check your answer">
+
+- A 2D Fluent mesh is extruded to one cell thick. Open `constant/polyMesh/boundary` and check that the new front-and-back patch has type `empty`; if not, change it (edit the file or use `foamDictionary`). Then the walls: Fluent zone types come across as `wall` or `patch`, so check each one matches what your `0/` files expect.
+- Cell count and boundary zone names should match the Fluent mesh exactly.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Write a hex vertex list in the right order.
+- [ ] Read a grading number and set multi-grading for two walls.
+- [ ] Compute the grading for a target first-cell height.
+- [ ] Match patch names between the mesh and the fields.
+- [ ] Read checkMesh and say which failures block a run.
+- [ ] Convert a Fluent mesh and set it up as 2D.

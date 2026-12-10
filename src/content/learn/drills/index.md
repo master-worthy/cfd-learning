@@ -28,13 +28,16 @@ Fluent rows use the site's convention: **help ✓** means the label was found on
 | [fvSchemes](openfoam/fvschemes/) | OpenFOAM | 8 | Level 1 |
 | [fvSolution: solvers and algorithms](openfoam/fvsolution/) | OpenFOAM | 7 | Level 1 |
 | [controlDict and function objects](openfoam/controldict/) | OpenFOAM | 7 | Level 1, again before Level 4 |
+| [blockMesh and checkMesh](openfoam/blockmesh-checkmesh/) | OpenFOAM | 7 | Level 1 |
 | [Inlets and outlets](fluent/inlets-outlets/) | Fluent | 9 | Level 1 |
 | [Walls](fluent/walls/) | Fluent | 7 | Level 1 |
 | [General, models and operating conditions](fluent/general/) | Fluent | 6 | Level 1 |
 | [Solution methods and controls](fluent/methods-controls/) | Fluent | 7 | Level 1 |
 | [Initialisation, residuals and reports](fluent/init-convergence/) | Fluent | 7 | Level 1 |
+| [Turbulence model and boundary inputs](fluent/turbulence-inputs/) | Fluent | 7 | Level 2 |
+| [Transient settings](fluent/transient/) | Fluent | 6 | Level 4 |
 
-More sets are on the way: meshing and mesh checks, turbulence inputs at boundaries, transient settings, materials, blockMesh, checkMesh, running and restarting, and the ESI vs Foundation differences.
+More sets are planned: materials, Fluent meshing actions, running and restarting OpenFOAM, and the ESI vs Foundation differences.
 
 ## Using the drills to raise your confidence
 

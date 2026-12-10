@@ -1,0 +1,145 @@
+---
+title: "Drills · Fluent turbulence model and boundary inputs"
+description: Seven drills on choosing the turbulence model and wall treatment, and on the turbulence quantities every inlet and outlet asks for, in Fluent 2025 R2.
+order: 25
+topics: [drills, fluent, turbulence, y-plus]
+related: [L2-P02]
+---
+import TryFirst from '../../../../components/TryFirst.astro';
+import MenuPath from '../../../../components/MenuPath.astro';
+
+Mesh used: the L2-P02 half-channel meshes ([L2-P02 problem page](../../../../practice/l2-p02/)), or any channel mesh with a turbulence model switched on. **help ✓** = label found on the linked Fluent 2025 R2 help page ([Models task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) or [Boundary Conditions task page](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html)); *check* = confirm on screen.
+
+## D-FL-TURB-01 · Estimate y⁺ before you mesh
+
+*Practise · 5 min · pen and paper*
+
+**Why it matters.** The wall treatment and the first-cell height go together. Choosing one without the other is the most common turbulence mistake.
+
+**Do.** Water flows over a flat plate at U = 2 m/s, ν = 1 × 10⁻⁶ m²/s, x = 1 m. Use Cf ≈ 0.0592 Re<sub>x</sub><sup>−0.2</sup> (flat-plate power law, an estimate only).
+
+**Predict.** What first-cell centre height gives y⁺ ≈ 1? And y⁺ ≈ 50?
+
+<TryFirst title="Check your answer">
+
+- Re<sub>x</sub> = 2 × 10⁶; Cf ≈ 0.0592 × (2 × 10⁶)<sup>−0.2</sup> ≈ 0.0029; u<sub>τ</sub> = U √(Cf/2) ≈ 2 × 0.038 ≈ 0.076 m/s.
+- y = y⁺ ν / u<sub>τ</sub>: y⁺ = 1 → **≈ 13 µm**; y⁺ = 50 → **≈ 0.66 mm**. The first is a wall-resolved mesh, the second a wall-function mesh.
+- This is an estimate: check the real y⁺ on the converged solution (post-processing skill F27).
+
+</TryFirst>
+
+## D-FL-TURB-02 · k-ε or k-ω SST
+
+*Practise · 2 min · reading*
+
+<MenuPath path="Setup > Models > Viscous" />
+
+**Why it matters.** The model list is long; for most engineering flows the choice is between two families and depends on the near-wall mesh.
+
+**Do.** For each case pick a model: (a) L2-P02 channel on a mesh with y⁺ ≈ 1; (b) a large room ventilation case meshed with y⁺ ≈ 50; (c) a separated flow behind a step.
+
+**Predict.** Which one is a poor fit for wall functions?
+
+<TryFirst title="Check your answer">
+
+- (a) **SST** k-ω, wall-resolved. (b) **Realizable** k-ε with wall functions. (c) **SST**: it handles adverse pressure gradients and separation better than standard k-ε. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) for **SST**, **Realizable**.
+- k-ω models are built to integrate to the wall; SST blends to wall functions automatically on coarse meshes, but it is meant for y⁺ near 1. L2-P02 measured both routes: SST within 1 % of DNS u<sub>τ</sub>, k-ε with wall functions 4–5 % low.
+
+</TryFirst>
+
+## D-FL-TURB-03 · Near-wall treatment for k-ε
+
+*Practise · 2 min · reading*
+
+**Why it matters.** With k-ε the **Near-Wall Treatment** choice decides what y⁺ your mesh needs.
+
+**Do.** Pick **Realizable** k-ε and look at the near-wall list.
+
+**Predict.** Which choice works on any first-cell height, and which needs y⁺ ≈ 1?
+
+<TryFirst title="Check your answer">
+
+- **Standard Wall Functions** need the first cell in the log layer (y⁺ roughly 30–300). **Scalable Wall Functions** stay usable when the mesh is refined below that (they limit y⁺ from below). **Enhanced Wall Treatment** is meant for y⁺ ≈ 1 and blends when coarser. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html)
+- Standard wall functions on a y⁺ = 1 mesh put the first cell inside the viscous sublayer, where the log law is wrong: refining the mesh then makes the answer worse.
+
+</TryFirst>
+
+## D-FL-TURB-04 · Intensity and Viscosity Ratio or Intensity and Hydraulic Diameter
+
+*Practise · 3 min*
+
+<MenuPath path="Setup > Boundary Conditions > inlet > Turbulence" />
+
+**Why it matters.** Every inlet asks for two turbulence quantities. You rarely know k and ε; you choose a **Specification Method** that turns what you do know into them.
+
+**Do.** Look at the **Specification Method** list on an inlet with a turbulence model on.
+
+**Predict.** For a pipe inlet of 50 mm diameter fed by a long upstream pipe, which method, and which values?
+
+<TryFirst title="Check your answer">
+
+- **Intensity and Hydraulic Diameter**: **Turbulent Intensity** around 5 % for developed pipe flow (an estimate; it falls slowly with Re), **Hydraulic Diameter** = 0.05 m. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Specification Method**, **Intensity and Hydraulic Diameter**, **Intensity and Viscosity Ratio**, **Turbulent Intensity**, **Hydraulic Diameter**, **Turbulent Viscosity Ratio**.
+- **Intensity and Viscosity Ratio** suits external flows with a clean free stream: low intensity (well below 1 %) and viscosity ratio 1–10.
+- [Determining turbulence parameters](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_turb_setup_init.html) gives the estimates the help recommends.
+
+</TryFirst>
+
+## D-FL-TURB-05 · Backflow turbulence at the outlet
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Outlets have their own turbulence inputs for backflow. Left at large defaults they can inject turbulence into a recirculation that crosses the outlet.
+
+**Do.** Open the pressure-outlet Turbulence tab.
+
+**Predict.** What values would you give for an outlet into a quiet room?
+
+<TryFirst title="Check your answer">
+
+- **Backflow Turbulent Intensity** low (a few per cent) and **Backflow Turbulent Viscosity Ratio** around 1–10, matching the quiet surroundings. [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) for **Backflow Turbulent Intensity**.
+- They only act on faces with inflow, so in a well-placed outlet they do nothing. That is the point of checking for reversed-flow faces.
+
+</TryFirst>
+
+## D-FL-TURB-06 · Free-stream decay of turbulence
+
+*Practise · 3 min · reading*
+
+**Why it matters.** In a long empty upstream region, two-equation models make inlet turbulence decay before it reaches the body. The intensity you set at the inlet is not what the body sees.
+
+**Do.** Imagine an airfoil 20 chords downstream of the inlet with 1 % inlet intensity and viscosity ratio 1.
+
+**Predict.** Would the intensity at the airfoil be higher, lower or the same?
+
+<TryFirst title="Check your answer">
+
+- Lower: with nothing producing turbulence in the free stream, k decays with distance. A larger viscosity ratio slows the decay. Plot intensity along the stagnation line to see what actually arrives.
+- External-aero problems such as L2-P04 (planned) need this check.
+
+</TryFirst>
+
+## D-FL-TURB-07 · Curvature Correction and Production Limiter
+
+*Practise · 2 min · reading*
+
+**Why it matters.** Two check boxes under the model that change results on swirling and stagnating flows.
+
+**Do.** Find **Curvature Correction** and **Production Limiter** in the Viscous Model dialog with SST on.
+
+**Predict.** Which one targets the overprediction of k at a stagnation point?
+
+<TryFirst title="Check your answer">
+
+- **Production Limiter**: it caps the production of k where strain is large, such as the stagnation point of an impinging jet. **Curvature Correction** sensitises the model to streamline curvature and rotation (swirl, curved ducts). [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html)
+- Note which you used: both change the answer, so state them in a results submission.
+
+</TryFirst>
+
+## Self-test
+
+- [ ] Estimate the first-cell height for y⁺ = 1 and y⁺ = 50.
+- [ ] Pick SST or k-ε from the mesh and the flow.
+- [ ] Match each near-wall treatment to the y⁺ it needs.
+- [ ] Choose an inlet specification method and values.
+- [ ] Set outlet backflow turbulence.
+- [ ] Say what free-stream decay does and how to check it.
