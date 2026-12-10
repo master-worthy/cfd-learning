@@ -170,3 +170,95 @@ document.addEventListener('keydown', (e) => {
     if (input) { e.preventDefault(); document.querySelector('.topbar')?.classList.add('open'); input.focus(); }
   }
 });
+
+// ---------- Problem workspace ----------
+const main = document.querySelector<HTMLElement>('.course-main');
+const typing = (e: Event) => { const t = e.target as HTMLElement; return !!t.closest('input, textarea, select, [contenteditable]'); };
+
+// Step headings (F1 · ..., O3 · ...) get a step badge
+const stepHeads: HTMLElement[] = [];
+main?.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((h) => {
+  const tn = Array.from(h.childNodes).find((n) => n.nodeType === 3 && n.textContent?.trim());
+  const m = tn?.textContent?.match(/^\s*([FO]\d{1,2})\s*·\s*/);
+  if (!tn || !m) return;
+  tn.textContent = tn.textContent!.slice(m[0].length);
+  const b = document.createElement('span');
+  b.className = `step-badge ${m[1][0] === 'F' ? 'sb-f' : 'sb-o'}`;
+  b.textContent = m[1];
+  h.prepend(b);
+  h.classList.add('step-head');
+  stepHeads.push(h);
+});
+
+// Step strip: tooltips with the step title, chips already passed are filled
+const chips = Array.from(document.querySelectorAll<HTMLAnchorElement>('.stepstrip a[href^="#"]'));
+chips.forEach((a) => { const t = document.getElementById(decodeURIComponent(a.hash.slice(1))); if (t) a.title = t.textContent?.trim() || ''; });
+if (chips.length) {
+  const mark = () => chips.forEach((a) => { const t = document.getElementById(decodeURIComponent(a.hash.slice(1))); a.classList.toggle('passed', !!t && t.getBoundingClientRect().top < 120); });
+  window.addEventListener('scroll', mark, { passive: true }); mark();
+}
+
+// Focus mode: hide both sidebars and widen the reading column (remembered, key F)
+if (main && document.querySelector('.course')) {
+  const KEY = 'cfdl-focus';
+  const setFocus = (on: boolean) => { document.documentElement.classList.toggle('focus', on); try { localStorage.setItem(KEY, on ? '1' : ''); } catch {} fb.setAttribute('aria-pressed', String(on)); fb.querySelector('span')!.textContent = on ? 'Exit focus' : 'Focus'; };
+  const fb = document.createElement('button');
+  fb.type = 'button'; fb.className = 'focus-btn no-print'; fb.title = 'Focus mode (F)';
+  fb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Focus</span>';
+  fb.addEventListener('click', () => setFocus(!document.documentElement.classList.contains('focus')));
+  const tabs = main.querySelector('.tabs');
+  if (tabs) { const row = document.createElement('div'); row.className = 'tabs-row'; tabs.before(row); row.append(tabs, fb); } else main.prepend(fb);
+  let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch {}
+  setFocus(saved);
+  document.addEventListener('keydown', (e) => { if (!typing(e) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') setFocus(!document.documentElement.classList.contains('focus')); });
+}
+
+// [ and ] jump between steps
+if (stepHeads.length) {
+  document.addEventListener('keydown', (e) => {
+    if (typing(e) || (e.key !== '[' && e.key !== ']')) return;
+    const tops = stepHeads.map((h) => h.getBoundingClientRect().top);
+    const i = e.key === ']' ? tops.findIndex((t) => t > 130) : tops.map((t) => t < -10).lastIndexOf(true);
+    if (i >= 0) { e.preventDefault(); stepHeads[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+}
+
+// Deliverables become a checklist saved in this browser
+const dh = document.getElementById('deliverables');
+const dl = dh?.nextElementSibling;
+if (dl && (dl.tagName === 'OL' || dl.tagName === 'UL')) {
+  const KEY = 'cfdl-deliv:' + location.pathname;
+  let st: Record<string, boolean> = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  dl.classList.add('checklist');
+  const items = Array.from(dl.children) as HTMLElement[];
+  const count = document.createElement('span'); count.className = 'deliv-count';
+  dh!.append(count);
+  const upd = () => { const n = items.filter((_, i) => st[i]).length; count.textContent = `${n}/${items.length}`; count.classList.toggle('all', n === items.length); };
+  items.forEach((li, i) => {
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!st[i]; cb.setAttribute('aria-label', 'Done');
+    li.classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => { st[i] = cb.checked; li.classList.toggle('done', cb.checked); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} upd(); });
+    li.prepend(cb);
+  });
+  upd();
+}
+
+// Figure lightbox
+const lb = document.createElement('div');
+lb.className = 'lightbox'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Figure');
+lb.innerHTML = '<button type="button" class="lb-close" aria-label="Close">×</button><img alt="" /><p class="lb-cap"></p>';
+document.body.append(lb);
+const lbImg = lb.querySelector('img')!, lbCap = lb.querySelector<HTMLElement>('.lb-cap')!;
+const closeLb = () => { lb.hidden = true; document.documentElement.classList.remove('lb-open'); };
+lb.addEventListener('click', (e) => { if (e.target !== lbImg) closeLb(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+main?.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+  if (img.closest('a')) return;
+  img.classList.add('zoomable');
+  img.addEventListener('click', () => {
+    lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
+    lbCap.textContent = img.closest('figure')?.querySelector('figcaption')?.textContent || img.alt || '';
+    lb.hidden = false; document.documentElement.classList.add('lb-open');
+    lb.querySelector<HTMLButtonElement>('.lb-close')!.focus();
+  });
+});
