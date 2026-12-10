@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCatalogue, getProblems, trackInfo } from '../lib/problems';
 import { getCollection } from 'astro:content';
 import { url, problemUrl } from '../lib/url';
+import FlowHero from '../components/FlowHero.astro';
 
 const levels = await getCatalogue();
 const built = await getProblems();
@@ -23,106 +24,141 @@ const hero = Object.values(figs)[0];
 const live = built.length;
 const nLevels = levels.filter((l) => l.key !== 'CERT').length;
 const nCert = levels.find((l) => l.key === 'CERT')?.problems.length ?? 0;
+const refs = Array.from(new Set(levels.flatMap((l) => l.problems.filter((p) => p.entry).flatMap((p) => p.ref.split(/;\s*/))))).filter((r) => !/^(Exact|Analytical|Mass balance|Benchmark)/i.test(r));
+const lvColour = ['#1f5fa8', '#7c4dff', '#e5484d', '#f47230', '#12a594', '#3e9b4f', '#d4a72c', '#8e4ec6'];
 const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.map((p) => p.id)).join(',');
 ---
-<BaseLayout title="CFD Learning" section="home">
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">Fluent 2025 R2 · OpenFOAM ESI and Foundation</span>
-        <h1>Practise CFD on problems with real answer keys</h1>
-        <p>Well-posed problems, ready geometry and meshes, answer keys from published benchmarks or exact solutions, and step-by-step solutions that explain the reason behind every setting.</p>
-        <p class="hero-note">I built this for my own practice. It's public because it might help you too. Take it slow, one problem at a time.</p>
-        <div class="hero-cta">
-          <a class="btn btn-hero" href={problemUrl('L1-P01')}>Start with L1-P01</a>
-          <a class="btn btn-hero-ghost" href={url('/practice/')}>Browse all problems</a>
-        </div>
-        <dl class="hero-stats">
-          <div><dt>{live}</dt><dd>problems live</dd></div>
-          <div><dt>{nLevels}</dt><dd>levels</dd></div>
-          <div><dt>{nCert}</dt><dd>certification problems</dd></div>
-        </dl>
+<BaseLayout title="CFD Learning" section="home" variant="home">
+  <section class="xhero">
+    <FlowHero />
+    <div class="xhero-shade" aria-hidden="true"></div>
+    <div class="wrap xhero-in">
+      <span class="pill"><span class="pill-dot"></span>Fluent 2025 R2 · OpenFOAM ESI and Foundation</span>
+      <h1>Practise CFD against <span class="grad">real answer keys.</span></h1>
+      <p class="lede">Well-posed problems, ready meshes, answer keys from published benchmarks or exact solutions, and solutions that explain the reason behind every setting.</p>
+      <div class="hero-cta">
+        <a class="btn btn-glow" href={problemUrl('L1-P01')}>Start with L1-P01 <span aria-hidden="true">→</span></a>
+        <a class="btn btn-glass" href={url('/practice/')}>Browse all problems</a>
       </div>
-      {hero && <figure class="hero-fig"><img src={hero.src} width={hero.width} height={hero.height} alt="Streamlines of the lid-driven cavity at Re = 100 and 1000 from the OpenFOAM run." /><figcaption>L1-P01 lid-driven cavity, streamlines from the OpenFOAM run</figcaption></figure>}
+      <dl class="xstats">
+        <div><dt>{live}</dt><dd>problems live</dd></div>
+        <div><dt>{nLevels}</dt><dd>levels</dd></div>
+        <div><dt>2</dt><dd>solvers per problem</dd></div>
+        <div><dt>0</dt><dd>invented reference values</dd></div>
+      </dl>
     </div>
+    <p class="xhero-cap">Background, live: tracer particles in the exact potential flow past a cylinder, coloured by speed.</p>
   </section>
-  <div class="wrap">
-    <div class="home-grid">
-      <main id="content" style="display:flex;flex-direction:column;gap:30px;min-width:0" data-pagefind-body>
-        <section class="card">
-          <h2>What you'll be able to do</h2>
-          <ul class="learn-list">
-            {learn.map((x) => <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--navy)"><path d="m5 12 5 5 9-10" /></svg><span>{x}</span></li>)}
-          </ul>
-        </section>
 
-        <section>
-          <h2 style="margin-top:0">How to practise</h2>
-          <div class="grid-auto">
-            {Object.entries(trackInfo).map(([k, t]) => <div class="card"><b style="color:var(--navy)">{t.name}</b><p style="margin:.3rem 0 0;font-size:14px;color:var(--ink-2)">From {t.from}: {t.practises}.</p></div>)}
+  <section class="marquee" aria-label="Reference sources used by the answer keys">
+    <span class="marquee-label">Answer keys from</span>
+    <div class="marquee-track"><div class="marquee-row">{[...refs, ...refs].map((r, i) => <span aria-hidden={i >= refs.length ? 'true' : undefined}>{r}</span>)}</div></div>
+  </section>
+
+  <main id="content" data-pagefind-body>
+    <section class="wrap sec">
+      <div class="sec-head reveal">
+        <span class="kicker">Why it works</span>
+        <h2>Built like a lab notebook, not a slideshow</h2>
+        <p>Every number on the site comes from a run you can repeat or a source you can open.</p>
+      </div>
+      <div class="bento">
+        <article class="tile tile-xl reveal">
+          <span class="tile-k">Published answer keys</span>
+          <h3>Checked to the digit</h3>
+          <p>L1-P01 primary vortex, Re = 1000, three meshes and Richardson extrapolation:</p>
+          <div class="readout">
+            <div><small>This site, extrapolated</small><b class="mono">ψ<sub>min</sub> = −0.118940</b></div>
+            <div><small>Botella &amp; Peyret 1998</small><b class="mono">ψ<sub>min</sub> = −0.1189366</b></div>
           </div>
-          <p class="muted" style="font-size:14px">Do a full run (A or C) at least once for every new kind of physics, and use Track S for quick repetition. <a href={url('/start/tracks/')}>More on tracks</a>.</p>
-        </section>
+          <a class="tile-link" href={problemUrl('L1-P01', 'answer-key')}>Open the answer key →</a>
+        </article>
+        <article class="tile reveal">
+          <span class="tile-k">Two solvers</span>
+          <h3>Fluent and OpenFOAM, side by side</h3>
+          <div class="solver-pair"><span class="sp sp-f">Fluent 2025 R2</span><span class="sp sp-o">OpenFOAM ESI</span><span class="sp sp-o">Foundation</span></div>
+        </article>
+        <article class="tile reveal">
+          <span class="tile-k">Mesh studies</span>
+          <h3>Observed order <span class="mono big">1.99</span></h3>
+          <p>L1-P02 Poiseuille, three meshes, GCI by Celik et al. 2008.</p>
+        </article>
+        <article class="tile reveal">
+          <span class="tile-k">Reasoned settings</span>
+          <h3>Every pick has a why</h3>
+          <div class="mini-table" aria-hidden="true">
+            <div><span>Lid</span><span>Moving wall</span><em>tangential, no flux</em></div>
+            <div><span>Sides</span><span>No slip</span><em>solid wall</em></div>
+            <div><span>Front/back</span><span class="mono">empty</span><em>makes it 2D</em></div>
+          </div>
+        </article>
+        <article class="tile reveal" data-progress-of={allIds}>
+          <span class="tile-k">Your progress</span>
+          <h3><span data-progress-label>0 of {total}</span> problems done</h3>
+          <span class="meter meter-lg"><span></span></span>
+          <p>Saved in this browser only. <a href={url('/progress/')}>Export or import it</a>.</p>
+        </article>
+      </div>
+    </section>
 
-        <section>
-          <h2 style="margin-top:0">Level map</h2>
-          <div class="level-map">
-            {levels.map((l) => (
-              <a class="level-card" href={url(`/practice/level/${l.key.toLowerCase()}/`)} style="text-decoration:none;color:inherit" data-progress-of={l.problems.map((p) => p.id).join(',')}>
-                <b>{l.key === 'CERT' ? 'Certification' : `Level ${l.key}`}</b>
-                <span>{l.short}</span>
-                <span class="muted">{l.problems.filter((p) => p.entry).length} of {l.problems.length} live</span>
-                <span class="muted" style="font-size:12.5px">{l.physics}</span>
-                <span class="muted" style="font-size:12.5px">Done: <span data-progress-label>0 of {l.problems.length}</span></span>
+    <section class="wrap sec">
+      <div class="sec-head reveal">
+        <span class="kicker">The route</span>
+        <h2>{nLevels} levels, one workflow</h2>
+        <p>Start with a closed box and a moving lid. Finish with turbulence, shocks, free surfaces and moving meshes.</p>
+      </div>
+      <ol class="route">
+        {levels.map((l, i) => (
+          <li class="reveal" style={`--lv:${lvColour[i % lvColour.length]}`}>
+            <a class="stop" href={url(`/practice/level/${l.key.toLowerCase()}/`)} data-progress-of={l.problems.map((p) => p.id).join(',')}>
+              <span class="stop-n">{l.key === 'CERT' ? '★' : l.key}</span>
+              <span class="stop-body">
+                <b>{l.short}</b>
+                <small>{l.physics}</small>
+                <span class="stop-meta"><span>{l.problems.filter((p) => p.entry).length}/{l.problems.length} live</span><span>done <span data-progress-label>0 of {l.problems.length}</span></span></span>
                 <span class="meter"><span></span></span>
-              </a>
-            ))}
-          </div>
-        </section>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-        <section>
-          <h2 style="margin-top:0">Course content</h2>
-          <div class="accordion">
-            {levels.map((l, i) => (
-              <details open={i === 0}>
-                <summary>{l.name}<span class="n">{l.problems.length} problems</span></summary>
-                {l.problems.map((p) => p.entry
-                  ? <a class="acc-row" href={problemUrl(p.id)}><span class="id">{p.id}</span><span class="t">{p.title}</span><span class="r">{p.ref}</span></a>
-                  : <span class="acc-row planned"><span class="id">{p.id}</span><span class="t">{p.title}</span><span class="r">{p.ref}</span></span>)}
-              </details>
-            ))}
-          </div>
-        </section>
+    <section class="wrap sec">
+      <div class="sec-head reveal">
+        <span class="kicker">How to practise</span>
+        <h2>Pick a track for each problem</h2>
+      </div>
+      <div class="tracks">
+        {Object.entries(trackInfo).map(([k, t]) => (
+          <div class="track reveal"><span class="track-l">{k}</span><b>{t.name.split(' · ')[1]}</b><p>From {t.from}: {t.practises}.</p></div>
+        ))}
+      </div>
+      <p class="muted reveal" style="font-size:14px;margin-top:14px">Do a full run (A or C) at least once for every new kind of physics, and use Track S for quick repetition. <a href={url('/start/tracks/')}>More on tracks</a>.</p>
+    </section>
 
-        <section>
-          <h2 style="margin-top:0">How answers are checked</h2>
-          <div class="strip">
-            <div><b>Published benchmark</b><br />Answer keys come from papers or recognised databases that were opened and cited with the table number.</div>
-            <div><b>Script-verified setup</b><br />Fluent and OpenFOAM setups are re-run from scripts; the badges say what has been run and how.</div>
-            <div><b>Practitioner results</b><br />Real practice runs, including mine, are published on each problem with their deviations.</div>
+    <section class="wrap sec">
+      <div class="cta-band reveal">
+        <div>
+          <span class="kicker kicker-light">Where to begin</span>
+          <h2>L1-P01: the lid-driven cavity</h2>
+          <p>The whole workflow on the friendliest flow there is: a moving lid, a closed box, two Reynolds numbers.</p>
+          <div class="hero-cta">
+            <a class="btn btn-glow" href={problemUrl('L1-P01')}>Start P01 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-glass" href={url('/methods/case-sheet/')}>Print the case sheet</a>
           </div>
-          <p class="muted" style="font-size:14px"><a href={url('/start/badges/')}>What the badges mean</a></p>
-        </section>
+        </div>
+        {hero && <figure class="cta-fig"><img src={hero.src} width={hero.width} height={hero.height} alt="Streamlines of the lid-driven cavity at Re = 100 and 1000 from the OpenFOAM run." /></figure>}
+      </div>
+    </section>
 
-        <section>
-          <h2 style="margin-top:0">Latest</h2>
-          <ul>
-            {latest.map((p) => <li><a href={problemUrl(p.data.id)}>{p.data.id} · {p.data.title}</a></li>)}
-            {results.map((r) => <li>Result on {r.data.problem}: {r.data.contributor}, {r.data.software}</li>)}
-            {posts.map((b) => <li><a href={url(`/blog/${b.id}/`)}>{b.data.title}</a> <span class="muted">({b.data.date.toISOString().slice(0, 10)})</span></li>)}
-          </ul>
-        </section>
-      </main>
-      <aside class="card side-card" data-progress-of={allIds}>
-        <span class="eyebrow-dark">Where to begin</span>
-        <b style="font-size:17px;color:var(--navy)">L1-P01: lid-driven cavity</b>
-        <span style="font-size:14px;color:var(--ink-2)">The whole workflow on the friendliest flow there is: a moving lid, a closed box, two Reynolds numbers.</span>
-        <span style="font-size:14px;color:var(--ink-2)">Your progress: <span data-progress-label>0 of {total}</span> problems. Saved in this browser only.</span>
-        <span class="meter"><span></span></span>
-        <a class="btn btn-primary" href={problemUrl('L1-P01')}>Start P01</a>
-        <a class="btn btn-ghost" href={url('/methods/case-sheet/')}>Print the case sheet</a>
-        <a href={url('/progress/')} style="font-size:14px">My progress, export and import</a>
-      </aside>
-    </div>
-  </div>
+    <section class="wrap sec sec-last">
+      <div class="sec-head reveal"><span class="kicker">Latest</span><h2>New on the site</h2></div>
+      <div class="latest">
+        {latest.map((p) => <a class="latest-item reveal" href={problemUrl(p.data.id)}><span class="id">{p.data.id}</span><b>{p.data.title}</b><small>{p.data.physics.join(' · ')}</small></a>)}
+        {posts.map((b) => <a class="latest-item reveal" href={url(`/blog/${b.id}/`)}><span class="id">Blog</span><b>{b.data.title}</b><small>{b.data.date.toISOString().slice(0, 10)}</small></a>)}
+        {results.map((r) => <div class="latest-item reveal"><span class="id">Result</span><b>{r.data.problem}</b><small>{r.data.contributor}, {r.data.software}</small></div>)}
+      </div>
+    </section>
+  </main>
 </BaseLayout>

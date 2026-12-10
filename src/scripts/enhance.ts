@@ -140,3 +140,33 @@ document.body.append(topBtn);
 const onScroll = () => topBtn.classList.toggle('show', window.scrollY > 900);
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
+
+// Scroll state for the top bar (glass over the home hero, solid after scrolling) and reading progress
+const bar = document.querySelector<HTMLElement>('.read-progress span');
+const topbar = document.querySelector<HTMLElement>('.topbar');
+const onScroll2 = () => {
+  const y = window.scrollY;
+  topbar?.classList.toggle('scrolled', y > 24);
+  if (bar) {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? Math.min(1, y / h) : 0})`;
+  }
+};
+window.addEventListener('scroll', onScroll2, { passive: true });
+onScroll2();
+
+// Reveal on scroll
+const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('js-reveal');
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  revealEls.forEach((el, i) => { el.style.transitionDelay = `${(i % 6) * 60}ms`; io.observe(el); });
+}
+
+// Ctrl/Cmd + K focuses search
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    const input = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+    if (input) { e.preventDefault(); document.querySelector('.topbar')?.classList.add('open'); input.focus(); }
+  }
+});

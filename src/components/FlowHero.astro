@@ -1,0 +1,86 @@
+---
+// Decorative live background for the home hero: tracer particles advected through the exact
+// potential-flow solution past a circular cylinder (u = U(1 - a²(x²-y²)/r⁴), v = -2Ua²xy/r⁴).
+// It is an exact textbook field, not a run result, and is labelled as such on the page.
+---
+<canvas class="flow-canvas" aria-hidden="true"></canvas>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.flow-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, a = 0, U = 0;
+    type P = { x: number; y: number; age: number; life: number };
+    let ps: P[] = [];
+    const stops = [[31, 95, 168], [92, 196, 232], [244, 114, 48]];
+    const colour = (s: number) => {
+      const t = Math.max(0, Math.min(1, s / 1.9));
+      const k = t < 0.55 ? 0 : 1, f = k === 0 ? t / 0.55 : (t - 0.55) / 0.45;
+      const c = stops[k].map((v, i) => Math.round(v + (stops[k + 1][i] - v) * f));
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
+    };
+    const vel = (x: number, y: number) => {
+      const X = (x - cx) / a, Y = (y - cy) / a, r2 = X * X + Y * Y, r4 = r2 * r2;
+      return [U * (1 - (X * X - Y * Y) / r4), -U * (2 * X * Y) / r4];
+    };
+    const spawn = (p: P, anywhere: boolean) => {
+      p.x = anywhere ? Math.random() * W : -Math.random() * 40;
+      p.y = Math.random() * H;
+      p.age = 0; p.life = 220 + Math.random() * 260;
+      const X = (p.x - cx) / a, Y = (p.y - cy) / a;
+      if (X * X + Y * Y < 1.05) spawn(p, anywhere);
+    };
+    const resize = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const narrow = W < 820;
+      cx = narrow ? W * 1.02 : W * 0.72; cy = narrow ? H * 0.3 : H * 0.5;
+      a = narrow ? W * 0.24 : Math.min(W, H) * 0.15;
+      U = Math.max(0.9, W / 900) * 1.35;
+      const n = Math.round(Math.min(1800, (W * H) / 650));
+      ps = Array.from({ length: n }, () => { const p = { x: 0, y: 0, age: 0, life: 0 }; spawn(p, true); p.age = Math.random() * p.life; return p; });
+      ctx.fillStyle = '#081426'; ctx.fillRect(0, 0, W, H);
+    };
+    const drawCylinder = () => {
+      const g = ctx.createRadialGradient(cx - a * 0.3, cy - a * 0.3, a * 0.1, cx, cy, a);
+      g.addColorStop(0, '#1c3557'); g.addColorStop(1, '#0b1a30');
+      ctx.beginPath(); ctx.arc(cx, cy, a * 0.985, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(156,195,245,.35)'; ctx.stroke();
+    };
+    const step = () => {
+      ctx.fillStyle = 'rgba(8,20,38,0.06)'; ctx.fillRect(0, 0, W, H);
+      ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      for (const p of ps) {
+        const [u1, v1] = vel(p.x, p.y);
+        const mx = p.x + u1 * 0.5, my = p.y + v1 * 0.5;
+        const [u2, v2] = vel(mx, my);
+        const nx = p.x + u2, ny = p.y + v2;
+        const s = Math.hypot(u2, v2) / U;
+        const fade = Math.min(1, p.age / 30, (p.life - p.age) / 30);
+        ctx.globalAlpha = 0.9 * Math.max(0, fade);
+        ctx.strokeStyle = colour(s);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+        p.x = nx; p.y = ny; p.age++;
+        const X = (p.x - cx) / a, Y = (p.y - cy) / a;
+        if (p.x > W + 10 || p.y < -10 || p.y > H + 10 || p.age > p.life || X * X + Y * Y < 1) spawn(p, Math.random() < 0.5);
+      }
+      ctx.globalAlpha = 1;
+      drawCylinder();
+    };
+    let running = false, visible = true, raf = 0;
+    const loop = () => { if (!running) return; step(); raf = requestAnimationFrame(loop); };
+    const start = () => { if (!running && visible && !document.hidden) { running = true; loop(); } };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    resize();
+    if (reduce) { for (let i = 0; i < 160; i++) step(); }
+    else {
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(canvas);
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+      start();
+    }
+    let t = 0;
+    window.addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(() => { resize(); if (reduce) for (let i = 0; i < 160; i++) step(); }, 150); });
+  }
+</script>
