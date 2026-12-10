@@ -9,7 +9,7 @@ const figs = import.meta.glob<ImageMetadata>('/src/content/problems/**/fig/*.{sv
 const meta = src ? figs[`/src/content/problems/${src}`] : undefined;
 if (src && !meta && !pending) throw new Error(`Figure not found: ${src}`);
 ---
-<figure class="figure" style={width ? `max-width:${width}px` : undefined}>
+<figure class="figure" data-ar={meta ? (meta.width / meta.height).toFixed(3) : undefined} data-w={width} style={meta && !pending ? `--ar:${(meta.width / meta.height).toFixed(3)}` : undefined}>
   {meta && !pending ? (
     <img src={meta.src} width={meta.width} height={meta.height} alt={alt} loading="lazy" decoding="async" />
   ) : (

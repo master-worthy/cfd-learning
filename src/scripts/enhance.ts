@@ -262,3 +262,37 @@ main?.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
     lb.querySelector<HTMLButtonElement>('.lb-close')!.focus();
   });
 });
+
+// Figures: wide schematics in the question aside go on top at full width; neighbouring tall/square figures sit side by side
+document.querySelectorAll<HTMLElement>('.q-aside').forEach((a) => {
+  // Markdown "image paragraph + muted caption paragraph" becomes a proper figure card
+  a.querySelectorAll<HTMLImageElement>(':scope > p > img').forEach((img) => {
+    const p = img.parentElement!; if (p.children.length !== 1) return;
+    const fig = document.createElement('figure'); fig.className = 'figure';
+    const cap = p.nextElementSibling;
+    p.before(fig); fig.append(img); p.remove();
+    if (cap?.matches('p.muted')) { const fc = document.createElement('figcaption'); fc.innerHTML = cap.innerHTML; cap.remove(); fig.append(fc); }
+  });
+});
+document.querySelectorAll<HTMLElement>('.q-grid').forEach((g) => {
+  const img = g.querySelector<HTMLImageElement>('.q-aside img');
+  const w = Number(img?.getAttribute('width')), h = Number(img?.getAttribute('height'));
+  if (img && w && h && w / h > 1.45) g.classList.add('q-wide');
+});
+main?.querySelectorAll<HTMLElement>('.figure[data-ar]').forEach((f) => {
+  const next = f.nextElementSibling as HTMLElement | null;
+  if (f.parentElement?.classList.contains('fig-row') || !next?.matches('.figure[data-ar]')) return;
+  if (Number(f.dataset.ar) < 1.25 && Number(next.dataset.ar) < 1.25) {
+    const row = document.createElement('div'); row.className = 'fig-row';
+    f.before(row); row.append(f, next);
+  }
+});
+// "Fig. P01-2." label in captions in bold
+main?.querySelectorAll<HTMLElement>('figcaption').forEach((c) => {
+  const tn = c.firstChild;
+  const m = tn?.nodeType === 3 ? tn.textContent?.match(/^\s*(Fig\.\s*[A-Z0-9][\w.-]*?\.)\s/) : null;
+  if (!tn || !m) return;
+  tn.textContent = tn.textContent!.slice(m[0].length);
+  const b = document.createElement('b'); b.className = 'fig-label'; b.textContent = m[1] + ' ';
+  c.prepend(b);
+});
