@@ -10,4 +10,5 @@ topics: [verification]
 - [Grid convergence index (GCI)](gci/): mesh study, Richardson extrapolation and GCI, with a worked example.
 - [Convergence habits](convergence/): residuals vs monitors vs imbalances.
 - [Fluent Outline-tree map](fluent-outline-tree/): where each setup node is explained.
+- [Post-processing map](post-processing/): every Fluent and OpenFOAM post-processing skill and the problem that teaches it.
 - [Glossary](glossary/).

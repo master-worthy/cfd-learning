@@ -54,6 +54,22 @@ Track C: read `flat_plate_100x50.msh` (zones **inlet**, **outlet**, **top**, **r
 | Plot › XY Plot | Wall Fluxes › Skin Friction Coefficient on plate | **plot and export** | Fluent's $C_f$ uses the Reference Values: set Velocity 1 m/s, Density 1 kg/m³ first, or it uses its defaults. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_plots_task_page.html) |
 | Line at x = 0.8 m | Surface › Create › Line/Rake | **(0.8, 0) to (0.8, 0.1)**, plot X Velocity, Load File `blasius_u_x0.8_for_fluent.xy` | Overlays Blasius on your profile. | check |
 
+## Post-processing exercises: how to and what you should see
+
+For the exercises on the Question tab. **check** in the Doc column means the label is normal Fluent practice but not yet confirmed in the public help: confirm it on your screen. OpenFOAM versions follow in a later update.
+
+| Exercise | Fluent: where and settings | What you should see | Doc |
+|---|---|---|---|
+| PP1 | Zoom with the mouse around (0, 0). Graphics › Views… › **Save**, name LE. Results › Graphics › Mesh with Edges on. | Cells packed towards the plate and the leading edge. At x = 0.8 m the layer is about 4.4 cm thick: count the cells below y = 0.044 m (aim for 20 or more). | check |
+| PP2 | Contours › Velocity… › X Velocity, Filled. Untick Auto Range, Min 0.99, Max 1.0, tick **Clip to Range**. | A band whose lower edge grows like √x from the leading edge, about 4.4 cm above the plate at x = 0.8 m (Blasius: δ₉₉ ≈ 4.91√(νx/U) = 0.044 m). | check |
+| PP3 | User Defined › Field Functions › Custom: `y * sqrt(1 / (0.0001 * x))` (pick Mesh… › Y-Coordinate and X-Coordinate from the list), name eta. Lines at x = 0.25, 0.5, 0.8 from y = 0 to 0.1. XY Plot: Y axis X Velocity; untick **Position on X Axis** and choose X Axis Function eta; select the three lines. | Three curves almost on top of each other, rising from 0 to 0.99 at η ≈ 5. Small differences near the edge of the layer are the finite-Re effect (about 1 %). | check (custom function, X Axis Function) |
+| PP4 | Set Reference Values first (velocity 1, density 1). Custom functions: `skin-friction-coef * sqrt(10000 * x)` named cf_rex and `10000 * x` named rex. XY Plot: cf_rex on plate, X Axis Function rex. | Larger than Blasius very close to the leading edge (the boundary-layer approximation fails there), then a plateau at about 0.664–0.67 from Re_x ≈ 1000 on. The answer key gives 0.664 within 2 %. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reference_values_task_page.html) (Reference Values); check (custom functions) |
+| PP5 | Create a **Line** (not a rake: integrals need a line surface) from (0.8, 0) to (0.8, 0.3). Custom functions `1 - x-velocity` and `x-velocity * (1 - x-velocity)` (U = 1). Reports › Surface Integrals › **Integral** of each on the line. | δ* ≈ 0.0154 m (answer key 0.015391) and θ ≈ 0.0059 m (Blasius 0.664√(νx/U) = 0.00594). Their ratio, the shape factor H = δ*/θ, is about 2.59. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_reports_task_page.html) |
+| PP6 | File › Export › Solution Data…: File Type ASCII (or CSV), Surfaces plate, Quantities Wall Shear Stress and Skin Friction Coefficient (plus X-Coordinate, which is written anyway). | A text file with one row per wall face. Your own plot of $C_f\sqrt{10000\,x}$ against 10000x should match PP4. | check |
+| E1 | Line/Rake (rake) from (−0.2, 0.001) to (−0.2, 0.05), 15 points. Results › Graphics › Pathlines, Release from Surfaces: that rake. | The lines bend slightly upward over the plate and keep rising slowly. The slow flow in the layer pushes the outer flow up by δ*: the displacement effect. | check |
+| E2 | Contours › Velocity… › Y Velocity, Filled, manual range 0 to 0.02. | A small positive v above the layer, about 0.86 U/√Re_x (about 0.01 m/s at x = 0.8 m). Fluid slowed in the layer has to go somewhere, so the outer flow moves up (the same displacement as E1). | check |
+| E3 | Views › Restore LE, then Vectors › Velocity, Skip 0, Scale small. | Arrows shorten near the wall within a few cells of the leading edge. The jump from free stream to no slip at x = 0 is the hardest spot in the mesh. | check |
+
 ## Fluent reference script
 
 <p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>

@@ -57,6 +57,23 @@ This is the first problem where the domain has to be *invented*: the real plate 
 3. At x = 0.8 m: displacement thickness $\delta^*$ and momentum thickness θ.
 4. A 3-mesh study (each direction refined by 2) for $C_f\sqrt{Re_x}$ at x = 0.5 and 0.8 m and for $\delta^*$ at x = 0.8 m.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Zoom and save a view** (F26, F12). Zoom into the leading edge, show the mesh there, and save the view so you can come back to it. Then count the cells across the boundary layer at x = 0.8 m.
+2. **PP2 · Find the edge of the boundary layer with contours** (F05). Show contours of x-velocity limited to the band between 0.99 and 1.00 m/s. The lower edge of the band is the 99 % thickness. How thick is it at x = 0.8 m?
+3. **PP3 · Similarity collapse** (F22, F23). Plot u/U at x = 0.25, 0.5 and 0.8 m against $\eta = y\sqrt{U/(\nu x)}$ instead of y (deliverable 1). Do the three profiles fall on one curve?
+4. **PP4 · Skin friction in Blasius form** (F22, F24). Plot $C_f\sqrt{Re_x}$ along the plate against $\mathrm{Re}_x$ (deliverable 2).
+5. **PP5 · Thicknesses by line integrals** (F25). Get $\delta^*$ and θ at x = 0.8 m straight from Fluent with surface integrals, no spreadsheet (deliverable 3).
+6. **PP6 · Export for your own plots** (F11). Export the wall shear stress and skin-friction coefficient on the plate to a text file and plot $C_f\sqrt{Re_x}$ yourself in Python or a spreadsheet.
+
+**Extra practice (optional).** Not needed here, but these practise skills used later.
+
+- **E1 · Pathlines over the plate** (F34). Release pathlines from a line upstream of the plate. Do they stay horizontal over the plate?
+- **E2 · The vertical velocity** (F05). Contours of y-velocity. Why is it positive above the plate when nothing blows upward?
+- **E3 · Vectors at the leading edge** (F07). Vectors in your saved leading-edge view. How many cells does it take for the layer to form?
+
 </div>
 <div class="q-aside">
 

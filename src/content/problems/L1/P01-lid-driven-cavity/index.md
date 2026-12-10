@@ -62,6 +62,25 @@ Compute the steady flow at **Re = UL/ν = 100** and **Re = 1000** and report the
 4. A 3-mesh study (uniform N × N with N = 64, 128 and 256): observed order p, Richardson-extrapolated value and GCI for $\psi_{min}$ at both Re.
 5. Streamline plots for both Re showing the secondary corner vortices.
 
+## Post-processing exercises
+
+Do these once your run has converged. Each one practises a post-processing skill; the codes in brackets point to the [post-processing map](../../methods/post-processing/), which shows where else the skill comes up. How to do each one, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Centreline plots against Ghia** (F01–F03). Make the two report lines, plot u on x = 0.5 L and v on y = 0.5 L, and overlay Ghia's points from the reference files. Do it for both Re.
+2. **PP2 · Numbers, not just pictures** (F04, F11). Export u along x = 0.5 L from your 128² run to a text file, open it in a spreadsheet or Python, and work out the largest difference from Ghia at the 17 stations.
+3. **PP3 · Mesh study on one plot** (F04). Show the u profiles from 64², 128² and 256² on one XY plot, zoomed in around $u_{min}$.
+4. **PP4 · Pressure contours that show something** (F05). Display filled contours of static pressure with the automatic range, then fix the range so that the inside of the cavity is readable. Explain why the automatic range fails.
+5. **PP5 · Streamlines and corner eddies** (F06, F09). Draw line contours of the stream function. Then choose a second set of levels that makes the corner eddies at Re = 1000 visible. Read $\psi_{min}$ and the wall value of ψ from surface reports.
+6. **PP6 · Vectors** (F07). Display velocity vectors coloured by velocity magnitude, then thin them and zoom into the bottom-right corner to see the reversed flow.
+7. **PP7 · Monitor what you report** (F08). Write the $u_{min}$ report to a file during the run, then plot that file after the run to show that it is flat.
+8. **PP8 · Figures for a report** (F10). Save the streamline plots for both Re as PNG images, at least 1600 pixels wide, with a white background.
+
+**Extra practice (optional).** These go beyond what this problem needs, but they practise skills that later problems use.
+
+- **E1 · Probe** (F17). Click on points near the vortex core and read the velocity magnitude. Find the point where it is smallest and compare with the vortex centre from PP5.
+- **E2 · Vorticity in the core** (F05). Contours of vorticity magnitude at Re = 1000. What do you notice about the core of the primary vortex?
+- **E3 · Histogram** (F57). A histogram of velocity magnitude over the whole cavity. Which speed range holds most of the cells, and why?
+
 </div>
 <div class="q-aside">
 

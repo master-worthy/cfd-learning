@@ -60,6 +60,22 @@ The pipe is round, so the flow is the same at every angle around the axis. Use t
 4. The development length: where the centreline speed reaches 99 % of its fully developed value.
 5. A 3-mesh study (10, 20 and 40 cells across the radius) for dp/dx and $\tau_w$.
 
+## Post-processing exercises
+
+Do these once your run has converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · See the whole pipe** (F20). Your mesh is half a pipe section. Mirror the display about the axis and show contours of velocity magnitude over the full diameter.
+2. **PP2 · Profile at x = 12 m** (F18, F03). Make a cross-section at x = 12 m as an iso-surface (not a line this time), plot u against r and overlay the exact profile from the reference file.
+3. **PP3 · How does Fluent count an axisymmetric case?** (F13, F20). Report the area of the inlet and the mass flow rate through it. Compare each with the full-pipe value (πR², ρŪπR²) and with the value per radian. Which one does Fluent give? Write the answer on your case sheet: it matters for every force and flow rate you report in an axisymmetric case.
+4. **PP4 · Force balance on a slice** (F19, F21). Cut out the part of the wall between x = 9 and 13 m, and the two cross-sections at its ends. From the average wall shear on that wall strip and the average pressures on the two sections, check that the pressure force equals the friction force (deliverable 3).
+5. **PP5 · Development along the axis** (F02). Plot u along the axis boundary from inlet to outlet and read where it reaches 99 % of its developed value.
+
+**Extra practice (optional).** Not needed here, but these practise skills used later.
+
+- **E1 · A custom field function for the friction factor** (F22). Define f = 8τw/(ρŪ²) as a custom field function and plot it along the wall. Where does it reach 64/Re?
+- **E2 · Volume integral** (F51). Report the volume of the fluid zone. Is it the full pipe volume or per radian? Does that agree with what you found in PP3?
+- **E3 · Pressure along the axis** (F02). Plot static pressure along the axis. Where does the straight-line part start, and why does the entrance region lose more pressure than the developed part?
+
 </div>
 <div class="q-aside">
 

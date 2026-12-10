@@ -68,6 +68,23 @@ For (a) and (b), a short periodic segment of length L = 1 m stands in for the in
 4. A 3-mesh study for (a) with 20, 40 and 80 cells across the channel: error against the exact values, observed order p, GCI.
 5. For (c): the distance at which the centreline speed reaches 99 % of its fully developed value.
 
+## Post-processing exercises
+
+Do these once your runs have converged. The codes in brackets point to the [post-processing map](../../methods/post-processing/). How to do each one, and what you should see, is at the end of the Solution tab.
+
+1. **PP1 · Check the mesh and zones first** (F12). Display the mesh edges with each boundary zone in its own colour. Count the cells across the channel and confirm that inlet and outlet became a periodic pair in cases (a) and (b).
+2. **PP2 · Profiles against the exact solution** (F02, F03). Plot u along x = 0.5 m for (a) and (b) and overlay the exact profiles from the reference files.
+3. **PP3 · Wall and centreline values** (F09, F15). Report the area-weighted average wall shear stress on both walls, and the largest x-velocity on the line from PP2.
+4. **PP4 · Where did the pressure drop go?** (F05, F16). Read the pressure gradient Fluent computed for case (a). Then display contours of static pressure in case (a). Does the pressure fall by 0.12 Pa over the 1 m segment, as dp/dx says it should? Explain what you see.
+5. **PP5 · Watch the flow develop** (F13, F14). In case (c), plot u along the centreline y = 0.5 m from inlet to outlet, and the profiles at x = 0.5, 1, 2, 5 and 15 m on one plot. Check the mass balance between inlet and outlet.
+6. **PP6 · Read the development length from data** (F04). Write the centreline curve from PP5 to a file and find where u first reaches 99 % of its fully developed value.
+
+**Extra practice (optional).** Not needed here, but these practise skills used later.
+
+- **E1 · Wall shear along the wall** (F02, F15). In case (c), plot the wall shear stress on the bottom wall against x. Where is it largest, and what value does it settle to?
+- **E2 · Pathlines** (F34). In case (c), release pathlines from the inlet. Do they stay straight? Why?
+- **E3 · Histogram** (F57). A histogram of x-velocity in case (a). Compare its shape with what a parabola should give.
+
 </div>
 <div class="q-aside">
 
