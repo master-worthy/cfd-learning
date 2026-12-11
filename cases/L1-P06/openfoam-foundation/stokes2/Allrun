@@ -1,0 +1,8 @@
+#!/bin/sh
+# Oscillating plate (Stokes' second problem): plate velocity sin(2 pi t) m/s, nu = 0.01 m2/s, 10 cycles
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+echo "done: $(ls -d [0-9]* | sort -g | tail -1) s"

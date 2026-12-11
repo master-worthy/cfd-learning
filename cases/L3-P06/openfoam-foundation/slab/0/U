@@ -1,0 +1,23 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Transient conduction in a slab - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);   // solid: no flow (U is read, not solved)
+
+boundaryField
+{
+    ".*"         { type noSlip; }
+    sides        { type zeroGradient; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

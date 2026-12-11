@@ -1,0 +1,8 @@
+#!/bin/sh
+# Transient conduction in a slab: alpha = 1e-5 m2/s, 0.1 m thick, 300 K initially, faces at 400 K from t = 0, 1000 s
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+laplacianFoam > log.solver 2>&1
+touch case.foam
+echo "done: $(ls -d [0-9]* | sort -g | tail -1) s"

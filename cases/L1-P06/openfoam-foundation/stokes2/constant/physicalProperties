@@ -1,0 +1,16 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Oscillating plate (Stokes' second problem) - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+
+viscosityModel  constant;
+
+nu              0.01;    // m2/s (rho = 1, mu = 0.01)
+
+// ************************************************************************* //

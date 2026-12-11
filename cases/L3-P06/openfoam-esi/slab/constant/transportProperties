@@ -1,0 +1,15 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Transient conduction in a slab - CFD Learning (MWI), OpenFOAM ESI (openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+
+DT              1e-5;   // thermal diffusivity alpha = k / (rho cp) = 16 / (8000 x 200), m2/s
+
+// ************************************************************************* //

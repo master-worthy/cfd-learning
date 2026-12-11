@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Oscillating plate (Stokes' second problem) - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    plate        { type zeroGradient; }
+    top          { type fixedValue; value uniform 0; }   // sets the pressure level
+    left         { type cyclic; }
+    right        { type cyclic; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

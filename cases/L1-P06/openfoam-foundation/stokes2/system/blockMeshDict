@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Oscillating plate (Stokes' second problem) - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+
+scale 1;
+
+vertices ( (0 0 0) (0.1 0 0) (0.1 0.5 0) (0 0.5 0)  (0 0 0.01) (0.1 0 0.01) (0.1 0.5 0.01) (0 0.5 0.01) );
+
+blocks   ( hex (0 1 2 3 4 5 6 7) (1 200 1) simpleGrading (1 1 1) );   // ny is changed by the run script
+
+boundary
+(
+    plate  { type wall;  faces ((0 1 5 4)); }
+    top    { type patch; faces ((3 7 6 2)); }
+    left   { type cyclic; neighbourPatch right; faces ((0 4 7 3)); }
+    right  { type cyclic; neighbourPatch left;  faces ((1 2 6 5)); }
+    frontAndBack { type empty; faces ((0 3 2 1) (4 5 6 7)); }
+);
+
+// ************************************************************************* //
