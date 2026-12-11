@@ -13,7 +13,7 @@ FoamFile
 drivingForce
 {
     type            semiImplicitSource;
-    selectionMode   all;
+    cellZone        all;
     volumeMode      specific;
     sources
     {

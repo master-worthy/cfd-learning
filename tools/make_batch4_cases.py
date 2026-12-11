@@ -53,7 +53,7 @@ for fork in ('esi', 'foundation'):
             write(d, 'constant/momentumTransport', h('dictionary', 'momentumTransport', 'constant') + 'simulationType  laminar;\n')
             write(d, 'system/controlDict', h('dictionary', 'controlDict', 'system') + 'solver          functions;\nsubSolver       incompressibleFluid;\n\n' + common +
                   '\nfunctions\n{\n    #includeFunc scalarTransport(T, diffusivity=constant, D=1e-5)\n}\n')
-            write(d, 'constant/fvModels', h('dictionary', 'fvModels', 'constant') + f'{src_note}\nheatSource\n{{\n    type            semiImplicitSource;\n    selectionMode   all;\n'
+            write(d, 'constant/fvModels', h('dictionary', 'fvModels', 'constant') + f'{src_note}\nheatSource\n{{\n    type            semiImplicitSource;\n    cellZone        all;\n'
                   '    volumeMode      specific;\n    sources\n    {\n        T\n        {\n            explicit    0.625;\n            implicit    0;\n        }\n    }\n}\n')
             write(d, 'system/fvSolution', h('dictionary', 'fvSolution', 'system') + 'solvers\n{\n    T\n    {\n        solver          PBiCGStab;   // scalarTransport builds an asymmetric matrix\n        preconditioner  DILU;\n        tolerance       1e-14;\n        relTol          0;\n    }\n}\n\n'
                   'PIMPLE\n{\n    pRefCell        0;\n    pRefValue       0;\n}\n')
@@ -88,7 +88,7 @@ for fork in ('esi', 'foundation'):
         write(d, 'constant/physicalProperties', h('dictionary', 'physicalProperties', 'constant') + 'viscosityModel  constant;\n\nnu              0.1;    // m2/s\n')
         write(d, 'constant/momentumTransport', h('dictionary', 'momentumTransport', 'constant') + 'simulationType  laminar;\n')
         write(d, 'constant/fvModels', h('dictionary', 'fvModels', 'constant') + '// Oscillating driving force per unit mass, G cos(2 pi t) with G = 1 m/s2 (= -dp/dx / rho)\n'
-              'drivingForce\n{\n    type            semiImplicitSource;\n    selectionMode   all;\n    volumeMode      specific;\n    sources\n    {\n'
+              'drivingForce\n{\n    type            semiImplicitSource;\n    cellZone        all;\n    volumeMode      specific;\n    sources\n    {\n'
               f'        U\n        {{\n            explicit    table {tab};\n            implicit    0;\n        }}\n    }}\n}}\n')
         app = 'solver          incompressibleFluid;'
     write(d, 'system/controlDict', h('dictionary', 'controlDict', 'system') + f'{app}\n\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         10;\n\n'
