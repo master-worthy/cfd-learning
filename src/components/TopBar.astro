@@ -1,5 +1,6 @@
 ---
 import Search from './Search.astro';
+import Mark from './Mark.astro';
 import { url } from '../lib/url';
 interface Props { section?: string }
 const { section = '' } = Astro.props;
@@ -11,7 +12,7 @@ const tabs = [
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href={url('/')}>
-      <img src={url('/brand/mwi-mark.svg')} alt="" width="34" height="34" />
+      <Mark size={34} />
       <span><b>CFD Learning</b><small>by MWI</small></span>
     </a>
     <div class="topbar-panel" id="topbar-panel">

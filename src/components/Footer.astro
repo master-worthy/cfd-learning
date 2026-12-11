@@ -1,11 +1,12 @@
 ---
 import { url } from '../lib/url';
+import Mark from './Mark.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <img src={url('/brand/mwi-logo.svg')} alt="MWI, Master Worthy Initiatives" width="150" height="37" />
+      <a class="footer-logo" href={url('/about/')} aria-label="MWI, Master Worthy Initiatives"><Mark size={44} /><span><b>MWI</b><small>Master Worthy Initiatives</small></span></a>
       <p>CFD Learning is built for my own practice first and shared because it might help you too.</p>
       <p class="muted">Answer keys from published benchmarks or exact solutions · Figures from real runs · No Ansys help content reproduced.</p>
     </div>

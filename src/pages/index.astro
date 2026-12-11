@@ -132,11 +132,11 @@ const allIds = levels.filter((l) => l.key !== 'CERT').flatMap((l) => l.problems.
             <div><span>Front/back</span><span class="mono">empty</span><em>makes it 2D</em></div>
           </div>
         </article>
-        <article class="tile reveal" data-progress-of={allIds}>
-          <span class="tile-k">Your progress</span>
-          <h3><span data-progress-label>0 of {total}</span> problems done</h3>
-          <span class="meter meter-lg"><span></span></span>
-          <p>Saved in this browser only. <a href={url('/progress/')}>Export or import it</a>.</p>
+        <article class="tile reveal">
+          <span class="tile-k">Ready-to-run files</span>
+          <h3>Start from the same inputs</h3>
+          <p>Geometry, Fluent meshes and OpenFOAM ESI and Foundation cases to download, so your result can be compared like for like.</p>
+          <a class="tile-link tile-link-dark" href={url('/practice/')}>Browse the problems →</a>
         </article>
       </div>
     </section>
