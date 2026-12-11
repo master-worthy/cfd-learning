@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Eccentric journal bearing, inner cylinder rotating (Stokes flow) - CFD Learning (MWI), L7-P12
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      createBafflesDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+internalFacesOnly true;
+baffles
+{
+    nonCouple
+    {
+        type        surface;
+        surface     cylinder;
+        point1      (0 -0.01 -1);
+        point2      (0 -0.01 1);
+        radius      0.026;
+        owner       { name nonCouple1; type patch; }
+        neighbour   { name nonCouple2; type patch; }
+    }
+}
+
+// ************************************************************************* //

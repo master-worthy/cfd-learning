@@ -1,0 +1,45 @@
+---
+problem: L7-P10
+check:
+  - {key: cd, value: 5.5795, tolerance: 0.025, mode: rel, note: "DFG 2D-1 reference, FEATFLOW page: 5.57953523384"}
+  - {key: dp, value: 0.11752, tolerance: 0.08, mode: rel, note: "DFG 2D-1 reference, FEATFLOW page: 0.11752016697"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+After the move the flow returns to the steady DFG 2D-1 solution: **C_D = 5.5795**, **C_L = 0.010619**, **Δp = 0.11752 Pa** (FEATFLOW reference values). On an overset mesh the moved run must above all equal the same overset mesh without motion: in the reference runs the two agree to **0.003 %** in C_D, on both component meshes.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11): overPimpleDyMFoam, maxCo 0.5, from rest to t = 8 s. Background 8 800 cells (0.0075 m for x < 0.6 m, then graded to the outlet); component 96 × 6 cells (the supplied mesh) or 192 × 12 graded 2:1 towards the cylinder. Values at t = 8 s; Δp from `patchProbes` on the cylinder. Cell counts at t = 1 s (cylinder at its highest) from the solver's "Overset analysis" lines. The two fine runs were stopped by a machine restart and continued from their last saved fields (t = 2 s and 3 s).
+
+<CsvTable src="L7/P10-overset/data/runs_esi-v2412.csv" headers={['Run', 'Set-up', 'C_D', 'Error %', 'C_L', 'Error %', 'Δp (Pa)', 'Error %', 'Holes t = 1 s', 'Interpolated t = 1 s', 'Missing-donor warnings']} />
+
+What the numbers say:
+
+- **Overset did what smoothing could not.** The 0.1 m move that inverted the smoothed mesh in L7-P02 runs here without trouble: the component moves rigidly, nothing is squeezed, and the moved and still runs end within 0.003 % in C_D and agree in Δp to five digits.
+- **The interpolation costs accuracy.** On the same overset mesh without any motion, C_D is 1.9 % low on the coarse component and 1.0 % low on the fine one; Δp is 7.0 % and 2.7 % low. In L7-P02 the conforming 4 200-cell mesh was within 0.3 % in C_D. The error comes from the overlap, where the solution is interpolated rather than solved, and from the coarse cells next to the cylinder; refining the component halves it.
+- **The forces are noisy while the cylinder moves.** Between t = 0.2 and 1.8 s, C_L jumps between about −29 and +39 on the coarse component (standard deviation 7.6) and more on the fine one, against a true value near zero; C_D swings between 4.2 and 8.4. Every time the hole moves across a background cell, cells change type and the pressure jolts. Once the cylinder stops the noise stops. For forces *during* motion, overset needs care (smaller steps and a finer overlap).
+- **C_L at the end is not reliable on these meshes** (its true value is 0.0106, a hundredth of C_D); judge the run by C_D and Δp.
+- **The overlap fits.** At t = 1 s the overset edge is 0.02 m from the top wall, under three background cells, and the solver reports no missing donors.
+
+<Figure src="L7/P10-overset/fig/l7p10-coeffs.svg" alt="Drag and lift coefficients against time from 0 to 8 seconds. During the move, from 0 to 2 seconds, the moved runs' curves are noisy, the lift far beyond the plotted range of plus or minus 3. After 2 seconds the lift swings once to about 2 and settles to zero by 6 seconds; the drag settles just under the dashed benchmark line, on top of the run without motion." caption="Fig. L7P10-1. C_D and C_L against time, overset runs with and without the move (C_L axis cut at ±3: during the move it jumps far beyond)." />
+
+<Figure src="L7/P10-overset/fig/l7p10-celltypes.svg" alt="Cell centres near the cylinder at t = 1 s, cylinder centred at (0.2, 0.3). A disc of blue hole cells fills the cylinder; a ring of red interpolated cells surrounds it at the cylinder's edge, and a second red ring lies at the component's outer edge at radius 0.09. The channel wall at y = 0.41 is just above the outer ring." caption="Fig. L7P10-2. Overset cell types at t = 1 s, coarse component: holes, interpolated cells and calculated cells." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The method check (moved against still on your own mesh) is strict because both runs share every interpolation error: the reference runs agree to 0.003 %. The bands against the benchmark are set by the supplied coarse component: C_D −1.9 % and Δp −7.0 %, so 2.5 % and 8 %. A finer component, as in the second pair of runs, does better.
+
+</div>
+
+## Sources
+
+1. DFG 2D-1 benchmark values: FEATFLOW benchmark page ([link](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html), opened 2026-12-10).
+2. Ansys Fluent 2025 R2 User's Guide, §7.7 Overset Meshes ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_overset.html)): cell types, hole cutting, overlap minimization, Overset Cell Type field function.

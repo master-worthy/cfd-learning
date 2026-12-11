@@ -1,0 +1,43 @@
+---
+problem: L7-P12
+check:
+  - {key: torque, value: -8.0096e-5, tolerance: 0.01, mode: rel, note: "Exact Stokes solution (Wannier 1950), tools/wannier_exact.py: -8.00957e-5 N m/m (resisting the counter-clockwise turn)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+
+<div class="panel-key">
+
+The exact torque of the fluid on the shaft is **T = −8.0096 × 10⁻⁵ N m per metre** (it resists the counter-clockwise turn). The concentric bearing with the same radii would give −4πμΩ r₁²r₂²/(r₂² − r₁²) = −6.7021 × 10⁻⁵ N m/m: the offset raises the torque by **19.5 %**. All methods must give the same value, because the turning part is round and turns about its own axis.
+
+</div>
+
+## Results from the reference runs
+
+3 840 cells (40 per quarter round, 8 cells across the rotor ring, 16 across the stator), 0.01 m deep, torque divided by the depth. Wall and MRF: steady (simpleFoam / foamRun steady), converged to residuals 10⁻⁸. Sliding: transient from rest, Δt 0.002 s, torque at t = 1.5 s (still creeping towards its final value by about 0.01 % per 0.1 s).
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11):
+
+<CsvTable src="L7/P12-sliding-vs-mrf/data/runs_esi-v2412.csv" headers={['Run', 'Set-up', 'End (iterations or s)', 'Torque (N m/m)', 'Error %']} />
+
+Foundation v13 (cloud, 2026-12-11):
+
+<CsvTable src="L7/P12-sliding-vs-mrf/data/runs_foundation-v13.csv" headers={['Run', 'Set-up', 'End (iterations or s)', 'Torque (N m/m)', 'Error %']} />
+
+What the numbers say:
+
+- **Moving wall and MRF give the same torque to 9 digits.** In an MRF zone the equations are solved in the rotating frame, and a wall inside the zone that is at rest *relative to the zone* turns with it. For a round rotor turning about its own axis this is exactly the moving wall case written another way.
+- **Sliding agrees too**, within 0.07 % of the others in ESI (the run is a transient that has not fully settled) and 0.004 % in Foundation. The sliding interface passes the flow without visible error.
+- **The 0.2 % left is the mesh.** A finer mesh brings all three closer to the exact value together.
+
+<div class="passbox">
+
+### Why these pass bands
+
+The reference mesh is within 0.22 % for every method. A 1 % band leaves room for coarser meshes, but a wrong set-up misses by far more: the shaft wall left at rest in an MRF zone gives no torque at all, and a concentric bearing by mistake gives 16 % less.
+
+</div>
+
+## Sources
+
+1. Exact solution: G. H. Wannier, *A contribution to the hydrodynamics of lubrication*, Quarterly of Applied Mathematics 8 (1950) 1–32. The velocity field used is the one coded in the Basilisk test case `src/test/wannier.c` ([basilisk.fr](http://basilisk.fr/src/test/wannier.c), opened 2026-12-11), transcribed in `tools/wannier_exact.py`. The script checks that the field meets both walls' conditions, integrates the wall shear on the shaft for the torque, and gives the concentric value when the offset goes to zero.
+2. Ansys Fluent 2025 R2 User's Guide: §11.3.3.1 Setting Up Multiple Reference Frames ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_mzrrf.html#flu_ug_sec_mrf_angvel)) and §14.5 Using Sliding Meshes ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_slide_set_solve.html)).

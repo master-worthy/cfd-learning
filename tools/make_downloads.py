@@ -214,6 +214,45 @@ PLANS = {
                                          ('tools/l7p02_summary.py', 'L7P02_reference_data/l7p02_summary.py')],
         },
     },
+    'L7-P08': {
+        'folder': 'src/content/problems/L7/P08-six-dof-spring',
+        'zips': {
+            'L7P08_fluent_meshes.zip': [('cases/L7-P08/fluent-meshes', 'L7P08_fluent_meshes')],
+            'L7P08_openfoam_ESI.zip': [('cases/L7-P08/openfoam-esi', 'L7P08_openfoam_ESI')],
+            'L7P08_openfoam_Foundation.zip': [('cases/L7-P08/openfoam-foundation', 'L7P08_openfoam_Foundation')],
+            'L7P08_reference_data.zip': [('{folder}/data', 'L7P08_reference_data'), ('cases/L7-P08/runs', 'L7P08_reference_data/runs'),
+                                         ('tools/l7p08_exact.py', 'L7P08_reference_data/l7p08_exact.py')],
+        },
+    },
+    'L7-P03': {
+        'folder': 'src/content/problems/L7/P03-remeshing-oscillating',
+        'zips': {
+            'L7P03_fluent_meshes.zip': [('cases/L7-P03/fluent-meshes', 'L7P03_fluent_meshes')],
+            'L7P03_openfoam_ESI.zip': [('cases/L7-P03/openfoam-esi', 'L7P03_openfoam_ESI')],
+            'L7P03_openfoam_Foundation.zip': [('cases/L7-P03/openfoam-foundation', 'L7P03_openfoam_Foundation')],
+            'L7P03_reference_data.zip': [('{folder}/data', 'L7P03_reference_data'), ('cases/L7-P03/runs', 'L7P03_reference_data/runs'),
+                                         ('tools/l7p03_summary.py', 'L7P03_reference_data/l7p03_summary.py')],
+        },
+    },
+    'L7-P10': {
+        'folder': 'src/content/problems/L7/P10-overset',
+        'zips': {
+            'L7P10_fluent_meshes.zip': [('cases/L7-P10/fluent-meshes', 'L7P10_fluent_meshes')],
+            'L7P10_openfoam_ESI.zip': [('cases/L7-P10/openfoam-esi', 'L7P10_openfoam_ESI')],
+            'L7P10_reference_data.zip': [('{folder}/data', 'L7P10_reference_data'), ('cases/L7-P10/runs', 'L7P10_reference_data/runs'),
+                                         ('tools/l7p10_summary.py', 'L7P10_reference_data/l7p10_summary.py')],
+        },
+    },
+    'L7-P12': {
+        'folder': 'src/content/problems/L7/P12-sliding-vs-mrf',
+        'zips': {
+            'L7P12_fluent_meshes.zip': [('cases/L7-P12/fluent-meshes', 'L7P12_fluent_meshes')],
+            'L7P12_openfoam_ESI.zip': [('cases/L7-P12/openfoam-esi', 'L7P12_openfoam_ESI')],
+            'L7P12_openfoam_Foundation.zip': [('cases/L7-P12/openfoam-foundation', 'L7P12_openfoam_Foundation')],
+            'L7P12_reference_data.zip': [('{folder}/data', 'L7P12_reference_data'), ('cases/L7-P12/runs', 'L7P12_reference_data/runs'),
+                                         ('tools/l7p12_summary.py', 'L7P12_reference_data/l7p12_summary.py'), ('tools/wannier_exact.py', 'L7P12_reference_data/wannier_exact.py')],
+        },
+    },
     'L4-P05': {
         'folder': 'src/content/problems/L4/P05-sliding-mesh',
         'zips': {

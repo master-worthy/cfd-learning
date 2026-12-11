@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder oscillating in fluid at rest, Re = 100, KC = 5 - CFD Learning (MWI), L7-P03  
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       pointVectorField;
+    location    "0";
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    cylinder
+    {
+        type            uniformFixedValue;   // x_c = -A sin(2 pi f t)
+        uniformValue    sine;
+        uniformValueCoeffs { amplitude (-0.0795774715 0 0); frequency 2; start 0; level (0 0 0); }
+    }
+    outer        { type fixedValue; value uniform (0 0 0); }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

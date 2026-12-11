@@ -1,0 +1,11 @@
+#!/bin/sh
+# L7-P12 eccentric journal bearing, variant sliding, OpenFOAM Foundation (v13/v14).
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+createBaffles -overwrite > log.createBaffles 2>&1
+splitBaffles -overwrite > log.splitBaffles 2>&1
+createNonConformalCouples -overwrite nonCouple1 nonCouple2 > log.createNCC 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+# torque about the cylinder axis: postProcessing/forces/0/moment.dat (ESI) or forces.dat (Foundation), z component

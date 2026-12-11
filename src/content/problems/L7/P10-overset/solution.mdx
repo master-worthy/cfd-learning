@@ -1,0 +1,108 @@
+---
+problem: L7-P10
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### What overset does
+
+<TryFirst title="How can two meshes that overlap give one solution? Reveal">
+
+Each cell of the combined mesh gets a type. Cells where the equations are solved are *calculated* (Fluent: solve cells). Background cells inside the cylinder are switched off: *holes* (Fluent: dead cells). Between the two, a band of *interpolated* cells (Fluent: receptor cells) takes its values from overlapping cells of the other mesh (donors) instead of solving. The component's outer ring is interpolated from the background, and the background cells round the hole are interpolated from the component. When the cylinder moves, the hole and the bands move with it, every time step. A cell that needs a donor and finds none is an *orphan*: the solution there is wrong.
+
+</TryFirst>
+
+### Will the move fit?
+
+<TryFirst title="At t = 1 s the cylinder is 0.1 m higher. How close is the component mesh to the channel wall? Reveal">
+
+The cylinder's centre is at y = 0.3, the component's outer edge at 0.3 + 0.09 = 0.39 and the wall at 0.41: 0.02 m, under three background cells of 0.0075 m. The interpolation stencils still fit: the reference run reports no orphans. A component that crossed the wall would cut background cells outside the domain, and the hole cutting would have to handle the wall too; keep the overset boundary inside the fluid with a few background cells to spare.
+
+</TryFirst>
+
+### What to expect from the forces
+
+<TryFirst title="Why might the drag and lift be noisy during the move? Reveal">
+
+Every time the hole moves by a cell, some background cells change type: a hole cell becomes interpolated, an interpolated cell becomes calculated. The solution in such a cell has to be filled in from its neighbours, and mass is not exactly conserved across the interpolation. The force on the cylinder sees these small jolts. Once the cylinder stops, the cell types freeze and the flow settles to the same steady state as without motion.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a> and <a href="../../l4-p01/solution/">L4-P01</a> (same channel, inflow and force reports). The table lists only what is different for this problem.</p>
+
+Track C: read `background_293x55.msh`, then append `component_annulus_96x6.msh` (File › Read › Mesh, Append) and translate the component by (0.2, 0.2) (Domain › Mesh › Transform › Translate). Read the profile `cylinder_velocity_h0.1.prof`.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Boundary Conditions › outer (component) | Type | **overset** | The component's outer edge takes its values from the background. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_overset.html#flu_ug_sec_overset_setup) |
+| Overset Interfaces › Create | background zones, component zones | **background fluid** as background; **component fluid** as component | One interface for the pair. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_overset.html#flu_ug_sec_overset_setup) |
+| Overset options | Overlap minimization; donor priority method | **defaults** (overlap minimization on) | Minimization keeps the finer mesh solving where both overlap. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_overset.html#flu_ug_sec_overset_hole_cut_overset_minimize) |
+| Dynamic Mesh › Dynamic Mesh Zones | component fluid zone (and its walls) | **Rigid Body**, profile **cylinder-move**, centre of gravity (0.2, 0.2) | The whole component zone moves with the cylinder; no smoothing or remeshing needed. | check |
+| Contours › Cell Info › Overset Cell Type | at t = 0 and t = 1 s | | PP1; also check the orphan count printed when the interface is updated. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_overset.html#flu_ug_sec_overset_cff) |
+| Run Calculation | Time Step | **0.0025 s**, to t = 8 s | Courant number below 1 near the cylinder. | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours of Overset Cell Type at t = 0 and 1 s. | ParaView: colour by `cellTypes` (0 calculated, 1 interpolated, 2 hole) at t = 1. | A disc of holes inside the cylinder, a ring of interpolated background cells round it, and the component's outermost ring interpolated (Answer key Fig. 2). No orphans. |
+| PP2 | Report plots of C_D and C_L. | `postProcessing/coeffs/0/coefficient.dat`. | Spiky C_L and C_D during the move (cells change type), then a smooth settle to the steady values; the moved and still runs end on top of each other (Answer key Fig. 1). |
+| PP3 | Contours of pressure at t = 1 s, zoomed on the overset edge. | ParaView: p with the mesh shown. | No step at the overset boundary. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<p class="notice">openfoam.org (Foundation) has no overset method. Its nearest tools are non-conformal coupling with mesh motion (L7-P12) and smoothing (L7-P02).</p>
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Two mesh directories, written by `tools/make_l7p10_cases.py`:
+
+| File | Content | Why |
+|---|---|---|
+| `cylinderMesh/system/blockMeshDict` | annulus R = 0.05–0.09 round (0.2, 0.2), 24 cells per quarter round, 6 radially; patches `cylinder` (wall) and `overset` | the component |
+| `oversetCylinder/system/blockMeshDict` | channel 2.2 × 0.41: 80 × 55 cells of 0.0075 m for x < 0.6, then 80 cells graded 4:1 to the outlet | the background |
+| `Allrun` | blockMesh (both), `mergeMeshes . ../cylinderMesh -overwrite`, `topoSet` (cellSets c0 = background, c1 = component), `setFields` (zoneID 0 / 1), `setExprBoundaryFields` (parabolic inlet), overPimpleDyMFoam | one mesh with two zones |
+| `constant/dynamicMeshDict` | `dynamicOversetFvMesh`, `displacementLaplacian` | the component moves with its cylinder (zero-gradient displacement at the overset edge: a rigid move) |
+| `0/pointDisplacement` | cylinder: `uniformFixedValue` table of (0, 0.1 sin²(πt/2), 0) for t ≤ 2 s, then 0 | the move |
+| `0/*` | `overset` patch type on the component edge; `zoneID` field | |
+| `system/fvSchemes` | `oversetInterpolation { method inverseDistance; }`; `fluxRequired { pcorr; p; }` | |
+| `system/fvSolution` | PIMPLE 2 outer, 2 correctors, `oversetAdjustPhi yes` | mass balance across the interpolation |
+| `system/controlDict` | `libs (overset)`, maxCo 0.5, end 8 s; `forceCoeffs`; `patchProbes` on the cylinder at (0.15, 0.2) and (0.25, 0.2) | a plain probe at a point on the cylinder's surface can land in a background hole cell and read zero |
+
+```sh
+cd oversetCylinder && ./Allrun    # holes, interpolated cells: "Overset analysis" lines in log.solver; cell types in the cellTypes field
+```
+
+`tools/run_l7p10.sh <name> <h> <endTime> [nt nr grading]` runs a variant (the fine component mesh too); `tools/l7p10_summary.py` writes the table and figures.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-11 (cloud). v2606 still to do.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Component outer boundary left as a wall | A second cylinder 0.18 m wide in the flow: drag far too high | Type overset |
+| Component cells much finer or coarser than the background where they overlap | Poor interpolation, possible orphans | Similar cell sizes in the overlap |
+| Probes exactly on the cylinder surface (OpenFOAM) | Zero pressure: the probe sits in a background hole cell | `patchProbes` on the cylinder patch |
+| Component moved so close to the wall that the overlap has no donors | Orphan cells; wrong flow near the wall | Keep a few background cells between the overset edge and the wall |
+
+**What-if experiments** (predict first, then run):
+
+1. Move the cylinder by 0.14 m instead of 0.1 m. What happens to the overlap at the top wall?
+2. Halve the time step. Do the spikes in C_L during the move get smaller?
+3. Refine only the component mesh (`tools/run_l7p10.sh … 48 12 2`). Which of C_D and Δp improves more, and why?

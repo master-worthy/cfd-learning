@@ -1,0 +1,140 @@
+---
+problem: L7-P03
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### What the two coefficients mean
+
+<TryFirst title="Why split the force into an acceleration part and a velocity part? Reveal">
+
+To move a body through fluid you must also accelerate some fluid with it. In potential flow that costs exactly one displaced mass for a circular cylinder: the added mass, C_m = 1, and no drag at all. A real fluid adds two things: the boundary layer and the vortices shed at each stroke. Morison's equation writes the force as
+
+F_x = −C_m ρ (πD²/4) a − ½ ρ D C_d u|u|
+
+and Fourier averaging picks the two coefficients out of any force history: multiplying by a and averaging keeps only the part in phase with the acceleration, multiplying by u keeps only the part in phase with the velocity. At KC = 5 and β = 20 published simulations give C_m ≈ 1.40–1.47 and C_d ≈ 2.02–2.10: the vortices that the cylinder runs back into add about 40 % to the potential-flow added mass.
+
+</TryFirst>
+
+### Why remeshing, and when not
+
+<TryFirst title="The amplitude is 0.8 D. Will smoothing alone survive it? Reveal">
+
+It depends on how much room there is. Smoothing spreads the displacement over the mesh between the moving wall and the fixed boundaries. In L7-P02 the channel wall was only 1.5 D above the cylinder, so a 2 D move had to squeeze the cells in that gap to nothing. Here the far wall is 14 D away, and the cylinder moves 0.8 D: with a diffusivity that keeps the cells near the cylinder rigid, the stretching is spread over a large region and every cell keeps a good shape. That is what the OpenFOAM runs do.
+
+Remeshing is needed when the motion is large compared with the room available (a valve closing, a body crossing a domain, a piston in a cylinder with no layering): then no smoothing can keep the cells valid, and the solver must replace them. The price is an interpolation of the solution onto the new cells every time it happens, which shows as small jumps in the force.
+
+</TryFirst>
+
+### Time step and mesh
+
+<TryFirst title="How small must the first cell be, and how many steps per period? Reveal">
+
+The Stokes layer on an oscillating wall is δ = √(2ν/ω) = √(2 × 0.001 / 12.57) = 0.0126 m. The OpenFOAM mesh puts its first cell at 0.0015 m (8 cells inside δ); the Fluent triangles are 0.0025 m (coarse) and 0.00125 m (fine) at the wall. With a cell of 0.0012 m round the cylinder and speeds up to about 1.5 m/s, a Courant number below 1 needs Δt below about 0.0008 s: 1 000 steps per period (Δt = 0.0005 s) is safe.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem.</p>
+
+Track C: read `oscillating_cylinder_tri.msh` (7 338 triangles; `oscillating_cylinder_tri_fine.msh` for the second run) and the profile `cylinder_oscillation.prof` (File › Read › Profile). The profile is one period of the cylinder's velocity, v_x = −cos(4πt), marked periodic (the 1 at the end of its first line). Remeshing in 2D works only on triangles, which is why these meshes are not the O-grid of the OpenFOAM case.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Transient | **Transient** | | check |
+| Models › Viscous | Laminar | **Laminar** | Re = 100 | check |
+| Materials › fluid | density, viscosity | **ρ = 1, μ = 0.001** | ν = 0.001 | check |
+| Boundary Conditions › cylinder, outer | Wall | **Wall, no slip** (cylinder moves with the mesh) | | check |
+| Dynamic Mesh, Mesh Methods | Smoothing, Layering, Remeshing | **Smoothing and Remeshing** | Remeshing needs smoothing on to move the nodes between remeshes. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_remesh_meth) |
+| Remeshing tab | Unified Remeshing (default), Methods-Based Remeshing | **Unified Remeshing** first; second run **Methods-Based** with **Local Cell** only | The help recommends unified remeshing; local cell only touches triangles that fail the criteria. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_remesh_meth) |
+| Remeshing › Mesh Scale Info… | minimum and maximum length scale, maximum skewness of the current mesh | **press it first**, then set Minimum Length Scale ≈ 0.001 m, Maximum Length Scale ≈ 0.08 m, Maximum Cell Skewness 0.7 | Cells outside these limits are marked for remeshing; take the limits from the mesh you start with. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_remesh_meth) (labels check) |
+| Remeshing › Size Remeshing Interval; Sizing Function | interval; on/off | **5**; **on** (defaults) | The sizing function keeps small cells near the cylinder after a remesh. | check |
+| Smoothing | Diffusion, parameter | **Diffusion, Boundary Distance, 1.5** | Keeps the wall cells rigid, as in the OpenFOAM case. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dyna_diff_smooth_bound) |
+| Dynamic Mesh Zones › cylinder | Type, Motion | **Rigid Body**, Motion UDF/Profile **cylinder-oscillation**, centre of gravity (0, 0) | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_move_dynamic_zones) |
+| Dynamic Mesh Zones › fluid | Type | **Deforming**, with remeshing and smoothing on | outer stays Stationary. | check |
+| Preview Mesh Motion | time step, steps | **0.0005 s, 1 000 steps** | PP1: look at the mesh at t = 0.125 s and 0.375 s (the turning points). Save the case first. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_preview) |
+| Report Definitions | Force, X direction, cylinder | **force-x**, written every step to a file | Deliverable 1; Fluent gives force per metre in 2D. | check |
+| Run Calculation | Time Step | **0.0005 s, 6 000 steps**, 20 iterations per step | | check |
+
+Compute C_m and C_d from the force file with `l7p03_summary.py` (in the reference data zip; point it at your file), or in a spreadsheet: average F·a and F·u over t = 1 to 3 s.
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Preview Mesh Motion, stop at t = 0.125 s and 0.375 s; Display › Mesh. | ParaView, Surface With Edges, at t = 0.125 and 0.375. | Fluent: new triangles appear where the cylinder has passed; the sizing function keeps them small near the wall. OpenFOAM: the O-grid shifted as a block, the far cells stretched, nothing folded. |
+| PP2 | Plot the force-x report file; add the Morison curve in a spreadsheet. | `postProcessing/forces/0/force.dat` (ESI) or `forces.dat` (Foundation: pressure + viscous); `tools/l7p03_summary.py`. | After the first period the force repeats every 0.5 s and the Morison curve follows it closely (Answer key Fig. 1). With remeshing, small spikes at each remesh. |
+| PP3 | Contours of vorticity at t = 1.125 s. | ParaView: Gradient of U (vorticity) at t = 1.125. | A pair of opposite-signed vortices on each side of the cylinder, left behind by the last stroke, which the cylinder runs back into. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<p class="notice">Standard OpenFOAM releases have no automatic remeshing of a moving mesh. Here the room round the cylinder is large enough for smoothing alone (see Pre-analysis); for motion that smoothing cannot follow, use overset meshes (L7-P10).</p>
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `oscillatingCylinder` (written by `tools/make_l7p03_cases.py`):
+
+| File | Content | Why |
+|---|---|---|
+| `system/blockMeshDict` | O-grid of four blocks from R = 0.05 to R_b = 1.5: 64 cells per quarter round, 80 radially, grading 47 (first cell 0.0015 m, growth 5 % per cell) | 20 480 cells, 8 inside the Stokes layer |
+| `constant/dynamicMeshDict` | `dynamicMotionSolverFvMesh`, `displacementLaplacian`, `diffusivity quadratic inverseDistance (cylinder)` | the cells near the cylinder move almost rigidly |
+| `0/pointDisplacement` | cylinder `uniformFixedValue` with `{ type sine; frequency 2; scale (-0.0795775 0 0); level (0 0 0); }`; outer `fixedValue` 0 | x_c = −A sin(4πt) |
+| `0/U` | cylinder `movingWallVelocity`, outer `noSlip` | |
+| `system/fvSolution` | PIMPLE: 2 outer correctors, `correctPhi yes`, pRefPoint near the far wall | closed domain: the pressure needs a reference |
+| `system/controlDict` | pimpleFoam, Δt 0.0005 s, end 3 s; `forces` on the cylinder every step | |
+
+```sh
+./Allrun    # blockMesh, checkMesh, pimpleFoam; force in postProcessing/forces/0/force.dat (0.01 m deep: divide by 0.01 for per metre)
+```
+
+`tools/run_l7p03.sh <name> <N> <dt> [diffusivity]` runs a variant; the reference set is in its header. `tools/l7p03_summary.py` writes the coefficients.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-11 (cloud). v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** the same script writes `oscillatingCylinder` for openfoam.org:
+
+| File | Contents | Why |
+|---|---|---|
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libfvMotionSolvers.so"); motionSolver displacementLaplacian; diffusivity quadratic inverseDistance (cylinder); }` | fvMeshMover syntax |
+| `0/pointDisplacement` | `uniformValue sine; uniformValueCoeffs { amplitude (-0.0795775 0 0); frequency 2; start 0; level (0 0 0); }` | the Foundation form of the sine function |
+| `system/fvSolution` | adds `correctMeshPhi yes;` | required entry |
+| `system/controlDict` | `solver incompressibleFluid;`; `forces` writes `forces.dat` as (pressure) (viscous) | add the two for the total |
+
+```sh
+./Allrun    # blockMesh, checkMesh, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11), base set-up. Data: `data/runs_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Quad mesh with remeshing on (2D) | Nothing is remeshed: remeshing works on triangles only; the quads just deform | Triangles where remeshing is wanted |
+| Length scales or skewness limit left at values that do not fit the mesh | Remeshing every step (slow, noisy force) or never (cells degrade) | Press Mesh Scale Info… and set the limits from it |
+| Averaging over the first period | C_m and C_d off by several per cent: the flow has not yet settled into its periodic state | Average over periods 3–6 |
+| Force for the 0.01 m deep OpenFOAM case used as per metre | Coefficients 100 times too small | Divide by the depth |
+| Sign of the force taken the wrong way | C_m and C_d negative | Force *on* the cylinder; the fluid resists the motion |
+
+**What-if experiments** (predict first, then run):
+
+1. Make ν ten times smaller (Re = 1 000, β = 200). Does C_m move towards 1 or away? (Hint: thinner boundary layer, stronger vortices.)
+2. Halve the amplitude (KC = 2.5). Which coefficient changes more?
+3. Bring the far wall in to R_b = 0.3 m. When does smoothing alone start to fail, and what happens to C_m?

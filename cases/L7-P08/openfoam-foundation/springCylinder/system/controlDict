@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder on a spring in a fixed outer cylinder (six DOF) - CFD Learning (MWI), L7-P08
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         3;              // three periods
+deltaT          0.005;          // 200 steps per period; tools/run_l7p08.sh varies it
+writeControl    adjustableRunTime;
+writeInterval   0.5;
+writeFormat     ascii;
+writePrecision  12;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  no;
+
+// ************************************************************************* //

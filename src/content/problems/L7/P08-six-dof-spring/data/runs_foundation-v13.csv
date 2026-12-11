@@ -1,0 +1,2 @@
+run,set-up,end time (s),period (s),error %,amplitude after last half cycle %
+base,3 840 cells · dt 0.005 s · relaxation 0.4 · 10 outer correctors,3.000,0.99868,-0.132,98.0

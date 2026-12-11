@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder on a spring in a fixed outer cylinder (six DOF) - CFD Learning (MWI), L7-P08
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dynamicFvMesh   dynamicMotionSolverFvMesh;
+motionSolverLibs (sixDoFRigidBodyMotion);
+motionSolver    sixDoFRigidBodyMotion;
+
+    patches         (cylinder);
+    innerDistance   0.02;           // cells within 0.02 m of the cylinder move with it
+    outerDistance   0.13;           // cells beyond 0.13 m stay fixed; in between the motion is blended
+    mass            7.853981634e-05;       // = displaced fluid mass (density ratio 1)
+    centreOfMass    (0 0 0.005);
+    momentOfInertia (1e-6 1e-6 1e-6);   // rotation is constrained
+    g               (0 0 0);
+    rho             rhoInf;
+    rhoInf          1;
+    report          on;
+    accelerationRelaxation 0.4;     // needed: the added mass (1.13 m) exceeds the body mass; tools/run_l7p08.sh varies it
+    solver          { type Newmark; }
+    constraints
+    {
+        yLine       { sixDoFRigidBodyMotionConstraint line; centreOfRotation (0 0 0.005); direction (0 1 0); }
+        noRotation  { sixDoFRigidBodyMotionConstraint orientation; centreOfRotation (0 0 0.005); }
+    }
+    restraints
+    {
+        spring
+        {
+            sixDoFRigidBodyMotionRestraint linearSpring;
+            anchor          (0 -0.0025 0.005);     // equilibrium 0.0025 m below the start
+            refAttachmentPt (0 0 0.005);
+            stiffness       0.006614672358;       // N/m, gives T = 1 s with the exact added mass
+            damping         0;
+            restLength      0;
+        }
+    }
+
+// ************************************************************************* //

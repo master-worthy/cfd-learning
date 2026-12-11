@@ -1,0 +1,13 @@
+#!/bin/sh
+# L7-P10 cylinder moved on an overset mesh (DFG 2D-1), OpenFOAM ESI: component and background meshes, merge, zones, solve.
+cd "${0%/*}" || exit 1
+(cd ../cylinderMesh && blockMesh > log.blockMesh 2>&1)
+blockMesh > log.blockMesh 2>&1
+mergeMeshes . ../cylinderMesh -overwrite > log.mergeMeshes 2>&1
+topoSet > log.topoSet 2>&1
+setFields > log.setFields 2>&1
+setExprBoundaryFields > log.setExprBoundaryFields 2>&1
+checkMesh > log.checkMesh 2>&1
+overPimpleDyMFoam > log.solver 2>&1
+touch case.foam
+# Cd, Cl: postProcessing/coeffs/0/coefficient.dat; probes: postProcessing/probes/0/p; cellTypes field: 0 calculated, 1 interpolated, 2 hole

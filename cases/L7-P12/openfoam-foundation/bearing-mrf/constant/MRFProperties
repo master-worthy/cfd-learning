@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Eccentric journal bearing, inner cylinder rotating (Stokes flow) - CFD Learning (MWI), L7-P12
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      MRFProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+MRF
+{
+    cellZone    rotor;
+    origin      (0 -0.01 0);
+    axis        (0 0 1);
+    omega       1.0;
+}
+
+// ************************************************************************* //

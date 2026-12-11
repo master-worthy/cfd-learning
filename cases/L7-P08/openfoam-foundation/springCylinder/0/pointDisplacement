@@ -1,0 +1,22 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder on a spring in a fixed outer cylinder (six DOF) - CFD Learning (MWI), L7-P08
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       pointVectorField;
+    location    "0";
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    cylinder     { type calculated; value uniform (0 0 0); }
+    outer        { type fixedValue; value uniform (0 0 0); }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

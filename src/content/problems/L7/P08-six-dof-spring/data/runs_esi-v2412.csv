@@ -1,0 +1,6 @@
+run,set-up,end time (s),period (s),error %,amplitude after last half cycle %
+base,3 840 cells · dt 0.005 s · relaxation 0.4 · 10 outer correctors,3.000,0.99868,-0.132,98.0
+N2,15 360 cells · dt 0.0025 s · relaxation 0.4 · 10 outer · to t = 2 s,2.000,0.99945,-0.055,99.1
+relax1,as base · no acceleration relaxation (1.0),3.000,0.99868,-0.132,97.7
+weak,as base · 1 outer corrector (body moved once per step),3.000,0.99914,-0.086,138.5
+weakNoRelax,1 outer corrector · no acceleration relaxation,0.660,unstable,–,–

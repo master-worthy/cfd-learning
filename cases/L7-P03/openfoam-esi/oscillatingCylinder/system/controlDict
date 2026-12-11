@@ -1,0 +1,44 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder oscillating in fluid at rest, Re = 100, KC = 5 - CFD Learning (MWI), L7-P03  
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         3;              // six periods of 0.5 s; coefficients from the last four
+deltaT          0.0005;         // 1000 steps per period; tools/run_l7p03.sh varies it
+writeControl    adjustable;
+writeInterval   0.5;
+writeFormat     ascii;
+writePrecision  12;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  no;
+
+functions
+{
+    forces
+    {
+        type            forces;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 0 0);
+    }
+}
+
+// ************************************************************************* //

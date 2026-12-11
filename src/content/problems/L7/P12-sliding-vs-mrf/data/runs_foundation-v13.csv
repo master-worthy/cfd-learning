@@ -1,0 +1,4 @@
+run,set-up,end (iterations or s),torque (N m/m),error %
+wall,static mesh · rotating wall,354,-7.99246e-05,-0.214
+mrf,static mesh · MRF zone,354,-7.99246e-05,-0.214
+sliding,rotor ring turns · sliding interface,1.5,-7.99271e-05,-0.210

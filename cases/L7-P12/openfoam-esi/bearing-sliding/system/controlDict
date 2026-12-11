@@ -1,0 +1,43 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Eccentric journal bearing, inner cylinder rotating (Stokes flow) - CFD Learning (MWI), L7-P12
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         1.5;
+deltaT          0.002;
+writeControl    adjustable;
+writeInterval   0.5;
+writeFormat     ascii;
+writePrecision  12;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    forces
+    {
+        type            forces;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (inner);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 -0.01 0);   // torque about the cylinder's own axis
+    }
+}
+
+// ************************************************************************* //

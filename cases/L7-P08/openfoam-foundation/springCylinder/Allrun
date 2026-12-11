@@ -1,0 +1,8 @@
+#!/bin/sh
+# L7-P08 cylinder on a spring (six DOF), OpenFOAM Foundation (v13/v14): blockMesh, foamRun.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+# centre of mass against time: lines "Centre of mass" in log.solver (tools/l7p08_exact.py reads them)

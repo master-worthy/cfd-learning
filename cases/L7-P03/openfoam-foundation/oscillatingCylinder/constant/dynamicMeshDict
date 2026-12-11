@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder oscillating in fluid at rest, Re = 100, KC = 5 - CFD Learning (MWI), L7-P03  
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+mover
+{
+    type            motionSolver;
+    libs            ("libfvMotionSolvers.so");
+    motionSolver    displacementLaplacian;
+    diffusivity     quadratic inverseDistance (cylinder);
+}
+
+// ************************************************************************* //

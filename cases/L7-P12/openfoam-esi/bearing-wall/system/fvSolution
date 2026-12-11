@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Eccentric journal bearing, inner cylinder rotating (Stokes flow) - CFD Learning (MWI), L7-P12
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "(p|pcorr).*" { solver GAMG; smoother GaussSeidel; tolerance 1e-10; relTol 0.01; }
+    "U.*"       { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0; }
+}
+SIMPLE
+{
+    consistent      yes;
+    nNonOrthogonalCorrectors 1;
+    pRefPoint       (0 0.035 0.005);
+    pRefValue       0;
+    residualControl { p 1e-8; U 1e-10; }
+}
+relaxationFactors { equations { U 0.9; ".*" 0.9; } fields { p 1; } }
+
+// ************************************************************************* //

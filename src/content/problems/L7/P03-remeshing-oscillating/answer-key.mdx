@@ -1,0 +1,44 @@
+---
+problem: L7-P03
+check:
+  - {key: cm, value: 1.435, tolerance: 0.055, mode: rel, note: "Published band 1.40-1.47 (arXiv 2103.06210, Table 3); accepted 1.36-1.51"}
+  - {key: cd, value: 2.06, tolerance: 0.05, mode: rel, note: "Published band 2.02-2.10 (arXiv 2103.06210, Table 3); accepted 1.96-2.16"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+At KC = 5 and β = 20 (Re = 100) published simulations give **C_m = 1.40–1.47** and **C_d = 2.02–2.10** (two-dimensional: Zhao & Cheng 2014, Uzunoğlu et al. 2001, Nehari et al. 2004 and the authors' own; three-dimensional: Nehari et al. 2004). The reference run gives **C_m = 1.449, C_d = 2.096**, inside both bands.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11): pimpleFoam with Laplacian mesh motion (no remeshing), O-grid of 20 480 cells, coefficients averaged over t = 1 to 3 s (periods 3 to 6). The base run was stopped by a machine restart at t = 2.05 s and continued from the t = 2 s fields; the force history joins smoothly.
+
+<CsvTable src="L7/P03-remeshing-oscillating/data/runs_esi-v2412.csv" headers={['Run', 'Set-up', 'End time (s)', 'C_m', 'C_d', 'C_m in band', 'C_d in band']} />
+
+Foundation v13, base set-up (`data/runs_foundation-v13.csv`): C_m = 1.449, C_d = 2.096, the same to three decimals. It was also stopped by the restart (at t = 1.01 s) and continued from t = 1 s.
+
+What the numbers say:
+
+- **The vortices matter.** Potential flow would give C_m = 1 and no drag. The run's C_m = 1.45 means the fluid carried with the cylinder is 45 % more than one displaced mass: the two vortices left by each stroke are pushed and pulled along. C_d = 2.1 is the energy the cylinder loses into the boundary layer and the vortices every cycle.
+- **The time step is not the limit.** Doubling it (500 steps per period) changes C_d in the third decimal only.
+- **Smoothing was enough here.** The far wall is 14 D away and the amplitude is 0.8 D, so the stretching is spread over a large region. At the turning points (t = 0.125 s and 0.375 s, mesh moved alone with `moveDynamicMesh`) `checkMesh` reports maximum non-orthogonality 6.1° (0° at the start) and maximum skewness 0.20 (0.005 at the start): the cells stay good. Compare L7-P02, where a channel wall 1.5 D away made smoothing fail.
+- **In Fluent with remeshing** expect the same coefficients to within a few per cent, with small spikes in the force each time cells are replaced. Their size tells you how big the interpolation error of a remesh is.
+
+<Figure src="L7/P03-remeshing-oscillating/fig/l7p03-force.svg" alt="In-line force per metre against time for three seconds. The computed force is a smooth wave of amplitude about 0.16 N/m and period 0.5 s; the Morison curve with C_m 1.45 and C_d 2.10 lies on it. The averaging window from 1 to 3 seconds is shaded." caption="Fig. L7P03-1. In-line force on the cylinder, OpenFOAM ESI, with the Morison fit from the Fourier-averaged coefficients." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The published values spread over about 5 % (different codes, domains and meshes). The bands add about 3 % on each side for a practice mesh and for the interpolation of remeshing. A run that misses the vortex shedding (too coarse, too few steps) gives C_m near 1 and C_d well below 2; averaging over the first period, when the flow is still starting up, also moves both coefficients out of the band.
+
+</div>
+
+## Sources
+
+1. Reference band: Table 3 of *Fluid forces and vortex patterns of an oscillating cylinder pair in still water with both side-by-side and tandem configurations*, arXiv 2103.06210 ([arXiv](https://arxiv.org/abs/2103.06210), opened 2026-12-11). Its Eq. 1 defines C_m as the coefficient in phase with the acceleration (added mass, no Froude–Krylov part) and C_d in phase with the velocity, averaged as on the Question tab. The values it collects: Zhao & Cheng 2014 (J. Fluid Mech. 751), Uzunoğlu, Tan & Price 2001 (Int. J. Numer. Meth. Eng. 50), Nehari, Armenio & Ballio 2004 (J. Fluid Mech. 520).
+2. Ansys Fluent 2025 R2 User's Guide, §14.6.2.3 Remeshing ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_remesh_meth)): remeshing in 2D works on triangles; unified remeshing is the recommended default.

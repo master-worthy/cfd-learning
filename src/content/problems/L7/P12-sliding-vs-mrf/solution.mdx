@@ -1,0 +1,121 @@
+---
+problem: L7-P12
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help. The sliding mesh itself is set up step by step in <a href="../../l4-p05/solution/">L4-P05</a>.</p>
+
+## Pre-analysis
+
+### Why every method must agree here
+
+<TryFirst title="MRF is called an approximation. Why is it exact in this problem? Reveal">
+
+MRF solves the zone in a frame that turns with the rotor, as if the flow there were steady in that frame. That is exact when the geometry the zone sees does not change as it turns: a round shaft turning about its own axis looks the same at every instant. A rotor with blades does change (the blades pass the stator), so MRF freezes one position (frozen rotor) and misses the unsteady interaction that a sliding mesh resolves. Here the rotor ring holds only a circle, so the steady MRF flow, the moving-wall flow and the settled sliding-mesh flow are the same flow.
+
+</TryFirst>
+
+### Is the flow really Stokes flow?
+
+<TryFirst title="How small must Re be, and what does inertia change? Reveal">
+
+Re = Ω r₁ (r₂ − r₁)/ν = 1 × 0.02 × 0.02/0.01 = 0.04. Inertia changes the torque only at order Re² or so, far below the 0.2 % mesh error here. The torque is then linear in Ω and μ: double the speed, double the torque.
+
+</TryFirst>
+
+### How long must the sliding run go?
+
+<TryFirst title="The sliding case starts from rest. When is it settled? Reveal">
+
+Momentum spreads across the gap by viscosity in a time of order (r₂ − r₁)²/ν = 0.04 s, but the slowest mode of the whole bearing decays more slowly: the reference run's torque approaches its final value with a time constant of about 0.1 s. By 1.5 s it is settled to better than 0.01 %.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem.</p>
+
+Track C: read `bearing_160x24.msh`. It has two cell zones, **rotor** and **stator**, and the interface pair **rotor-interface** / **stator-interface**: create a mesh interface from them first (Setup › Mesh Interfaces › New…), for all three methods.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Mesh Interfaces | New… | **rotor-interface** with **stator-interface** | The nodes on r = 0.026 are duplicated, so the zones touch only through the interface. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_slide_set_solve.html) |
+| Materials › fluid | density, viscosity | **ρ = 1, μ = 0.01** | | check |
+| Models › Viscous | Laminar | **Laminar** | | check |
+| **(a) moving wall:** Boundary Conditions › inner | Wall › Moving Wall, Rotational | **Absolute, 1 rad/s, axis origin (0, −0.01)** | Both cell zones stationary; steady. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| **(b) MRF:** Cell Zone Conditions › rotor | Frame Motion; Rotation-Axis Origin; Speed | **on; (0, −0.01); 1 rad/s** | Steady. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_mzrrf.html#flu_ug_sec_mrf_angvel) |
+| (b) Boundary Conditions › inner | wall velocity absolute or relative to the adjacent cell zone | **relative to the adjacent cell zone, 0** | At rest in the rotating frame = turning with the shaft. Absolute 0 would stop it. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_mzrrf.html#flu_ug_sec_mrf_angvel) |
+| **(c) sliding:** General › Time; Cell Zone Conditions › rotor | Transient; Mesh Motion | **Transient; Mesh Motion on, origin (0, −0.01), 1 rad/s** | Wall velocity of inner stays zero relative to the moving mesh (the default). | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_slide_set_solve.html) |
+| (c) Run Calculation | Time Step | **0.002 s, 750 steps** | | check |
+| Report Definitions | Moment on inner, about (0, −0.01), z axis | **every iteration / step** | Fluent 2D reports per metre of depth. | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Graphics › Pathlines (or contours of stream function). | ParaView: Stream Tracer seeded on a line across the wide gap. | The flow follows the shaft round the narrow gap, but the wide gap holds a recirculation eddy next to the bush: the narrow gap cannot pass all the flow the shaft drags, so some returns. |
+| PP2 | Lines from (0, −0.03) to (0, −0.04) and from (0, 0.01) to (0, 0.04); XY plot of tangential velocity. | Plot Over Line on the same lines; Calculator for u_θ. | A smooth curve through the interface with no kink. Narrow gap: from 0.02 m/s at the shaft to 0 at the bush, close to linear. Wide gap (exact solution): from −0.02 m/s at the shaft (the shaft's top moves in −x), through zero at about y = 0.028 m, then reversed, up to +0.0007 m/s near y = 0.034 m: the eddy. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Three cases, written by `tools/make_l7p12_cases.py`, on the same blockMesh grid (four blocks round the shaft in cellZone `rotor`, four outside in `stator`; grid lines on rays from the shaft's centre, which keeps the cells close to orthogonal):
+
+| Case | What makes the shaft turn | Solver |
+|---|---|---|
+| `bearing-wall` | `inner { type rotatingWallVelocity; origin (0 -0.01 0); axis (0 0 1); omega 1; }` | simpleFoam |
+| `bearing-mrf` | `constant/MRFProperties`: `MRF1 { cellZone rotor; active yes; nonRotatingPatches (); origin (0 -0.01 0); axis (0 0 1); omega 1; }`; `inner` `fixedValue (0 0 0)` (a wall in the zone turns with it) | simpleFoam |
+| `bearing-sliding` | separate vertices at r = 0.026, patches `AMI1`/`AMI2` of type `cyclicAMI`; `dynamicMotionSolverFvMesh`, `solidBody`, `rotatingMotion` for cellZone `rotor`; `inner` `movingWallVelocity` | pimpleFoam, Δt 0.002 s, to 1.5 s |
+
+All three: `forces` on `inner` with `CofR (0 -0.01 0)`, torque = z component of `postProcessing/forces/0/moment.dat` divided by the 0.01 m depth. The pressure needs a reference (`pRefPoint`): the domain is closed.
+
+The transient case uses `momentumPredictor no`: with it on, this very viscous transient (Re = 0.04, ν Δt/Δx² far above 1) blew up within two time steps on every mesh tried; without it, it is stable.
+
+```sh
+./Allrun    # in each case directory
+```
+
+`tools/run_l7p12.sh <name> <variant> <N> [dt]` runs a variant; `tools/l7p12_summary.py` compares with the exact torque.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-11 (cloud). v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** the same script writes the three cases for openfoam.org:
+
+| Case | Differences from ESI |
+|---|---|
+| `bearing-wall` | none apart from `physicalProperties` / `momentumTransport` and `solver incompressibleFluid;` |
+| `bearing-mrf` | `MRFProperties`: `MRF { cellZone rotor; origin (0 -0.01 0); axis (0 0 1); omega 1; }`; `inner { type MRFnoSlip; }` |
+| `bearing-sliding` | one connected mesh; `createBaffles` on the cylinder r = 0.026 round (0, −0.01), `splitBaffles`, `createNonConformalCouples nonCouple1 nonCouple2`; `mover { type motionSolver; motionSolver solidBody; cellZone rotor; … }`; `PIMPLE { correctPhi yes; correctMeshPhi no; momentumPredictor no; }` |
+
+The Foundation `forces.dat` writes pressure and viscous parts separately: torque = sum of the two z moments.
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11), all three cases. Data: `data/runs_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| MRF zone with the shaft wall at absolute velocity 0 (Fluent) or in `nonRotatingPatches` (ESI) | No flow, no torque | Wall at rest relative to the zone |
+| Rotation axis at the bush centre (0, 0) instead of the shaft's | MRF: the rotor ring sweeps through the stator; sliding: the rotor zone moves off-centre and the interface tears | Axis through the shaft's own centre |
+| Moment taken about the origin | Torque includes the side force times the offset: a different number | Moment centre (0, −0.01) |
+| Interface not created (Fluent) | The two zones are not connected: the stator sees a wall at r = 0.026 | Mesh Interfaces › New… |
+
+**What-if experiments** (predict first, then run):
+
+1. Raise the offset to e = 0.015 m (three quarters of the gap). By how much does the torque rise, and where does the eddy appear? (`python3 tools/wannier_exact.py 0.02 0.04 0.015` gives the exact torque for μ = 1 and a shaft surface speed of 1 m/s; scale by μ Ω r₁.)
+2. Raise Ω to 100 rad/s (Re = 4). Which methods still agree with each other, and with Wannier?
+3. Put a small key (a bump) on the shaft. Which of the three methods is still exact?

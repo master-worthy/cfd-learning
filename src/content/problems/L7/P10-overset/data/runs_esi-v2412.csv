@@ -1,0 +1,5 @@
+run,set-up,Cd,Cd_err_pct,Cl,Cl_err_pct,dp,dp_err_pct,holes_t1,interpolated_t1,missing-donor warnings in log
+still,component 96 × 6 · no motion,5.4737,-1.897,-0.00063,-105.9,0.10930,-6.99,178,142,none
+move,component 96 × 6 · moved 0.1 m and back,5.4739,-1.894,-0.00123,-111.6,0.10930,-6.99,185,142,none
+stillFine,component 192 × 12 graded · no motion,5.5214,-1.042,0.04338,308.6,0.11431,-2.74,176,238,none
+moveFine,component 192 × 12 graded · moved 0.1 m and back,5.5215,-1.039,0.04252,300.4,0.11431,-2.73,181,237,none

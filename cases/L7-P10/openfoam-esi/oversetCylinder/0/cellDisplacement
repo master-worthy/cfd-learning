@@ -1,0 +1,23 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved on an overset mesh, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P10
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      cellDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+    overset      { patchType overset; type zeroGradient; }
+    ".*"         { type cellMotion; value $internalField; }
+}
+
+// ************************************************************************* //

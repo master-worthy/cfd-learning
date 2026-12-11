@@ -1,0 +1,43 @@
+---
+problem: L7-P08
+check:
+  - {key: period, value: 1.0000, tolerance: 0.01, mode: rel, note: "Exact: 2 pi sqrt(m (1 + C_a) / k), C_a = 17/15"}
+  - {key: ca, value: 1.13333, tolerance: 0.03, mode: rel, note: "Exact: (Rb^2 + R^2)/(Rb^2 - R^2) = 17/15"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The added mass of a cylinder moving inside a concentric fixed cylinder, in potential flow, is m_a = ρπR² (R_b² + R²)/(R_b² − R²) per metre: **C_a = m_a/m = 17/15 = 1.13333** for R_b = 4R and a body as dense as the fluid. The period is **T = 2π√(m(1 + C_a)/k) = 1.0000 s** (k was chosen to make it so). Without the fluid it would be 0.6847 s. Derivation on the Solution tab.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11): pimpleFoam with `sixDoFRigidBodyMotion` (Newmark integrator), `linearSpring` restraint, line and orientation constraints, backward in time. Period from the crossings of equilibrium; amplitude = largest excursion in the last half cycle as a percentage of the initial 2.5 mm.
+
+<CsvTable src="L7/P08-six-dof-spring/data/runs_esi-v2412.csv" headers={['Run', 'Set-up', 'End time (s)', 'Period (s)', 'Error %', 'Amplitude, last half cycle %']} />
+
+Foundation v13, base set-up: `data/runs_foundation-v13.csv`.
+
+What the numbers say:
+
+- **The added mass is captured.** The period is 0.13 % short of 1 s on the base mesh, so the measured C_a = (T/0.6847)² − 1 = 1.128, 0.5 % below 17/15. Leaving out the fluid would give 0.685 s; using the added mass of an unconfined cylinder (C_a = 1) would give 0.968 s. The confinement matters and the solver gets it. On the finer mesh with half the time step (15 360 cells, dt 0.0025 s) the error drops to −0.055 %, so it is discretisation error and not a modelling gap.
+- **The coupling between the body and the flow is the hard part.** Here the added mass is larger than the body's own mass. If the body is moved once per time step with the force from the previous flow solution (one outer corrector), the energy grows: the amplitude reaches 138 % after three periods, and without acceleration relaxation the run blows up in less than one period. Iterating the flow and the body within each step (10 outer correctors here; Fluent's **Implicit Update**, L7-P09) makes it stable.
+- **The amplitude decays by about 2 % in three periods** on the base mesh: numerical dissipation of the backward scheme and of the moving mesh. A truly inviscid exact solution would not decay.
+
+<Figure src="L7/P08-six-dof-spring/fig/l7p08-motion.svg" alt="Position of the cylinder relative to its equilibrium against time for three seconds. The exact curve is a cosine of amplitude 2.5 mm with period 1 s; a dotted cosine with period 0.685 s shows the motion without fluid. The run's circles lie on the 1 s curve." caption="Fig. L7P08-1. Cylinder position against time, ESI 3 840 cells, against the exact solution and the motion without fluid." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The base run is within 0.13 % in period, and the finer run within 0.06 %. A 1 % band on the period allows coarser meshes and larger time steps, but a missing or wrong fluid force (no confinement, wrong depth in 2D, wrong mass) changes it by 3 % or more. C_a depends on the square of the period, so it gets 3 %.
+
+</div>
+
+## Sources
+
+1. Exact solution: derived on the Solution tab (potential flow between concentric cylinders; the result is the classical added-mass formula for a cylinder in a concentric cylindrical enclosure).
+2. Ansys Fluent 2025 R2 User's Guide, §14.6.5 Six DOF Solver Settings ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_sec_set_sixdof_par)).

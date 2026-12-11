@@ -1,0 +1,128 @@
+---
+problem: L7-P08
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The added mass
+
+<TryFirst title="Why does the fluid make the cylinder behave as if heavier, and by how much? Reveal">
+
+To accelerate the cylinder you must also accelerate the fluid it pushes aside. For a small motion of an ideal (inviscid) fluid, the flow is potential flow and its kinetic energy is proportional to the square of the cylinder's speed: ½ m_a U². For a cylinder of radius R moving with speed U inside a fixed cylinder of radius R_b (concentric, small amplitude), the potential is φ = A (r + R_b²/r) cos θ with A chosen so that ∂φ/∂r = U cos θ on r = R: A = −U R²/(R_b² − R²). The kinetic energy gives
+
+m_a = ρπR² (R_b² + R²)/(R_b² − R²) per metre of depth.
+
+Unconfined (R_b → ∞) this is ρπR², the classical added mass of a cylinder. With R_b = 4R the factor is 17/15 = 1.1333: the walls make it 13 % larger. The equation of motion is (m + m_a) ÿ + k y = 0, so T = 2π√((m + m_a)/k).
+
+</TryFirst>
+
+### Why the coupling is delicate
+
+<TryFirst title="What goes wrong if the solver moves the body once per step with the force from the last step? Reveal">
+
+The fluid force contains −m_a ÿ. If the body is advanced with the force computed from the *previous* acceleration, the force acts with a lag. When m_a > m (here m_a = 1.13 m), the lag amplifies the motion every step: the scheme is unstable whatever the time step. The cure is to iterate within the time step until body and flow agree (Fluent: **Implicit Update**; OpenFOAM: several PIMPLE outer correctors with `moveMeshOuterCorrectors yes`), usually helped by under-relaxing the body's acceleration (OpenFOAM: `accelerationRelaxation`).
+
+</TryFirst>
+
+### Mesh motion
+
+<TryFirst title="The cylinder moves only 2.5 mm. Which mesh update method? Reveal">
+
+Smoothing. The motion is 5 % of the radius and 2 % of the gap: the cells deform very little. OpenFOAM's six DOF solver moves the cells within an inner distance rigidly with the body and blends the motion to zero at an outer distance.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem.</p>
+
+Track C: read `spring_cylinder_128x30.msh`. Zones: **inner** (the cylinder) and **outer** (walls). In 2D Fluent works per metre of depth: mass 7.854 × 10⁻³ kg and spring constant 0.661467 N/m. Compile `sdof_spring.c` (Parameters & Customization › User Defined Functions › Compiled).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Transient | **Transient** | | check |
+| Models › Viscous | Inviscid or Laminar | **Inviscid** | The exact answer is for an ideal fluid. (The OpenFOAM cases use ν = 10⁻⁷ instead.) | check |
+| Boundary Conditions › outer | Wall | **Specified Shear 0** (or leave as wall: inviscid) | | check |
+| Dynamic Mesh › Options | In-Cylinder, Six DOF, Implicit Update, … | **Six DOF** on; **Implicit Update** on | Implicit update iterates body and flow within the step (see Pre-analysis). | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_sec_set_sixdof_par) |
+| Six DOF Settings | Gravitational Acceleration; Write Motion History | **0**; **on** | No gravity; the history file gives deliverable 1. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_sec_set_sixdof_par) |
+| Implicit Update Settings | Update Interval; Motion Relaxation; Residual Criteria | **1**, **0.5–0.8**, defaults | Under-relaxing the motion is the equivalent of OpenFOAM's `accelerationRelaxation`. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_sec_set_imp_up) |
+| Mesh Methods | Smoothing | **Smoothing (Diffusion, parameter 1.5)** | Small motion; keeps the cells next to the cylinder rigid. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dyna_diff_smooth_bound) |
+| Dynamic Mesh Zones › inner | Type; Six DOF; Six DOF UDF | **Rigid Body**; **On**; properties UDF **spring_cylinder** (mass, constraints and spring force); centre of gravity **(0, 0)** | Without the UDF: Six DOF properties with mass 7.854 × 10⁻³ kg, one-DOF translation along y, and a spring if your release offers one (check). | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_move_dynamic_zones) |
+| Dynamic Mesh Zones › fluid | Type | **Deforming** | | check |
+| Run Calculation | Time Step | **0.005 s, 600 steps**, 20 iterations per step | | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Six DOF motion history file (or a report of the zone's centre of gravity), plotted against Flow Time with the exact curves. | `grep "Centre of mass" log.solver` (the case's `report on`), or `tools/l7p08_exact.py`. | A cosine of period 1.00 s (Answer key Fig. 1), not 0.685 s. |
+| PP2 | Contours of pressure and velocity vectors at t = 0.25 s. | ParaView at t = 0.25: pressure, Glyph of U. | A dipole: high pressure ahead of the cylinder, low behind; fluid flows round it from front to back through the gap. The fluid speed in the gap is comparable to the cylinder's: that is the added mass. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `springCylinder` (written by `tools/make_l7p08_cases.py`):
+
+| File | Content | Why |
+|---|---|---|
+| `system/blockMeshDict` | annulus of four blocks, 32 cells per quarter round, 30 across the gap (graded 4:1) | |
+| `constant/dynamicMeshDict` | `motionSolver sixDoFRigidBodyMotion`; patches (cylinder); innerDistance 0.02, outerDistance 0.13; mass 7.854 × 10⁻⁵ kg (0.01 m depth); constraints `line` (direction y) and `orientation`; restraint `linearSpring` (anchor 0.0025 m below the start, stiffness 6.61467 × 10⁻³ N/m for 0.01 m); `accelerationRelaxation 0.4`; Newmark | the body and its spring |
+| `0/U` | cylinder `movingWallVelocity`; outer `slip` | with ν = 10⁻⁷ the cylinder's wall shear is negligible: the flow stays nearly potential |
+| `0/pointDisplacement` | cylinder `calculated`, outer `fixedValue` 0 | the six DOF solver sets the cylinder's motion |
+| `system/fvSolution` | PIMPLE: 10 outer correctors, `moveMeshOuterCorrectors yes`, `correctPhi yes` | strong coupling: the body moves in every outer corrector |
+| `system/controlDict` | pimpleFoam, Δt 0.005 s, end 3 s | 200 steps per period |
+
+```sh
+./Allrun    # blockMesh, checkMesh, pimpleFoam; positions in log.solver ("Centre of mass")
+```
+
+`tools/run_l7p08.sh <name> <N> <dt> <accelerationRelaxation> <nOuterCorrectors>` runs a variant; the reference set is listed in its header.
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-11 (cloud). v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** the same script writes `springCylinder` for openfoam.org:
+
+| File | Contents | Why |
+|---|---|---|
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libsixDoFRigidBodyMotion.so"); motionSolver sixDoFRigidBodyMotion; … }` with the same body, constraints and spring | fvMeshMover syntax |
+| `constant/physicalProperties`, `momentumTransport` | `nu 1e-07`, laminar | |
+| `system/fvSolution` | adds `correctMeshPhi yes;` | required entry |
+| `system/controlDict` | `solver incompressibleFluid;` | |
+
+```sh
+./Allrun    # blockMesh, checkMesh, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11), base set-up. Data: `data/runs_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Mass entered for the wrong depth (2D Fluent is per metre; the OpenFOAM case is 0.01 m deep) | Period wrong by a factor √100 or more | Mass and spring constant for the same depth as the forces |
+| Explicit coupling (no implicit update / one outer corrector) with m_a > m | Amplitude grows; the run blows up | Implicit update / several outer correctors, with motion relaxation |
+| Viscous no-slip cylinder with a resolved boundary layer and realistic ν | Period a little longer and the motion damps | Fine for a real case, but not the exact answer here |
+| Gravity left on | The cylinder sinks to a new equilibrium (neutrally buoyant only if ρ_body = ρ_fluid exactly and buoyancy is modelled) | Gravity 0 for this test |
+
+**What-if experiments** (predict first, then run):
+
+1. Make the cylinder ten times denser. What period do you expect, and does the coupling still need implicit update?
+2. Move the outer wall out to R_b = 10R. What is C_a now?
+3. Use ν = 0.001 with a no-slip cylinder. How much does the period change, and why does the motion now die out?

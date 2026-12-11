@@ -1,0 +1,8 @@
+#!/bin/sh
+# L7-P03 cylinder oscillating in fluid at rest (Re = 100, KC = 5), OpenFOAM ESI: blockMesh, pimpleFoam.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+pimpleFoam > log.solver 2>&1
+touch case.foam
+# force on the cylinder: postProcessing/forces/0/ (tools/l7p03_summary.py reads it)

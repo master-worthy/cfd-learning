@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Eccentric journal bearing, inner cylinder rotating (Stokes flow) - CFD Learning (MWI), L7-P12
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (0 0 0);
+boundaryField
+{
+    inner        { type movingWallVelocity; value uniform (0 0 0); }   // MRF (ESI): a wall inside the MRF zone turns with it
+    outer        { type noSlip; }
+    frontAndBack { type empty; }
+    "AMI.*"      { type cyclicAMI; }
+}
+
+// ************************************************************************* //

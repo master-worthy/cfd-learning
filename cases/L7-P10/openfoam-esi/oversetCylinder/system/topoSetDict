@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved on an overset mesh, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P10
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    { name c0; type cellSet; action new;    source regionToCell; insidePoints ((1.5 0.3 0.005)); }   // background
+    { name c1; type cellSet; action new;    source cellToCell; set c0; }
+    { name c1; type cellSet; action invert; }                                                       // component
+);
+
+// ************************************************************************* //

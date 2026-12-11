@@ -1,0 +1,3 @@
+run,set-up,end time (s),C_m,C_d,C_m in 1.40-1.47,C_d in 2.02-2.10
+base,20 480 cells · dt 0.0005 s · quadratic inverseDistance,3.000,1.449,2.096,yes,yes
+dt2,as base · dt 0.001 s,3.000,1.449,2.097,yes,yes

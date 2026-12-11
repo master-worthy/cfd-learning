@@ -1,0 +1,60 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved on an overset mesh, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P10
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     overPimpleDyMFoam;
+libs            (overset);
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         8;
+deltaT          1e-3;
+adjustTimeStep  yes;
+maxCo           0.5;
+writeControl    adjustable;
+writeInterval   1;
+writeFormat     ascii;
+writePrecision  10;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    coeffs
+    {
+        type            forceCoeffs;
+        libs            (forces);
+        writeControl    timeStep;
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0.2 0.2 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         0.2;
+        lRef            0.1;
+        Aref            0.001;
+    }
+    probes
+    {
+        type            patchProbes;     // the DFG points lie on the cylinder; a plain probe there may land in a background hole cell
+        patches         (cylinder);
+        libs            (sampling);
+        writeControl    timeStep;
+        fields          (p);
+        probeLocations  ( (0.15 0.2 0.005) (0.25 0.2 0.005) );
+    }
+}
+
+// ************************************************************************* //
