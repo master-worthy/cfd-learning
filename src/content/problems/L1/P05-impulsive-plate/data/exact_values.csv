@@ -1,0 +1,7 @@
+key,value,unit,description
+u_y0.1_t1,0.4795,m/s,velocity at y = 0.1 m; t = 1 s
+u_y0.2_t1,0.157299,m/s,velocity at y = 0.2 m; t = 1 s
+u_y0.1_t2,0.617075,m/s,velocity at y = 0.1 m; t = 2 s
+tau_w_t1,0.056419,Pa,wall shear stress at t = 1 s
+delta99_t1,0.364277,m,height where u = 0.01 U0 at t = 1 s
+delta99_coef,3.64277,-,delta99 / sqrt(nu t)

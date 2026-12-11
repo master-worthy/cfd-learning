@@ -8,7 +8,9 @@
         { "id": "L1-P01", "title": "Lid-driven cavity, Re 100 / 1000", "ref": "Ghia 1982; Botella & Peyret 1998" },
         { "id": "L1-P02", "title": "Plane Couette and Poiseuille channel", "ref": "Exact solutions" },
         { "id": "L1-P03", "title": "Laminar pipe, developing flow", "ref": "Hagen–Poiseuille" },
-        { "id": "L1-P04", "title": "Laminar flat plate", "ref": "Blasius solution" } ] },
+        { "id": "L1-P04", "title": "Laminar flat plate", "ref": "Blasius solution" },
+        { "id": "L1-P05", "title": "Impulsively started plate (Stokes' first problem)", "ref": "Exact (erfc)" },
+        { "id": "L1-P06", "title": "Oscillating plate (Stokes' second problem)", "ref": "Exact (Stokes layer)" } ] },
     { "key": "2", "name": "Level 2 · Turbulence and walls", "short": "Turbulence and walls", "competencies": "C4, C8, C10",
       "physics": "RANS models, y+, wall treatment",
       "problems": [
@@ -24,7 +26,8 @@
         { "id": "L3-P02", "title": "Natural convection in a heated square cavity", "ref": "de Vahl Davis" },
         { "id": "L3-P03", "title": "Counterflow heat exchanger (conjugate heat transfer)", "ref": "Exact resistances in series" },
         { "id": "L3-P04", "title": "Turbulent impinging jet", "ref": "Baughn & Shimizu" },
-        { "id": "L3-P05", "title": "Radiation in an enclosure", "ref": "View factors" } ] },
+        { "id": "L3-P05", "title": "Radiation in an enclosure", "ref": "View factors" },
+        { "id": "L3-P06", "title": "Transient conduction in a slab", "ref": "Exact Fourier series" } ] },
     { "key": "4", "name": "Level 4 · Transient, compressible, moving", "short": "Transient, compressible, moving", "competencies": "C7, C8",
       "physics": "Time stepping, shocks, moving frames and meshes",
       "problems": [

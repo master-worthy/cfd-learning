@@ -1,0 +1,38 @@
+---
+problem: L1-P06
+check:
+  - {key: amp_y01, value: 0.16992, tolerance: 0.02, mode: rel, note: "Exact: exp(−0.1/δ), δ = √(2ν/ω) = 0.056419 m"}
+  - {key: lag_y01, value: 101.55, tolerance: 2, mode: abs, note: "Exact: 0.1/δ rad = 101.55°"}
+  - {key: tau_amp, value: 0.25066, tolerance: 0.03, mode: rel, note: "Exact: μU0√(ω/ν)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact periodic ("Stokes layer") solution of ∂u/∂t = ν ∂²u/∂y², derived on the Solution tab and evaluated by `tools/batch3_exact.py`. It describes the flow once the start-up has died away; the runs are compared in their 10th cycle.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L1/P06-oscillating-plate/data/exact_values.csv" headers={['Key', 'Value', 'Unit', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2606rc2 and Foundation v14, owner's laptop, 2026-12-11 (`tools/run_batch3.sh`, `tools/plot_batch3.py`); the forks agree to every printed digit. Amplitude and lag from a least-squares fit of A sin ωt + B cos ωt + C + D t over cycle 10 (fields written every 0.025 s).
+
+<CsvTable src="L1/P06-oscillating-plate/data/run_esi-v2606.csv" headers={['Run (cells, Δt, scheme)', 'Cells', 'Amplitude at 0.1 m', 'Lag at 0.1 m (°)', 'Mean offset at 0.1 m', 'Amplitude at 0.05 m', 'Lag at 0.05 m (°)', 'Wall shear amplitude (Pa)', 'Wall shear lag (°)']} />
+
+What the numbers say:
+
+- **Amplitude and lag pass on every run.** On 400 cells with 160 steps per period: amplitude 0.06 % low, lag 0.02° off.
+- **The wall shear converges more slowly** (3.0 %, 1.6 %, 0.8 % high on 100, 200 and 400 cells: first order with the mesh). Richardson extrapolation of the three gives 0.2508 Pa, within 0.06 % of exact. Its phase is right to 0.4°.
+- **μ ∂u/∂y at the wall lags the plate velocity by 135°.** Equivalently, the fluid's drag on the plate leads the plate velocity by 45°: the plate has to push hardest a little before it is fastest.
+- **Euler in time damps the wave:** amplitude 1.7 % low and lag 1° short at 160 steps per period. `backward` at 40 steps per period is only 0.8 % low.
+- **The start-up washes out fast near the plate but leaves a drift.** The amplitude at 0.1 m is within 1 % of its final value from cycle 2 (Fig. 2), but the mean offset is still 0.0024 U₀ in cycle 10 (0.081 in cycle 1). That is the net push of the sine start, diffusing away slowly. Fitting with a constant removes it.
+
+<Figure src="L1/P06-oscillating-plate/fig/l1p06-profiles.svg" alt="Velocity against height at four phases of the tenth cycle: damped waves starting at the plate velocity and decaying to zero by about 0.26 m; run circles on the exact curves." caption="Fig. L1P06-1. Profiles at ωt = 0°, 90°, 180° and 270° of cycle 10, exact (lines) and 400 cells with Δt = 0.00625 s (circles)." />
+
+<Figure src="L1/P06-oscillating-plate/fig/l1p06-cycles.svg" alt="Amplitude at y = 0.1 m for each of ten cycles: about 0.154 in cycle 1, then 0.169 from cycle 2 on, level with the exact periodic value." caption="Fig. L1P06-2. Cycle-by-cycle amplitude at y = 0.1 m on 400 cells for three time steps." />
+

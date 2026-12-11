@@ -12,6 +12,8 @@ run() {  # id case field ny dt ddt name
   sed -i -E "s/^deltaT +[0-9.e-]+;/deltaT          $dt;/" "$w/system/controlDict"
   sed -i -E "s/default +(Euler|backward);/default         $ddt;/" "$w/system/fvSchemes"
   local t0=$(date +%s); (cd "$w" && ./Allrun > /dev/null); local t1=$(date +%s)
+  local last; last=$(cd "$w" && ls -d [0-9]* | sort -g | tail -1)
+  if [ "$last" = "0" ]; then echo "FAILED: $id $name (no time written; see $w/log.solver)" >&2; exit 1; fi
   local o="$ROOT/cases/$id/runs/$TAG/$name"; rm -rf "$o"; mkdir -p "$o"
   (cd "$w" && tar czf "$o/fields.tar.gz" $(ls -d [0-9]* | sort -g | sed "s|$|/$f|"))
   gzip -n -c "$w/log.solver" > "$o/log.solver.gz"

@@ -1,0 +1,8 @@
+key,value,unit,description
+delta_s,0.056419,m,penetration depth sqrt(2 nu / omega)
+amp_y0.1,0.169916,-,velocity amplitude / U0 at y = 0.1 m
+lag_y0.1_deg,101.554,deg,phase lag of u at y = 0.1 m behind the plate
+amp_y0.05,0.412208,-,velocity amplitude / U0 at y = 0.05 m
+tau_amp,0.250663,Pa,wall shear stress amplitude
+tau_lag_deg,135,deg,mu du/dy at the wall lags the plate velocity by 135 deg (the drag on the plate leads it by 45 deg)
+y_1pct,0.259819,m,height where the amplitude falls to 1 % of U0

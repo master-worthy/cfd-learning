@@ -1,0 +1,128 @@
+---
+problem: L1-P05
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names found on the linked public Fluent 2025 R2 help page; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help: confirm it on your screen. Steps that are the same as in <a href="../../l1-p01/solution/">L1-P01</a> and <a href="../../l1-p02/solution/">L1-P02</a> point back to them.</p>
+
+## Pre-analysis
+
+### The exact solution
+
+<TryFirst title="Reduce the Navier–Stokes equations for this flow and solve them, then reveal">
+
+- Nothing depends on x, and v = 0 (continuity with ∂u/∂x = 0 and v = 0 at the plate). The pressure is uniform. The x-momentum equation becomes the diffusion equation **∂u/∂t = ν ∂²u/∂y²**, with u = 0 at t = 0 and u = U₀ at y = 0 for t > 0.
+- There is no length scale in the problem except √(νt), so try u/U₀ = f(η) with η = y / (2√(νt)). The equation becomes f'' + 2η f' = 0, with f(0) = 1 and f(∞) = 0, so **u/U₀ = erfc(η)**.
+- At t = 1 s, √(νt) = 0.1 m: u(0.1) = erfc(0.5) = **0.4795 m/s**; u(0.2) = erfc(1) = **0.1573 m/s**.
+- Wall shear: τ<sub>w</sub> = μ ∂u/∂y at y = 0 = −μU₀ / √(πνt). Its magnitude at t = 1 s is **0.0564 Pa**. It is infinite at t = 0 and falls as t<sup>−1/2</sup>: the plate feels a huge drag at first.
+- Layer thickness (u = 0.01 U₀): η = 1.82, so δ₉₉ = 3.64 √(νt): 0.36 m at 1 s, 0.52 m at 2 s. The 1 m domain is deep enough.
+
+</TryFirst>
+
+### Mesh and time step
+
+<TryFirst title="Estimate a mesh size and a time step before you run, then reveal">
+
+- The thinnest layer you want to resolve is at t = 0.25 s: √(νt) = 0.05 m, δ₉₉ ≈ 0.18 m. With 100 cells over 1 m (Δy = 0.01 m) that is 18 cells across it: enough.
+- There is no convection, so the Courant number does not limit Δt. The diffusion time across one cell is Δy²/ν = 0.01 s. An implicit solver is stable for any Δt, but to be *accurate* in the first moments Δt should not be much larger than that. Start with **Δt = 0.0125 s** (160 steps to 2 s) and check with a time-step study.
+- The first time steps are the hardest: at t = Δt the exact layer is thinner than one cell. Expect the wall shear in the first few steps to be wrong whatever you do; judge it at t ≥ 0.25 s.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+Track C: read `plate_strip_2x200.msh` (zones **inlet**, **outlet**, **top**, **bottom**). Launcher settings, units and materials as in L1-P01 (F3–F6) with ρ = 1, μ = 0.01.
+
+### F1 · Make the sides periodic
+
+As in [L1-P02 F1](../../l1-p02/solution/): `mesh/modify-zones/make-periodic`, inlet with outlet, translational. *check*
+
+### F2 · General: Transient
+
+<MenuPath path="Setup > General" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Time | Steady, Transient | **Transient** | The answer changes with time; there is no steady state to reach. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Solver Type | Pressure-Based, Density-Based | **Pressure-Based** | Incompressible. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Viscous model | Laminar | **Laminar** | Re based on the layer thickness is about U₀δ/ν ≈ 50. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+
+### F3 · Boundary conditions
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| bottom › Wall Motion | Stationary Wall, Moving Wall | **Moving Wall, Absolute, Translational, Speed 1, Direction (1, 0)** | The plate. It moves from the first time step, which is the "impulsive" start. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| top › type | wall, symmetry | **wall with Specified Shear = 0**, or **symmetry** | No shear far from the plate; both give the same result here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| Periodic Conditions | Specify Mass Flow, Specify Pressure Gradient | **Specify Pressure Gradient = 0** | Nothing pushes the flow except the plate. **Specify Mass Flow** would add a pressure gradient to force a flow rate: wrong here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+
+### F4 · Methods
+
+<MenuPath path="Solution > Methods" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Pressure-Velocity Coupling | SIMPLE, SIMPLEC, PISO, Coupled | **Coupled** (or PISO) | Either converges each step in a few iterations here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+| Transient Formulation | First Order Implicit, Second Order Implicit, Bounded Second Order Implicit | **Second Order Implicit** | Second order in time. Try **First Order Implicit** once (deliverable 4) to see the difference. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+
+### F5 · Initialise and report
+
+Initialise with **Standard Initialization**, all zero (the fluid starts at rest; hybrid initialisation would put a flow in that should not be there). [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_init_hybrid.html) Create a report definition of the wall shear stress on **bottom** (area-weighted average) with a report file, every time step. *check*
+
+### F6 · Run
+
+<MenuPath path="Solution > Run Calculation" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Time Step Size | s | **0.0125** | See the pre-analysis; then 0.025 and 0.05 for the study. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+| Number of Time Steps | – | **160** | 160 × 0.0125 = 2 s. Change it with the step size. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+| Max Iterations/Time Step | – | **20** | Check in the residual plot that each step converges well before 20. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+
+Save data at t = 0.25, 0.5, 1 and 2 s (autosave every 20 steps at Δt = 0.0125 s), or stop, save and continue.
+
+## Post-processing exercises: how to and what you should see
+
+- **PP1 · Profiles at several saved times.** Create a vertical line at x = 0.05 m; read each saved data file and add its XY plot of x-velocity against y to one plot (write each to file and load them together). You should see the profiles of the Results tab: all start at 1 at the wall and fall to zero, each about √2 times thicker than the one before (time doubles each step). OpenFOAM: `postProcess -func "singleGraph(start=(0.05 0 0.005), end=(0.05 1 0.005), fields=(U))"` (ESI) or `foamPostProcess -func "graphUniform(…)"` (Foundation), at the four times.
+- **PP2 · Wall shear history.** The report file from F5. On log–log axes it is a straight line of slope −½ after the first few steps.
+- **PP3 · Similarity collapse.** Divide y by 2√(νt) for each curve (a custom field function of y and the flow time in Fluent, or a spreadsheet). All four profiles fall on the erfc curve: the flow has no length scale of its own.
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `stokes1` (pimpleFoam). Key choices:
+
+- `0/U`: `plate` `fixedValue (1 0 0)` from the first step; `top` `slip`; `left`/`right` `cyclic`; internal field zero.
+- `0/p`: `fixedValue 0` on `top` to set the pressure level (there is no pressure gradient; the field stays zero).
+- `system/fvSchemes`: `ddtSchemes { default backward; }`. `div(phi,U)` is irrelevant (phi = 0).
+- `system/fvSolution`: PIMPLE with `nOuterCorrectors 1; nCorrectors 2;` (PISO mode is fine: no convection), linear solvers to `relTol 0`.
+- `system/controlDict`: `deltaT 0.0125; endTime 2; writeControl adjustableRunTime; writeInterval 0.25;`.
+- Run: `./Allrun`. The study: `tools/run_batch3.sh` changes `ny`, `deltaT` and the ddt scheme.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+The same case for v13/v14: `solver incompressibleFluid;` in `controlDict`, run with `foamRun`; `constant/physicalProperties` (`viscosityModel constant; nu 0.01;`) and `constant/momentumTransport` (`simulationType laminar;`) replace the ESI transport files; `fvSolution` adds `pcorr`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+- **Running it steady.** A steady solver drives the whole 1 m strip to 1 m/s (the only steady state with a moving plate and a slip top). Nothing is wrong with the solver; the question was transient.
+- **Hybrid initialisation in a transient start-up.** It solves a potential-flow-like field from the boundary values and starts the fluid moving before t = 0. Always initialise a start-up problem with the true initial state.
+- **Judging the time step by stability.** The implicit solver is stable at Δt = 0.05 s, and the answer is still worse in the first half second. Accuracy, not stability, sets Δt here (Results tab).
+- **What if** the plate moves in a closed box of height 0.3 m instead? The answer matches erfc until the layer reaches the lid (about t ≈ 0.6 s), then departs. Predict, then run it.
+
+## References
+
+- G. G. Stokes (1851), "On the effect of the internal friction of fluids on the motion of pendulums", *Trans. Cambridge Phil. Soc.* 9, 8–106. The solution is in every viscous-flow text (for example F. M. White, *Viscous Fluid Flow*).
+- [Micro-drills: Fluent transient settings](../../../learn/drills/fluent/transient/).

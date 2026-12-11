@@ -1,0 +1,37 @@
+---
+problem: L1-P05
+check:
+  - {key: u_y01_t1, value: 0.4795, tolerance: 0.01, mode: rel, note: "Exact: erfc(0.5) (tools/batch3_exact.py)"}
+  - {key: u_y02_t1, value: 0.1573, tolerance: 0.005, mode: abs, note: "Exact: erfc(1)"}
+  - {key: tau_t1, value: 0.056419, tolerance: 0.02, mode: rel, note: "Exact: μU0/√(πνt) = 0.01/√(0.01π)"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact similarity solution of the 1D unsteady momentum equation ∂u/∂t = ν ∂²u/∂y², derived on the Solution tab and evaluated by `tools/batch3_exact.py`. Nothing in it is fitted or quoted.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L1/P05-impulsive-plate/data/exact_values.csv" headers={['Key', 'Value', 'Unit', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2606rc2 (pimpleFoam) and Foundation v14 (foamRun, incompressibleFluid), owner's laptop, 2026-12-11; `tools/run_batch3.sh`, values by `tools/plot_batch3.py`. The two forks agree to every printed digit, so one table is shown. Wall shear from the second-order one-sided difference with the wall value.
+
+<CsvTable src="L1/P05-impulsive-plate/data/run_esi-v2606.csv" headers={['Run (cells, Δt, scheme)', 'Cells', 'u(0.1 m, 1 s)', 'u(0.2 m, 1 s)', 'u(0.1 m, 2 s)', '|τw| at 1 s (Pa)', '|τw| at 0.25 s (Pa)']} />
+
+What the numbers say:
+
+- **Every run passes.** With the second-order `backward` scheme, u at y = 0.1 m and t = 1 s is within 0.01 % on every mesh and every time step, even Δt = 0.05 s (20 steps to t = 1 s).
+- **The mesh matters more than the time step for the wall shear.** On 50 cells |τw| at 1 s is 0.6 % high; on 200 cells it is within 0.04 %. Halving Δt changes it by less than 0.01 %.
+- **First order in time is the weak point.** Euler at Δt = 0.0125 s is 0.36 % low at y = 0.1 m and 2 % high in wall shear at 0.25 s; `backward` at four times the step is better. A time-step study is how you find this out without an exact answer.
+- **Early times are hardest:** at 0.25 s the largest step is 1.2 % low in wall shear, against 0.01 % at 1 s. The layer is thinnest at the start.
+
+<Figure src="L1/P05-impulsive-plate/fig/l1p05-profiles.svg" alt="Velocity against height at t = 0.25, 0.5, 1 and 2 s: four erfc curves starting at 1 at the wall and falling to zero, each thicker than the last; the run values (circles) lie on the curves." caption="Fig. L1P05-1. Velocity profiles, exact (lines) and the 200-cell run with Δt = 0.0125 s (circles)." />
+
+<Figure src="L1/P05-impulsive-plate/fig/l1p05-wallshear.svg" alt="Wall shear stress against time on log axes: the exact line of slope minus one half and the runs with three time steps on top of it except at the first written time for the largest step." caption="Fig. L1P05-2. Wall shear stress at the written times (every 0.25 s) for three time steps on 200 cells." />
+

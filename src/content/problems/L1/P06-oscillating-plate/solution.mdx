@@ -1,0 +1,102 @@
+---
+problem: L1-P06
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names found on the linked public Fluent 2025 R2 help page; <b>check</b> = confirm on your screen. Set-up steps shared with <a href="../../l1-p05/solution/">L1-P05</a> point back to it.</p>
+
+## Pre-analysis
+
+### The exact periodic solution
+
+<TryFirst title="Find the periodic solution of ∂u/∂t = ν ∂²u/∂y² with u(0, t) = U₀ sin ωt, then reveal">
+
+- Try u = Im[U₀ f(y) e<sup>iωt</sup>]. Then iω f = ν f'', so f = e<sup>−(1+i) y/δ</sup> with **δ = √(2ν/ω)** (the root that decays upwards).
+- So **u/U₀ = e<sup>−η</sup> sin(ωt − η)**, η = y/δ. The amplitude falls by e every δ, and the phase lags by one radian every δ.
+- Here δ = √(2 × 0.01 / 2π) = **0.0564 m**. At y = 0.1 m: η = 1.772, amplitude **0.170 U₀**, lag **101.6°**. The 1 % amplitude height is δ ln 100 = 0.26 m, so the 0.5 m strip is deep enough.
+- Wall shear: μ ∂u/∂y at y = 0 = −(μU₀√2/δ) sin(ωt + π/4) = (μU₀√2/δ) sin(ωt − 3π/4). Amplitude μU₀√(ω/ν) = **0.251 Pa**, lagging the plate velocity by 135°. The drag force on the plate is minus this, so it **leads** the plate velocity by 45°.
+
+</TryFirst>
+
+### How long until it is periodic?
+
+<TryFirst title="Will the 10th cycle be free of the start-up? Reveal">
+
+- The start-up excites slowly decaying motion. Starting with sin(ωt) gives the fluid a net push in +x during the first half cycle, and that mean drift diffuses away on the time scale H²/ν = 25 s, much longer than the run.
+- So the flow at y = 0.1 m is the periodic answer **plus a slowly varying offset**. Measure amplitude and phase by fitting a sine (and a constant or slow trend) to the last cycle, not by reading peak values. The Results tab shows how large the offset is.
+- The oscillating part itself settles within a few cycles near the plate: the diffusion time over 0.1 m is 0.1²/ν = 1 s.
+
+</TryFirst>
+
+### Mesh and time step
+
+- Resolve δ with at least 10 cells near the plate: Δy ≤ 0.0056 m. The reference uses 100, 200 and 400 cells over 0.5 m (9, 18 and 36 cells per δ).
+- Resolve the period with at least 50 steps: Δt ≤ 0.02 s. The reference uses 40 to 320 steps per period.
+
+## Fluent 2025 R2 solution
+
+Track C: read `oscillating_strip_2x400.msh`. Make the sides periodic, Transient, laminar, top no-shear, initial state at rest, Coupled and **Second Order Implicit**, as in [L1-P05 F1–F5](../../l1-p05/solution/).
+
+### F1 · Plate velocity that changes with time
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| bottom › Wall Motion | Stationary Wall, Moving Wall | **Moving Wall, Absolute, Translational, Direction (1, 0)** | As in L1-P05. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| Speed | constant, expression, profile | **Expression: `1 [m/s] * sin(2 * PI * t / 1 [s])`** | A time-dependent value. Fluent expressions use `t` for flow time; a transient profile file (`plate_velocity.prof`, in the mesh zip, table of t and u) is the alternative for older versions. | check |
+
+### F2 · Run and monitor
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Time Step Size | s | **0.00625** (160 steps per period) | See the pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+| Number of Time Steps | – | **1600** | 10 periods. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+| Report definition | point, surface | **Vertex/point value of x-velocity at (0.05, 0.1)**, report file every step | Deliverables 2 and 4 come from this file. Add the area-weighted wall shear on **bottom** too. | check |
+
+## Post-processing exercises: how to and what you should see
+
+- **PP1 · Point monitor.** In the report file, the signal at y = 0.1 m is a sine of amplitude about 0.17 lagging the plate by about a quarter period plus a bit (101.6°), sitting on a small drifting offset. Fit A sin ωt + B cos ωt + C over the last cycle: amplitude √(A² + B²), lag atan2(−B, A).
+- **PP2 · Profiles at chosen phases.** The four profiles are damped waves; each crosses zero at different heights. Near y = 0.26 m they are all within 1 % of zero.
+- **PP3 · Envelope.** The curves ±e<sup>−y/δ</sup> touch every profile from outside.
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `stokes2`. As L1-P05, plus the plate velocity from a table (both forks read it the same way):
+
+```
+plate
+{
+    type            uniformFixedValue;
+    uniformValue    table ( (0 (0 0 0)) (0.005 (0.0314 0 0)) ... );   // sin(2 pi t), 200 points per cycle
+}
+```
+
+The generator writes 2001 points (10 cycles, linear interpolation between them; the interpolation error is below 10⁻⁴ U₀). A `sine` Function1 does the same job in fewer lines; its keywords differ between ESI and Foundation versions, so the downloads use the table. Run `./Allrun`; the study is in `tools/run_batch3.sh`.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+Same case with `solver incompressibleFluid;`, `foamRun`, and the Foundation property files, as in L1-P05.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+- **Reading the amplitude from the peaks of the first cycles.** They include the start-up and the drift; fit the last cycle.
+- **Too few steps per period with a first-order scheme.** The amplitude decays too fast with height (numerical damping) and the phase lag grows. The Euler run on the Results tab shows the size of it.
+- **What if** ω is four times larger? δ halves, so the layer is half as thick and the wall shear amplitude doubles. Predict the amplitude at y = 0.1 m (e<sup>−3.54</sup> ≈ 0.029), then run it.
+
+## References
+
+- G. G. Stokes (1851), *Trans. Cambridge Phil. Soc.* 9, 8–106. Also in every viscous-flow text (for example F. M. White, *Viscous Fluid Flow*).
+- [Micro-drills: Fluent transient settings](../../../learn/drills/fluent/transient/).

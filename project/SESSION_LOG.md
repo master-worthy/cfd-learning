@@ -280,3 +280,13 @@ Done:
 Decisions: 80.
 Open items: drills not yet tried in Fluent/OpenFOAM by the owner; demo drills have no figures yet; remaining sets (meshing, turbulence inputs, transient, blockMesh, checkMesh, run/restart, ESI vs Foundation) and the five new problems.
 
+## 2026-12-11 · New problems L1-P05, L1-P06, L3-P06; drills batch 2 · Claude (project thread "Expand problem set with micro-drills")
+Done:
+- Drills batch 2 (pushed 3472fb4): Fluent turbulence inputs, Fluent transient, OpenFOAM blockMesh/checkMesh; 88 drills in 12 sets.
+- Three exact-answer problems: L1-P05 impulsively started plate (erfc), L1-P06 oscillating plate (Stokes layer), L3-P06 transient slab conduction (Fourier series). Cases `tools/make_batch3_cases.py` (ESI + Foundation), runs `tools/run_batch3.sh` (24 runs each on ESI v2606rc2 and Foundation v14, owner's laptop, separate worktree), exact values `tools/batch3_exact.py`, figures and tables `tools/plot_batch3.py`, zips `tools/make_downloads_batch3.py`, Fluent meshes (`fluent_msh2d.py channel`/`box`) and a periodic plate-velocity profile.
+- Results: Foundation = ESI to every printed digit. L1-P05 all pass (Euler 2 % high in wall shear at 0.25 s); L1-P06 amplitude 0.06 %, lag 0.02°, wall shear first order in mesh (extrapolated 0.06 %), start-up drift 0.0024 U0 in cycle 10; L3-P06 Euler error dominated by Δt (0.28 K at 1.25 s, 2.2 K at 10 s), backward within 0.003 K.
+- Corrected during checking: wall shear of the oscillating plate lags the plate velocity by 135° (drag leads by 45°), not 45° as first written.
+Decisions: none new (80 covers them).
+Tracker rows changed: L1-P05, L1-P06, L3-P06 (appended).
+Open items: Fluent rows marked check and Fluent runs for the three problems; schematics not drawn (no plot_schematics entries); L3-P07 and L4-P06 next.
+

@@ -1,0 +1,37 @@
+---
+problem: L3-P06
+check:
+  - {key: Tc_100, value: 352.551, tolerance: 0.5, mode: abs, note: "Exact Fourier series (tools/batch3_exact.py)"}
+  - {key: Tc_250, value: 389.202, tolerance: 0.5, mode: abs, note: "Exact Fourier series"}
+  - {key: t_390, value: 257.78, tolerance: 0.02, mode: rel, note: "Exact Fourier series"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The reference is the exact Fourier-series solution for a plane wall whose faces are suddenly set to a new temperature, derived on the Solution tab and evaluated with 200 terms by `tools/batch3_exact.py`.
+
+</div>
+
+## Exact values
+
+<CsvTable src="L3/P06-slab-conduction/data/exact_values.csv" headers={['Key', 'Value', 'Unit', 'Meaning']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2606rc2 (laplacianFoam) and Foundation v14 (scalarTransport function object), owner's laptop, 2026-12-11 (`tools/run_batch3.sh`, `tools/plot_batch3.py`); the forks agree to every printed digit. Centre value interpolated between the two middle cells; t<sub>390</sub> interpolated linearly between fields written every 25 s; face flux from the second-order one-sided difference, times k = 16.
+
+<CsvTable src="L3/P06-slab-conduction/data/run_esi-v2606.csv" headers={['Run (cells, Δt, scheme)', 'Cells', 'Tc at 50 s', 'Tc at 100 s', 'Tc at 250 s', 'T at L/2, 100 s', 't390 (s)', 'Face flux at 100 s (W/m²)']} />
+
+What the numbers say:
+
+- **The time step, not the mesh, sets the error.** With Euler at Δt = 1.25 s the centre at 100 s is 0.28 K low on 20, 40 and 80 cells alike. With `backward` at the same step it is within 0.003 K.
+- **Large first-order steps fail the problem:** Euler at Δt = 10 s is 2.2 K low at 100 s and t<sub>390</sub> is 4.9 % late. `backward` at Δt = 10 s is within 0.24 K and 0.15 %.
+- **t<sub>390</sub> carries an extra error from the 25 s write interval** (linear interpolation in time): about 0.3 % even when the centre temperatures are nearly exact. Monitor the centre every step if you need it closer.
+- **The face heat flux needs the mesh:** 1.3 %, 0.8 % and 0.7 % high with Euler on 20, 40 and 80 cells; 0.04 % with `backward` on 80 cells.
+
+<Figure src="L3/P06-slab-conduction/fig/l3p06-profiles.svg" alt="Temperature across the slab at 25, 100, 250 and 500 s: symmetric curves held at 400 K at both faces, dipping to about 304, 353, 389 and 399 K at the centre; run circles on the exact curves." caption="Fig. L3P06-1. Temperature profiles, exact (lines) and 80 cells with backward at Δt = 1.25 s (circles)." />
+
+<Figure src="L3/P06-slab-conduction/fig/l3p06-timestep.svg" alt="Error in the centre temperature at 100 s against time step on log axes: Euler errors fall in proportion to the step; backward errors are much smaller." caption="Fig. L3P06-2. Time-step study on 80 cells: first-order Euler against second-order backward." />
+

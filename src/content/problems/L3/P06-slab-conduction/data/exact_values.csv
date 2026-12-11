@@ -1,0 +1,7 @@
+key,value,unit,description
+Tc_50,322.769,K,centre temperature at t = 50 s
+Tc_100,352.551,K,centre temperature at t = 100 s
+Tc_250,389.202,K,centre temperature at t = 250 s
+T_quarter_100,366.44,K,temperature 25 mm from the face (x = L/2) at t = 100 s
+t_390,257.776,s,time for the centre to reach 390 K
+q_face_100,23862.2,W/m2,heat flux into the slab through one face at t = 100 s (k = 16)

@@ -1,0 +1,118 @@
+---
+problem: L3-P06
+---
+import MenuPath from '../../../../components/MenuPath.astro';
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names found on the linked public Fluent 2025 R2 help page; <b>check</b> = confirm on your screen.</p>
+
+## Pre-analysis
+
+### Scales
+
+<TryFirst title="Work out the time scale and the Fourier number at 100 s, then reveal">
+
+- The time scale is L²/α = 0.05² / 10⁻⁵ = **250 s** (L is the half-thickness: heat comes in from both faces and meets in the middle).
+- Fo = αt/L²: 0.4 at 100 s, 1 at 250 s. When Fo is above about 0.2, one term of the series is enough; the centre is then within 10 K of the faces near Fo ≈ 1.
+
+</TryFirst>
+
+### The exact solution
+
+<TryFirst title="Solve ∂T/∂t = α ∂²T/∂x² for −L ≤ x ≤ L, T(±L) = Ts, T(x, 0) = T0, then reveal">
+
+- Let θ = (T − Ts)/(T0 − Ts), which is 1 at the start and 0 on the faces. Separation of variables with even modes gives
+  θ = Σ<sub>n≥0</sub> [4(−1)<sup>n</sup> / ((2n+1)π)] cos(λ<sub>n</sub> x/L) exp(−λ<sub>n</sub>² Fo), λ<sub>n</sub> = (2n+1)π/2.
+- Centre at 100 s (Fo = 0.4): θ ≈ (4/π) e<sup>−2.467 × 0.4</sup> = 0.4745, so T = 400 − 100 × 0.4745 ≈ **352.55 K**.
+- At 250 s, T = **389.20 K**; the centre reaches 390 K at **257.8 s**.
+- Face heat flux: q = k ∂T/∂x at the face = (2k(Ts − T0)/L) Σ e<sup>−λ<sub>n</sub>² Fo</sup> = **2.39 × 10⁴ W/m²** at 100 s.
+
+</TryFirst>
+
+### Mesh and time step
+
+- 40 cells across 0.1 m (Δy = 2.5 mm). The diffusion time across a cell is Δy²/α = 0.6 s; an implicit scheme is stable at any step, and accuracy at Fo ≥ 0.1 needs steps of a few seconds at most.
+- The faces jump to 400 K at t = 0: the first steps see a very steep gradient near the faces. The face heat flux is singular at t = 0 (it falls as t<sup>−1/2</sup>, like the wall shear in [L1-P05](../../l1-p05/)), so judge it at 100 s, not in the first steps.
+
+## Fluent 2025 R2 solution
+
+Track C: read `slab_2x80.msh` (zones **bottom**, **top**, **sides**, all walls; one cell zone).
+
+### F1 · General and models
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Time | Steady, Transient | **Transient** | | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Models › Energy | On, Off | **On** | Conduction is the energy equation. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+
+### F2 · Material and cell zone
+
+<MenuPath path="Setup > Materials" />
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Create a solid material | – | **Density 8000, Cp 200, Thermal Conductivity 16** | Fluent asks for ρ, c<sub>p</sub> and k, not α. Only α = k/(ρc<sub>p</sub>) enters the transient answer, but the face heat flux depends on k itself. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
+| Cell Zone Conditions › zone type | fluid, solid | **solid**, with the new material | The mesh reads in as a fluid zone. In a solid zone only the energy equation is solved. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+
+### F3 · Boundary conditions
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| bottom, top › Thermal | Heat Flux, Temperature, Convection, Radiation, Mixed | **Temperature, 400 K** | Fixed face temperature (Bi → ∞). **Convection** would model a finite h. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| sides › Thermal | as above | **Heat Flux 0** (the default) | Insulated sides make the strip behave like a slice of a wide plate. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+
+### F4 · Methods, initialisation and run
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Transient Formulation | First Order Implicit, Second Order Implicit | **First Order Implicit**, then **Second Order Implicit** | Do both (deliverable 5). | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+| Initialization | Standard, Hybrid | **Standard, temperature 300 K** | The true initial state. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_sec_init_hybrid.html) |
+| Time Step Size / Number of Time Steps | – | **2.5 s / 400** | 1000 s. Then 5 and 10 s for the study. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+
+Flow equations are not solved in a solid-only case; the residual plot shows only energy. If Fluent still lists flow equations, the cell zone is not set to solid. *check*
+
+## Post-processing exercises: how to and what you should see
+
+- **PP1 · Profiles.** Symmetric arches, flat-bottomed early on (the middle has not "heard" about the faces yet at 25 s), cosine-shaped later.
+- **PP2 · Centre history.** S-shaped: flat at 300 K for the first ~20 s, then rising, then creeping towards 400 K.
+- **PP3 · Wall heat flux.** Total Heat Transfer Rate on **top** divided by its area (0.01 m × 1 m depth in 2D) ≈ 2.4 × 10⁴ W/m² at 100 s.
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `slab`, solver **laplacianFoam** (pure diffusion ∂T/∂t = ∇·(D<sub>T</sub>∇T)):
+
+- `constant/transportProperties`: `DT 1e-5;`, the diffusivity α itself (laplacianFoam knows nothing about k, ρ or c<sub>p</sub>; multiply the computed gradient by k = 16 yourself for the heat flux).
+- `0/T`: `plate` and `top` `fixedValue 400`; `sides` `zeroGradient`; internal 300.
+- `fvSchemes`: `ddtSchemes { default Euler; }`, or `backward` for second order.
+- `controlDict`: `deltaT 2.5; endTime 1000; writeInterval 25;`.
+
+For a real solid with properties and coupling to a fluid, the ESI route is `chtMultiRegionFoam` with a solid region (as in [L3-P03](../../l3-p03/)).
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+openfoam.org v13/v14: `foamRun` with `solver functions;` and the `scalarTransport` function object (`D = 1e-5`), the velocity held at zero, as in the Foundation case of [L6-P01](../../l6-p01/). The `solid` solver module is the route for a real solid with thermophysical properties.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+- **Leaving the zone as fluid.** Fluent then solves flow too; with no driving force the flow stays at rest and the answer can still be right, but slower and with the fluid's material properties if you set them on the wrong zone. Check the zone type and material first.
+- **Entering α where k is asked for**, or k for α in laplacianFoam. The time scale is wrong by a factor 1.6 × 10⁶.
+- **One big first-order step.** A 100 s Euler step gives a centre temperature several kelvin off; the second-order scheme with the same step is closer. The Results tab shows the study.
+- **What if** the faces are cooled by a fluid with h = 320 W/(m²·K) instead (Bi = hL/k = 1)? The centre heats far more slowly: λ₁ = 0.860 instead of π/2. Predict t<sub>390</sub>, then run it with a **Convection** condition.
+
+## References
+
+- H. S. Carslaw and J. C. Jaeger, *Conduction of Heat in Solids*, 2nd ed., Oxford (1959): the plane-wall series. Also in every heat-transfer text (Incropera et al., *Fundamentals of Heat and Mass Transfer*, transient conduction chapter).
+- [Micro-drills: Fluent walls](../../../learn/drills/fluent/walls/) (thermal conditions).
