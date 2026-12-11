@@ -118,7 +118,7 @@ for fork in ('esi', 'foundation'):
         write(d, 'system/controlDict', h('dictionary', 'controlDict', 'system') + 'solver          functions;      // only the function objects run\nsubSolver       incompressibleFluid;\n\n' + common +
               '\nfunctions\n{\n    #includeFunc scalarTransport(T, diffusivity=constant, D=1e-5)   // D = alpha = 1e-5 m2/s\n}\n')
         write(d, 'system/fvSchemes', h('dictionary', 'fvSchemes', 'system') + fs.replace('}\n\nlaplacianSchemes', '    div(phi,U)      Gauss linear;\n}\n\nlaplacianSchemes', 1))
-        write(d, 'system/fvSolution', h('dictionary', 'fvSolution', 'system') + 'solvers\n{\n    T\n    {\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-12;\n        relTol          0;\n    }\n}\n\n'
+        write(d, 'system/fvSolution', h('dictionary', 'fvSolution', 'system') + 'solvers\n{\n    T\n    {\n        solver          PBiCGStab;   // scalarTransport builds an asymmetric matrix (div term, U = 0)\n        preconditioner  DILU;\n        tolerance       1e-12;\n        relTol          0;\n    }\n}\n\n'
               'PIMPLE\n{\n    pRefCell        0;\n    pRefValue       0;   // required by the sub-solver; nothing is solved\n}\n')
         run = 'foamRun > log.solver 2>&1'
     script(d, 'Allrun', f'#!/bin/sh\n# {title}: alpha = 1e-5 m2/s, 0.1 m thick, 300 K initially, faces at 400 K from t = 0, 1000 s\ncd "${{0%/*}}" || exit 1\n'

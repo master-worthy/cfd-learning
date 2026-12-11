@@ -13,8 +13,8 @@ solvers
 {
     T
     {
-        solver          PCG;
-        preconditioner  DIC;
+        solver          PBiCGStab;   // scalarTransport builds an asymmetric matrix (div term, U = 0)
+        preconditioner  DILU;
         tolerance       1e-12;
         relTol          0;
     }
