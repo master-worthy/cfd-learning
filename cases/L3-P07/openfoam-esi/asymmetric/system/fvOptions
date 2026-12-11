@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Heat generation in a slab - CFD Learning (MWI), OpenFOAM ESI (openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvOptions;
+}
+
+// q''' / (rho cp) = 1e6 / 1.6e6 = 0.625 K/s: laplacianFoam and scalarTransport solve for T with diffusivity alpha, so the source is in K/s
+heatSource
+{
+    type            scalarSemiImplicitSource;
+    selectionMode   all;
+    volumeMode      specific;        // per unit volume
+    injectionRateSuSp
+    {
+        T           (0.625 0);    // (explicit Su, implicit Sp)
+    }
+}
+
+// ************************************************************************* //

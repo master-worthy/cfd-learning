@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Pulsatile channel flow (Womersley) - CFD Learning (MWI), OpenFOAM ESI (openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+
+application     pimpleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         10;
+
+deltaT          0.00625;   // changed by the run script
+
+writeControl    adjustableRunTime;
+writeInterval   0.025;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable false;
+adjustTimeStep  no;
+
+// ************************************************************************* //

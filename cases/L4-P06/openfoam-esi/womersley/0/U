@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Pulsatile channel flow (Womersley) - CFD Learning (MWI), OpenFOAM ESI (openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);   // at rest
+
+boundaryField
+{
+    plate        { type noSlip; }   // wall y = 0
+    top          { type noSlip; }   // wall y = 1 m
+    left         { type cyclic; }
+    right        { type cyclic; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

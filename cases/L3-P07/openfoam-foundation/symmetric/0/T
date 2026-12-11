@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Heat generation in a slab - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 300;
+
+boundaryField
+{
+    plate        { type fixedValue; value uniform 300; }   // face y = 0
+    top          { type fixedValue; value uniform 300; }   // face y = 0.1 m
+    sides        { type zeroGradient; }                   // insulated: 1D conduction
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,14 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Pulsatile channel flow (Womersley) - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransport;
+}
+
+simulationType  laminar;
+
+// ************************************************************************* //

@@ -1,0 +1,16 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Heat generation in a slab - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+
+viscosityModel  constant;
+
+nu              1;      // not used
+
+// ************************************************************************* //

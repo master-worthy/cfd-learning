@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pulsatile channel flow (Womersley): nu = 0.1 m2/s, body force cos(2 pi t) m/s2, 10 periods
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+echo "done: $(ls -d [0-9]* | sort -g | tail -1) s"

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Heat generation in a slab (asymmetric): q''' = 1e6 W/m3, k = 16, faces 300 / 350 K, steady
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+touch case.foam
+echo "done: $(ls -d [0-9]* | sort -g | tail -1)"

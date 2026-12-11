@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Heat generation in a slab - CFD Learning (MWI), OpenFOAM Foundation (openfoam.org) v13/v14
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+
+solvers
+{
+    T
+    {
+        solver          PBiCGStab;   // scalarTransport builds an asymmetric matrix
+        preconditioner  DILU;
+        tolerance       1e-14;
+        relTol          0;
+    }
+}
+
+PIMPLE
+{
+    pRefCell        0;
+    pRefValue       0;
+}
+
+// ************************************************************************* //
