@@ -6,7 +6,7 @@ Usage (repository root): python3 tools/set_foundation.py <problem folder> <tab.m
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P, tab, note, label = sys.argv[1:5]
-pid = re.search(r'^id: (L\d-P\d\d)', open(os.path.join(P, 'index.md')).read(), re.M).group(1)
+pid = re.search(r'^id: (L\d+-P\d\d)', open(os.path.join(P, 'index.md')).read(), re.M).group(1)
 z = pid.replace('-', '')
 s = open(os.path.join(P, 'solution.mdx')).read()
 a = s.index('<Tab name="OpenFOAM Foundation">'); b = s.index('</Tab>', a) + len('</Tab>')

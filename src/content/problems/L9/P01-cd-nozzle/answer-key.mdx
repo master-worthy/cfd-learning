@@ -1,0 +1,35 @@
+---
+problem: L9-P01
+check:
+  - {key: mdot_param, value: 0.684731, tolerance: 0.005, mode: rel, note: "sqrt(gamma) (2/(gamma+1))^((gamma+1)/(2(gamma-1)))"}
+  - {key: Me_A, value: 1.854124, tolerance: 0.015, mode: rel, note: "Supersonic root of the area-Mach relation at A/A* = 1.5"}
+  - {key: x_shock, value: 0.75, tolerance: 0.02, mode: abs, note: "Shock position that matches p_b = 0.826067 p0 in quasi-1D theory"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+The throat chokes in both cases. **Mass-flow parameter ṁ√(RT0)/(p0A*) = 0.684731.** Case A leaves fully supersonic at **M_e = 1.854124**, p_e = 0.160176 p0. In case B a normal shock stands at **x_s = 0.75 m** (M1 = 1.417972 → M2 = 0.732261, p02/p01 = 0.953596) and the flow leaves at M_e = 0.457554. Derivation on the Solution tab; script `tools/l9p01_exact.py`.
+
+</div>
+
+<CsvTable src="L9/P01-cd-nozzle/data/exact_values.csv" headers={['Key', 'Quantity', 'Exact value']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11): rhoCentralFoam on the half nozzle, 100×10, 200×20 and 400×40 cells, fields and mass flow averaged over the last 3 time units. Exit Mach number averaged over the exit column of cells; shock position on the centreline row.
+
+<CsvTable src="L9/P01-cd-nozzle/data/run_esi-v2412.csv" headers={['Case', 'Mesh', 'Mass-flow parameter', 'Error %', 'Exit Mach', 'Error %', 'Shock x (m)', 'Shock error (m)']} />
+
+Foundation v13 (`data/run_foundation-v13.csv`) agrees with ESI to within the scatter of the averaging.
+
+<Figure src="L9/P01-cd-nozzle/fig/l9p01-centreline.svg" alt="Mach number and pressure along the nozzle centreline for case A (smooth acceleration to Mach 1.85) and case B (a jump at x = 0.75), ESI runs on two meshes against the exact quasi-1D curves." caption="Fig. L9-P01-2. Centreline Mach number and p/p0: case A (blue) and case B (red), ESI 100×10 and 400×40, against the exact quasi-1D solution (black)." />
+
+What the numbers say:
+
+- **The throat chokes exactly as theory says.** The mass-flow parameter is within 0.13 % of 0.684731 on every mesh, in both cases and both OpenFOAM versions. It does not depend on the back pressure: case B passes the same mass flow as case A.
+- **The exit Mach number of case A is 0.5 % low on every mesh.** That offset does not shrink with refinement, so it is not discretisation error: it is the 2D flow at the diverging exit, which is not uniform over the section (Solution tab, Pre-analysis). That is why the band is 1.5 %.
+- **The shock finds its own place.** Case B starts with the shock at x = 0.65 and the back pressure moves it to x = 0.742 to 0.747 on all meshes, within 0.01 m of quasi-1D theory. On the finest mesh it sits 5 mm further upstream than on the coarser ones: a sharper shock in a 2D nozzle is not quite a quasi-1D normal shock.
+- **The shock spans 2 to 3 cells** on every mesh (Fig. 2), so its width halves each time the mesh is halved; the plateaus on either side are mesh-independent.
+- **Time averaging matters in OpenFOAM.** Instantaneous mass flows swing by about ±1 % because start-up sound waves stay trapped between the inlet and the choked throat; the numbers above are averages over the last 3 time units.

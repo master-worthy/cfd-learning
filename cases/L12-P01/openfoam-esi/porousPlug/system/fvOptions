@@ -1,0 +1,33 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Packed-bed porous plug - CFD Learning (MWI), L12-P01
+  OpenFOAM v2412 (www.openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvOptions;
+}
+
+porousPlug
+{
+    type            explicitPorositySource;
+    explicitPorositySourceCoeffs
+    {
+        type            DarcyForchheimer;
+        selectionMode   cellZone;
+        cellZone        porous;
+        DarcyForchheimerCoeffs
+        {
+            d   d [0 -2 0 0 0 0 0] (210937500.0 210937500.0 210937500.0);   // 1/alpha from Ergun (isotropic bed)
+            f   f [0 -1 0 0 0 0 0] (16406.25 16406.25 16406.25);   // C2 from Ergun
+            coordinateSystem
+            {
+                origin  (0 0 0);
+                e1      (1 0 0);
+                e2      (0 1 0);
+            }
+        }
+    }
+}

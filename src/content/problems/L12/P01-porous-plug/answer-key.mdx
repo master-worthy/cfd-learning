@@ -1,0 +1,36 @@
+---
+problem: L12-P01
+check:
+  - {key: inv_alpha, value: 2.109375e8, tolerance: 0.001, mode: rel, note: "150 (1 - eps)^2 / (eps^3 Dp^2)"}
+  - {key: C2, value: 16406.25, tolerance: 0.001, mode: rel, note: "3.5 (1 - eps) / (eps^3 Dp)"}
+  - {key: dp_05, value: 879.893, tolerance: 0.01, mode: rel, note: "L (mu U / alpha + C2 rho U^2 / 2), U = 0.5 m/s"}
+  - {key: dp_2, value: 9548.869, tolerance: 0.01, mode: rel, note: "Same at U = 2 m/s"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+**1/α = 2.109375 × 10⁸ m⁻²** and **C2 = 16 406.25 m⁻¹** from the Ergun equation. The pressure drop across the 0.2 m bed is **879.89 Pa at 0.5 m/s** (377.45 Pa viscous) and **9548.87 Pa at 2 m/s** (1509.81 Pa viscous). The velocity is the inlet value everywhere. Derivation on the Solution tab; script `tools/l12p01_exact.py`.
+
+</div>
+
+<CsvTable src="L12/P01-porous-plug/data/exact_values.csv" headers={['Key', 'Quantity', 'Exact value']} />
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-11): simpleFoam with `explicitPorositySource`, 10 to 80 cells across the bed (50 to 400 cells in the channel). The last rows are Richardson extrapolations from the three finest meshes.
+
+<CsvTable src="L12/P01-porous-plug/data/run_esi-v2412.csv" headers={['U (m/s)', 'Cells across the bed', 'Δp (Pa)', 'Error %']} />
+
+Foundation v13 gives the same pressure drops to all printed digits (`data/run_foundation-v13.csv`).
+
+<Figure src="L12/P01-porous-plug/fig/l12p01-convergence.svg" alt="Error in the pressure drop against the number of cells across the bed, log-log, for both velocities; the points fall on a line of slope minus one." caption="Fig. L12-P01-1. Error in the pressure drop against the mesh, ESI (circles, squares) and Foundation (crosses). The error halves each time the mesh is halved: first order." />
+
+<Figure src="L12/P01-porous-plug/fig/l12p01-profile.svg" alt="Top: pressure along the channel, flat, then falling linearly through the bed, then zero. Bottom: cell-centre velocity, equal to 0.5 except for wiggles over a few cells at the two faces of the bed." caption="Fig. L12-P01-2. Pressure and cell-centre velocity along the channel at U = 0.5 m/s, ESI, 10 and 40 cells across the bed. The shaded band is the bed." />
+
+What the numbers say:
+
+- **The coefficients are right and the model is exact in the limit.** The extrapolated drops are within 0.05 % of the exact values for both velocities, and the observed order is 1.00.
+- **But the error on a given mesh is first order and not small.** With 10 cells across the bed the drop is 7 % low; with 80 cells it is 0.9 % low. The cause is visible in Fig. 2: the cell-centre velocity wiggles at the two faces of the bed, where the resistance jumps from zero to a large value in one cell. The mass flux through the cell faces is right, but the drag is computed from the cell-centre velocity, so the drag in the few cells next to each face is wrong; here the net effect is too little drag. The error is worth a fixed number of cells' drag, so it halves with every refinement (this explanation fits the figure and the observed order; it was not traced further in the code).
+- **This is why a porous zone needs a mesh study even when the flow looks trivial.** Use several cells across any thin porous region, or a porous jump for a thin screen, and check the drop against a hand calculation like this one.

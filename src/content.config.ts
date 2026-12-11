@@ -13,9 +13,9 @@ const problems = defineCollection({
   loader: glob({ pattern: '**/index.md', base: './src/content/problems' }),
   schema: z.object({
     type: z.literal('problem').default('problem'),
-    id: z.string().regex(/^(L[1-7]-P\d{2}|CERT-\d)$/, 'Problem ids look like L1-P01 or CERT-1'),
+    id: z.string().regex(/^(L([1-9]|1[0-6])-P\d{2}|CERT-\d)$/, 'Problem ids look like L1-P01 or CERT-1'),
     title: z.string(),
-    level: z.union([z.number().int().min(1).max(7), z.literal('CERT')]),
+    level: z.union([z.number().int().min(1).max(16), z.literal('CERT')]),
     domain: z.array(z.string()).default(['fluid']),
     physics: z.array(z.string()),
     competencies: z.array(competency),

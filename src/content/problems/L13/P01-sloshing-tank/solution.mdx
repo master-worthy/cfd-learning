@@ -1,0 +1,111 @@
+---
+problem: L13-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact period
+
+<TryFirst title="What is the period of the first mode? Reveal">
+
+For small amplitude, inviscid, irrotational flow, the velocity potential in a tank of depth h with walls at x = 0 and L is φ ∝ cos(kx) cosh(k(y + h)) cos(ωt), with k = nπ/L so that there is no flow through the walls. The free-surface conditions combine to the dispersion relation of water waves,
+
+$$\omega^2 = g\,k \tanh(k h)$$
+
+For the first mode (n = 1): k = π m⁻¹, kh = π/2, tanh(kh) = 0.917152, so **ω = 5.316553 rad/s** and **T = 2π/ω = 1.181816 s**. Script: `tools/l13p01_exact.py`.
+
+</TryFirst>
+
+<TryFirst title="How exact is linear theory here? Reveal">
+
+- **Amplitude.** The steepness is ka = 0.063; the first nonlinear correction to the frequency is of order (ka)², a few tenths of a percent at most times a coefficient of order one, below the 1 % band.
+- **Surface tension.** It adds σk³/ρ to gk in the dispersion relation; for a 2 m wavelength that changes T by −0.0035 %.
+- **Viscosity.** It damps the motion but changes the frequency only at second order in the (tiny) damping.
+- **Shallow-water formula.** 2L/√(gh) = 0.903 s is 24 % wrong: at kh = π/2 the water is not shallow.
+
+</TryFirst>
+
+### Mesh
+
+<TryFirst title="How fine must the mesh be? Reveal">
+
+The surface moves by ±20 mm. On the 40 × 32 mesh a cell is 25 mm tall, so the whole oscillation lives within about two cells: the VOF method still tracks it, because the volume fraction carries sub-cell information, but the interface is smeared over 2 to 3 cells. 80 × 64 puts 1.6 cells per amplitude, 160 × 128 three. Try the coarse mesh first: the period is a global property and is less sensitive than the surface shape.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The VOF set-up follows <a href="../../l5-p01/solution/">L5-P01</a>; the table lists only what is different.</p>
+
+Track C: read `tank_80x64.msh`. Zones: **floor**, **leftWall**, **rightWall** (walls), **atmosphere** (top).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time; Gravity | Transient; Gravitational Acceleration | **Transient; Y = −9.81 m/s²** |  | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| Models › Multiphase | Volume of Fluid | **VOF, 2 phases, Explicit formulation** | As L5-P01. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Phases | Primary, Secondary | **air (primary), water (secondary)**; surface tension **0.07 N/m** | | check |
+| Operating Conditions | Operating Density | **Specified, 1 kg/m³** (the lighter phase) | Keeps the hydrostatic pressure out of the air region. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| Boundary Conditions › atmosphere | Pressure Outlet, backflow volume fraction of water | **0 Pa, 0** | Only air can come back in. | check |
+| Initialization, then Patch | Patch water volume fraction 1 in a register | Register from a **Custom Field Function**: y − (0.5 + 0.02 cos(π x)) < 0 (x, y in m) | Marks the cells under the cosine surface. A register from a box would give a flat surface: nothing would move. | check |
+| Run Calculation | Time Step Size, Number of Time Steps | **0.001 s, 6000 steps** (or variable, Courant 0.25) | About 1200 steps per period. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_run_calculation_task_page.html) |
+| Report Definitions | Surface elevation at the wall | **Volume integral of water volume fraction over a 5 mm wide column at the left wall, divided by 5 mm** | Gives the water depth at the wall; η = depth − 0.5 m. | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours of Volume Fraction (water) at saved times. | Contour of alpha.water = 0.5 at the written times (writeInterval 1 s; set 0.3 s for a quarter period). | The surface tilts one way, goes flat at T/4, tilts the other way at T/2. The centre of the tank (x = 0.5) barely moves (under 1.5 mm in the reference run): it is a node of the first mode. |
+| PP2 | Report File of the elevation; plot against Flow Time. | `postProcessing/surfaceHeight/0/height.dat` (interfaceHeight function object, column 2 at x = 0.005). | A cosine of period 1.18 s that decays slowly (Answer key Fig. 1). |
+| PP3 | Vectors of Velocity at t ≈ 0.3 s. | Glyphs of U at the time nearest T/4. | Two counter-rotating halves: water moves along the floor from one side to the other and up the far wall; speeds of order aω = 0.1 m/s near the surface. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `sloshingTank` (`tools/make_l13p01_cases.py`), solver **interFoam**, made from the L5-P01 dam-break case: same fluids, schemes and PIMPLE settings. What is new:
+
+| File | Setting | Why |
+|---|---|---|
+| `init_alpha.py` | writes `0/alpha.water` cell by cell, the exact area under the cosine | setFields only takes boxes, cylinders and the like; a cosine surface needs a script (or `setExprFields` on ESI). |
+| `controlDict` | `interfaceHeight` function object at x = 0.005 and 0.5 m | Gives the interface height directly, every time step. |
+| `controlDict` | `maxCo 0.25`, `maxAlphaCo 0.25`, `maxDeltaT 0.002` | The velocities are small, so the time step is limited by maxDeltaT (about T/600). |
+
+Run `./Allrun`; all meshes with `bash tools/run_l13p01.sh`; period and decrement with `python3 tools/l13p01_post.py postProcessing/surfaceHeight/0/height.dat`.
+
+**Test status:** run with **OpenFOAM ESI v2412** (cloud, 2026-12-11) on 40×32, 80×64 and 160×128. Results on the Answer key tab.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+The same case in openfoam.org syntax: `foamRun` with `solver incompressibleVoF;`, `physicalProperties.water` and `physicalProperties.air`, `phaseProperties` with the surface tension, and the `interfaceCompression` scheme in `fvSchemes` (as L5-P01).
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11) on all three meshes (`FLAV=foundation bash tools/run_l13p01.sh`): periods equal to ESI within 0.0001 s. Data: `data/run_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Flat initial surface | Nothing moves (apart from spurious currents) | Patch the cosine shape |
+| Initial surface as a tilted plane | Several modes at once: a beating, not a clean cosine | Use the mode shape cos(πx/L) |
+| Shallow-water formula for the "expected" period | A 24 % disagreement that is not the solver's fault | Use ω² = gk tanh(kh) |
+| Period from one peak-to-peak interval | Scatter of ±1 % between intervals | Average over all zero crossings |
+| Time step too large | Extra numerical damping; the amplitude dies in a few periods | 500 or more steps per period |
+
+**What-if experiments** (predict first, then run):
+
+1. Halve the depth to 0.25 m. Predict the new period first.
+2. Start with a = 0.1 m (ka = 0.31). Does the period change? Is the wall elevation still a pure cosine?
+3. Start with η = h + a cos(2πx/L), the second mode. What period do you expect, and where is the node now?

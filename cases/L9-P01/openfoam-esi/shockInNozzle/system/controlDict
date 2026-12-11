@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Converging-diverging nozzle - CFD Learning (MWI), L9-P01
+  OpenFOAM v2412 (www.openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+
+application     rhoCentralFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         12;
+deltaT          1e-4;
+writeControl    adjustable;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  yes;
+maxCo           0.3;
+maxDeltaT       1;
+functions
+{
+    inletFlow
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   100;
+        log             false;
+        regionType      patch;
+        name            inlet;
+        operation       sum;
+        fields          (phi);
+        writeFields     false;
+    }
+    outletFlow
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   100;
+        log             false;
+        regionType      patch;
+        name            outlet;
+        operation       sum;
+        fields          (phi);
+        writeFields     false;
+    }
+    fieldAverage1      // the choked throat traps start-up sound waves upstream: average over the last 3 time units
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        timeStart       9;
+        writeControl    writeTime;
+        fields
+        (
+            p { mean on; prime2Mean off; base time; }
+            T { mean on; prime2Mean off; base time; }
+            U { mean on; prime2Mean off; base time; }
+        );
+    }
+}

@@ -13,7 +13,7 @@ export async function getProblems(): Promise<Problem[]> {
   return all.sort((a, b) => order(a.data.id) - order(b.data.id));
 }
 export function order(id: string): number {
-  const m = id.match(/^L(\d)-P(\d+)$/); if (m) return Number(m[1]) * 100 + Number(m[2]);
+  const m = id.match(/^L(\d+)-P(\d+)$/); if (m) return Number(m[1]) * 100 + Number(m[2]);
   const c = id.match(/^CERT-(\d)$/); return c ? 900 + Number(c[1]) : 999;
 }
 /** The full catalogue (PLAN.md "Problem catalogue"), with built problems attached. */
@@ -21,7 +21,7 @@ export async function getCatalogue(): Promise<CatLevel[]> {
   const built = new Map((await getProblems()).map((p) => [p.data.id, p]));
   return (catalogue.levels as CatLevel[]).map((l) => ({ ...l, problems: l.problems.map((p) => ({ ...p, entry: built.get(p.id) })) }));
 }
-export function levelOf(id: string): string { return id.startsWith('CERT') ? 'CERT' : id.slice(1, 2); }
+export function levelOf(id: string): string { return id.startsWith('CERT') ? 'CERT' : id.slice(1, id.indexOf('-')); }
 /** Folder of a problem entry relative to src/content/problems, e.g. "L1/P01-lid-driven-cavity". */
 export function folderOf(p: Problem): string { return (p.filePath || '').replace(/^.*src\/content\/problems\//, '').replace(/\/index\.md$/, ''); }
 /** Byte size of a download in public/files/<ID>/, or null if the file is missing. */

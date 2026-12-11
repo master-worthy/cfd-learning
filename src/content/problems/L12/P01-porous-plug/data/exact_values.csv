@@ -1,0 +1,9 @@
+key,quantity,value
+alpha,Permeability alpha (m2),4.740741e-09
+inv_alpha,Viscous resistance 1/alpha (1/m2),2.109375e+08
+C2,Inertial resistance C2 (1/m),16406.2500
+dp_05,Pressure drop at U = 0.5 m/s (Pa),879.8930
+dp_05_visc,  of which viscous (Pa),377.4516
+dp_2,Pressure drop at U = 2 m/s (Pa),9548.8687
+dp_2_visc,  of which viscous (Pa),1509.8062
+Re_p_2,Particle Reynolds number rho U Dp / (mu (1 - eps)) at 2 m/s,456.39

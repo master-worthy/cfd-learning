@@ -1,0 +1,8 @@
+key,quantity,value
+k,Wavenumber k = pi/L (1/m),3.141593
+kh,Depth parameter kh,1.570796
+omega,Angular frequency omega (rad/s),5.316553
+T,Period T (s),1.181816
+T_shallow,Shallow-water estimate 2L/sqrt(gh) (s) for comparison only,0.903047
+T_capillary_shift_pct,Change of T from surface tension 0.07 N/m (%),-0.00353
+ka,Steepness k a,0.06283

@@ -1,0 +1,11 @@
+#!/bin/sh
+# L9-P01 converging-diverging nozzle, case shockInNozzle, OpenFOAM ESI: marched in time to a steady state.
+cd "${0%/*}" || exit 1
+rm -rf 0 && cp -r 0.orig 0                  # fresh initial fields every run
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+python3 init_fields.py 0.65                  # start with a quasi-1D shock at x = 0.65 (the wrong place): the back pressure must move it
+rhoCentralFoam > log.solver 2>&1
+postProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+tail -1 postProcessing/outletFlow/0/surfaceFieldValue.dat   # mass flow through the half nozzle (x2 for the full nozzle)

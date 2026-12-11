@@ -280,6 +280,38 @@ PLANS = {
             'L5P03_reference_data.zip': [('{folder}/data', 'L5P03_reference_data'), ('cases/L5-P03/runs/esi-v2412', 'L5P03_reference_data/runs')],
         },
     },
+    'L9-P01': {
+        'folder': 'src/content/problems/L9/P01-cd-nozzle',
+        'zips': {
+            'L9P01_fluent_meshes.zip': [('cases/L9-P01/fluent-meshes', 'L9P01_fluent_meshes')],
+            'L9P01_openfoam_ESI.zip': [('cases/L9-P01/openfoam-esi', 'L9P01_openfoam_ESI')],
+            'L9P01_openfoam_Foundation.zip': [('cases/L9-P01/openfoam-foundation', 'L9P01_openfoam_Foundation')],
+            'L9P01_reference_data.zip': [('{folder}/data', 'L9P01_reference_data'), ('cases/L9-P01/runs', 'L9P01_reference_data/runs'),
+                                         ('tools/l9p01_exact.py', 'L9P01_reference_data/l9p01_exact.py'),
+                                         ('tools/l9p01_read.py', 'L9P01_reference_data/l9p01_read.py'),],
+        },
+    },
+    'L12-P01': {
+        'folder': 'src/content/problems/L12/P01-porous-plug',
+        'zips': {
+            'L12P01_fluent_meshes.zip': [('cases/L12-P01/fluent-meshes', 'L12P01_fluent_meshes')],
+            'L12P01_openfoam_ESI.zip': [('cases/L12-P01/openfoam-esi', 'L12P01_openfoam_ESI')],
+            'L12P01_openfoam_Foundation.zip': [('cases/L12-P01/openfoam-foundation', 'L12P01_openfoam_Foundation')],
+            'L12P01_reference_data.zip': [('{folder}/data', 'L12P01_reference_data'), ('cases/L12-P01/runs', 'L12P01_reference_data/runs'),
+                                         ('tools/l12p01_exact.py', 'L12P01_reference_data/l12p01_exact.py'),],
+        },
+    },
+    'L13-P01': {
+        'folder': 'src/content/problems/L13/P01-sloshing-tank',
+        'zips': {
+            'L13P01_fluent_meshes.zip': [('cases/L13-P01/fluent-meshes', 'L13P01_fluent_meshes')],
+            'L13P01_openfoam_ESI.zip': [('cases/L13-P01/openfoam-esi', 'L13P01_openfoam_ESI')],
+            'L13P01_openfoam_Foundation.zip': [('cases/L13-P01/openfoam-foundation', 'L13P01_openfoam_Foundation')],
+            'L13P01_reference_data.zip': [('{folder}/data', 'L13P01_reference_data'), ('cases/L13-P01/runs', 'L13P01_reference_data/runs'),
+                                         ('tools/l13p01_exact.py', 'L13P01_reference_data/l13p01_exact.py'),
+                                         ('tools/l13p01_post.py', 'L13P01_reference_data/l13p01_post.py'),],
+        },
+    },
 }
 
 

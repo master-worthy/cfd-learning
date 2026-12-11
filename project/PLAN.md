@@ -435,6 +435,10 @@ Twenty-six problems in six levels plus a four-problem certification set, all bui
 
 Fourteen problems, L7-P01 to L7-P14, covering every Fluent 2025 R2 dynamic mesh option plus OpenFOAM ESI/Foundation equivalents. Full syllabus, references and coverage matrix: `08-dynamic-mesh-plan.md`.
 
+### Levels 8–16 · New topic areas (added 2026-12-11, owner's go-ahead; built after Level 7 and the micro-drills)
+
+Meshing and verification (L8), compressible and supersonic (L9), external aerodynamics and airfoils (L10), internal flows and losses (L11), porous media (L12), multiphase and sloshing (L13), particles and sprays (L14), cryogenics (L15), HVAC (L16): about 40 problems, exact answers first. Coverage check, syllabus and references: `10-topic-expansion-plan.md`. Built so far: L9-P01, L12-P01, L13-P01.
+
 ### Certification (blind, timed, statement + answer key only)
 
 | ID | Problem | Reference | Pass criterion |

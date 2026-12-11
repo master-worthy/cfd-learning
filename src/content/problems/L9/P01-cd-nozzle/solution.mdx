@@ -1,0 +1,135 @@
+---
+problem: L9-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### The exact answer (quasi-1D)
+
+<TryFirst title="How do you get the Mach number at any section without solving any flow equations? Reveal">
+
+If the flow is steady, isentropic and uniform over each section, mass conservation and the isentropic relations give the **area–Mach relation**
+
+$$\frac{A}{A^*} = \frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{\frac{\gamma+1}{2(\gamma-1)}}$$
+
+where A* is the sonic (throat) area. Each A/A* > 1 has two roots: a subsonic one and a supersonic one. Upstream of the throat the flow takes the subsonic root. Downstream it takes the supersonic root if the back pressure is low enough (case A), and the static pressure is p/p0 = (1 + (γ − 1)M²/2)^(−γ/(γ−1)).
+
+At the exit, A/A* = 1.5, so **M_e = 1.854124** and **p_e/p0 = 0.160176**. The mass flow through a choked throat is ρ*c*A*, which in dimensionless form is the **mass-flow parameter**
+
+$$\frac{\dot m \sqrt{R T_0}}{p_0 A^*} = \sqrt{\gamma}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{2(\gamma-1)}} = 0.684731$$
+
+for γ = 1.4. Script: `tools/l9p01_exact.py`.
+
+</TryFirst>
+
+<TryFirst title="Where does the shock stand for p_b = 0.826067 p0? Reveal">
+
+Pick a shock position x_s. Ahead of it the flow is the supersonic isentropic solution (A/A* = 1.125 at x_s = 0.75, so M1 = 1.417972). The normal-shock relations give M2 = 0.732261 and a total-pressure ratio p02/p01 = 0.953596. Behind the shock the flow is isentropic again but with a new, larger sonic area A2* = A*/(p02/p01). At the exit A/A2* = 1.5 × 0.953596, the subsonic root is M_e = 0.457554, and p_e = p02 (1 + 0.2 M_e²)^(−3.5) = **0.826067 p0**. The problem was set up backwards from x_s = 0.75: in practice you iterate on x_s until p_e matches the back pressure.
+
+The shock is stable in the diverging part: if it moves downstream, it gets stronger, the total-pressure loss grows, the exit pressure falls below p_b, and the shock is pushed back.
+
+</TryFirst>
+
+### Why 2D results differ a little from quasi-1D
+
+<TryFirst title="Which quasi-1D assumption is not true in the 2D nozzle? Reveal">
+
+Quasi-1D theory assumes the flow is uniform and parallel over every section. In the 2D nozzle the flow follows the walls, so at the exit it leaves at up to 11° to the axis near the wall, and the sonic line at the throat is curved, not straight. Both effects are small when the wall curvature is gentle (here the throat radius of curvature is 25 times the throat half-height), but they shift the section-averaged exit Mach number by about 1 %. That is why the pass band for M_e is 1.5 % while the mass flow, which depends only on the throat, is graded at 0.5 %.
+
+</TryFirst>
+
+### Solver choice
+
+<TryFirst title="Pressure-based or density-based, steady or transient? Reveal">
+
+Both Fluent solvers can do this flow, but the density-based coupled solver is the natural choice for a choked nozzle with a shock: it solves continuity, momentum and energy together and captures shocks crisply. Run it steady (implicit, pseudo-time). OpenFOAM has no steady density-based solver: `rhoCentralFoam` (ESI) and `shockFluid` (Foundation) march the transient equations to a steady state.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
+Track C: read `nozzle_200x20.msh`. Zones: **inlet**, **outlet**, **wall**, **axis** (y = 0).
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Solver › Type | Pressure-Based, Density-Based | **Density-Based** | Coupled compressible solver; see Pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_general_task_page.html) |
+| General › Time | Steady, Transient | **Steady** | The flow is steady; the solver uses pseudo-time internally. | check |
+| Models › Energy | on/off | **On** | Compressible flow needs the energy equation. | check |
+| Models › Viscous | Inviscid, Laminar, … | **Inviscid** | The exact answer is for an inviscid gas. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Materials › air | Density | **ideal-gas**, Cp **1004.64 J/(kg K)**, Molecular Weight **28.966** | R = 8314.46/28.966 = 287.04 J/(kg K), so γ = 1.4. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_materials_task_page.html) |
+| Operating Conditions | Operating Pressure | **0 Pa** | Gauge and absolute pressures are then the same; no round-off at low pressure. | check |
+| Boundary Conditions › inlet | Pressure Inlet: Gauge Total Pressure, Supersonic/Initial Gauge Pressure, Total Temperature | **100000 Pa, 97000 Pa, 300 K** | Reservoir state. The initial static pressure only starts the iterations. | check |
+| Boundary Conditions › outlet | Pressure Outlet: Gauge Pressure | **A: 15000 Pa. B: 82606.7 Pa** | In case A the outflow is supersonic and Fluent extrapolates the pressure: the value is not used once the exit is supersonic. In case B it sets the shock position. | check |
+| Boundary Conditions › axis | Type | **symmetry** | Half nozzle. | check |
+| Solution › Methods | Formulation, Flux Type, Spatial | **Implicit, Roe-FDS, Second Order Upwind** | Defaults of the density-based solver; first order smears the shock over more cells. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_solution_methods_task_page.html) |
+| Initialization | Hybrid, Standard, FMG | **Standard from inlet, then FMG** | FMG gives a good starting field for a compressible flow. For case B, start from the case A solution. | check |
+| Run Calculation | Courant Number | **5** (lower to 2 if it diverges at the start) | | check |
+| Report Definitions | Mass Flow Rate on inlet and outlet; Area-Weighted Average of Mach Number on outlet | **every iteration** | Stop when the mass imbalance is below 0.01 % and the reports are flat. | check |
+
+Mass-flow parameter from Fluent: in 2D Fluent reports the mass flow per metre of depth through the half nozzle, so Φ = 2 ṁ √(R T0) / (p0 × 0.2 m).
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Contours of Mach Number; add an iso-line at 1. | `rhoCentralFoam -postProcess -func MachNo -latestTime` (ESI) or `foamPostProcess -solver shockFluid -func MachNo -latestTime` (Foundation); Contour at 1. | The sonic line crosses the throat slightly bowed downstream. In case B the shock is a nearly straight line at x ≈ 0.75. |
+| PP2 | Line on the axis; XY Plot of Mach Number and Static Pressure; load the exact profiles. | Plot Over Line along y = 0.0005. | Case A on the exact curve; case B on it up to the shock, a jump over 2 to 3 cells, then close to the subsonic curve. |
+| PP3 | Reports › Fluxes › Mass Flow Rate, inlet and outlet. | `inletFlow` and `outletFlow` function objects. | Net imbalance below 0.01 % in Fluent. In OpenFOAM the inlet flow rings (see Mistakes): average it. |
+| PP4 | Contours of the magnitude of the density gradient (Derivatives). | `grad(rho)` with `postProcess -func "grad(rho)"`, then its magnitude. | A thin band at the shock; it halves in width when the mesh is refined. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `supersonicExit` and `shockInNozzle` (`tools/make_l9p01_cases.py`), solver **rhoCentralFoam** (Kurganov flux, van Leer limiters, maxCo 0.3).
+
+| File | Setting | Why |
+|---|---|---|
+| `0/p` inlet | `totalPressure; p0 uniform 1; psi thermo:psi; gamma 1.4;` | With `psi` and `gamma` set, the inlet uses the isentropic (compressible) total-pressure relation, not p0 − ½ρU². |
+| `0/T` inlet | `totalTemperature; T0 uniform 1; gamma 1.4;` | Reservoir temperature. |
+| `0/U` inlet | `pressureInletOutletVelocity` | The velocity follows from the pressure difference. |
+| `0/p` outlet | A: `zeroGradient`. B: `fixedValue 0.826067` | Supersonic exit: nothing travels upstream, so nothing is imposed. Subsonic exit: the back pressure. |
+| `0/U` wall | `slip` | Inviscid wall. |
+| `controlDict` | `fieldAverage` over the last 3 time units | See Mistakes: the subsonic part keeps ringing after the throat chokes. |
+| Start | A: `init_fields.py` writes the exact quasi-1D field. B: `init_fields.py 0.65` writes the quasi-1D field with the shock at x = 0.65, the wrong place | B must move its shock to where the back pressure puts it, so the answer is not built in. |
+
+Run: `./Allrun`, or all meshes with `bash tools/run_l9p01.sh`. **Test status:** run with **OpenFOAM ESI v2412** (cloud, 2026-12-11), both cases on 100×10, 200×20 and 400×40. Results on the Answer key tab.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+The same cases in openfoam.org syntax: `foamRun` with `solver shockFluid;`, `physicalProperties` instead of `thermophysicalProperties`, and `psi psi;` (not `thermo:psi`) in the totalPressure inlet.
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11), all six runs (`FLAV=foundation bash tools/run_l9p01.sh`). Data: `data/run_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Static instead of total pressure at the inlet | Mass flow and every Mach number wrong; the throat may not choke | Pressure inlet with the reservoir (total) pressure |
+| Incompressible total pressure in OpenFOAM (`psi`/`gamma` not set) | Mass flow a few percent off at these Mach numbers | `psi thermo:psi; gamma 1.4;` (ESI) or `psi psi;` (Foundation) |
+| Case B: a fixed back pressure on an outlet that is still supersonic (started from the case A field) | The run crashes within a few dozen steps: a fixed pressure on a supersonic outflow over-specifies the boundary | Start from a field whose exit is already subsonic (here a quasi-1D field with a shock), or use Fluent, which extrapolates pressure at supersonic outflow |
+| Case B started from rest | The shock overshoots and sloshes through the throat for a long time; averages taken too early mix choked and unchoked states | Start from a field with a shock in the diverging part |
+| Reading the mass flow at one instant in OpenFOAM | It swings by about ±1 %: sound waves from the start-up are trapped between the inlet and the choked throat, and an inviscid explicit solver damps them slowly | Average over a few flow-through times (the cases use `fieldAverage`) |
+| Fluent minimum pressure limit with normalised units | With p0 = 1 Pa the default minimum absolute pressure limit (1 Pa) clips the flow | Use real units in Fluent (Given data) |
+
+**What-if experiments** (predict first, then run):
+
+1. Raise the back pressure in case B to 0.9 p0. Which way does the shock move? Find the back pressure at which it reaches the throat.
+2. Lower it until the shock leaves the exit. What do you get at the exit for p_b between 0.160 p0 and the value that puts the shock at the exit?
+3. Make the walls no-slip (laminar). Does the shock stay a straight normal shock?

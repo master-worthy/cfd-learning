@@ -1,0 +1,9 @@
+#!/bin/sh
+# L12-P01 packed-bed porous plug, OpenFOAM Foundation (openfoam.org) v13.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+foamRun > log.solver 2>&1
+foamPostProcess -func writeCellCentres -latestTime > log.cc 2>&1
+touch case.foam
+tail -1 postProcessing/inletPressure/0/surfaceFieldValue.dat   # kinematic dp; times 1.225 gives Pa

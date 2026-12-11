@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Linear sloshing in a rectangular tank - CFD Learning (MWI), L13-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+vertices ( (0 0 0) (1 0 0) (1 0.8 0) (0 0.8 0) (0 0 0.01) (1 0 0.01) (1 0.8 0.01) (0 0.8 0.01) );
+nx 40;          // tools/run_l13p01.sh multiplies nx and ny by N
+ny 32;
+blocks ( hex (0 1 2 3 4 5 6 7) ($nx $ny 1) simpleGrading (1 1 1) );
+boundary
+(
+    floor      { type wall; faces ( (0 1 5 4) ); }
+    leftWall   { type wall; faces ( (0 4 7 3) ); }
+    rightWall  { type wall; faces ( (1 2 6 5) ); }
+    atmosphere { type patch; faces ( (3 7 6 2) ); }
+);
+defaultPatch { name frontAndBack; type empty; }

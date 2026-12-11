@@ -1,0 +1,24 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Linear sloshing in a rectangular tank - CFD Learning (MWI), L13-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    "(floor|leftWall|rightWall)" { type fixedFluxPressure; value uniform 0; }
+    atmosphere   { type totalPressure; p0 uniform 0; }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

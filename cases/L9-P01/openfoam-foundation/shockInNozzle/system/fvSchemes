@@ -1,0 +1,25 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Converging-diverging nozzle - CFD Learning (MWI), L9-P01
+  OpenFOAM 13 (openfoam.org)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSchemes;
+}
+
+fluxScheme      Kurganov;
+ddtSchemes      { default Euler; }
+gradSchemes     { default Gauss linear; }
+divSchemes      { default none; div(tauMC) Gauss linear; }
+laplacianSchemes { default Gauss linear corrected; }
+interpolationSchemes
+{
+    default          linear;
+    reconstruct(rho) vanLeer;
+    reconstruct(U)   vanLeerV;
+    reconstruct(T)   vanLeer;
+}
+snGradSchemes   { default corrected; }

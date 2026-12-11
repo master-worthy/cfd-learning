@@ -1,0 +1,10 @@
+#!/bin/sh
+# L13-P01 sloshing tank, OpenFOAM Foundation (openfoam.org) v13: blockMesh, cosine surface (init_alpha.py), foamRun to t = 6 s.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+cp 0/alpha.water.orig 0/alpha.water
+python3 init_alpha.py
+foamRun > log.solver 2>&1
+touch case.foam
+echo "surface height history: postProcessing/surfaceHeight/0/height.dat (period: tools/l13p01_post.py)"

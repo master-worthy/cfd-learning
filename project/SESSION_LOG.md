@@ -285,3 +285,15 @@ Done:
 Decisions: 80.
 Open items: drills not yet tried in Fluent/OpenFOAM by the owner; demo drills have no figures yet; remaining sets (meshing, turbulence inputs, transient, blockMesh, checkMesh, run/restart, ESI vs Foundation) and the five new problems.
 
+
+## 2026-12-11 · New topic areas, batch 1: L9-P01, L12-P01, L13-P01 · Claude (project thread "Add new CFD topic areas")
+Goal: coverage check and plan for the new topic areas the owner listed (mesh studies, multiphase, particles, porous media, airfoils, supersonic, internal/external, cryogenics, sloshing, HVAC), then a first batch (owner: "some problems in the expansion set", priority 3).
+Done:
+- Plan `project/10-topic-expansion-plan.md` (Levels 8–16, about 40 problems, coverage table against Levels 1–7); PLAN.md section added; DECISIONS 90–93.
+- L9-P01 converging–diverging nozzle (exact quasi-1D): ESI rhoCentralFoam and Foundation shockFluid cases (`make_l9p01_cases.py`), 2 cases × 3 meshes each (`run_l9p01.sh`, `l9p01_read.py`), exact script, figures (`plot_l9p01.py`), Fluent meshes, pages.
+- L12-P01 packed-bed plug (Ergun → Darcy–Forchheimer, exact): ESI explicitPorositySource and Foundation porosityForce cases, 2 velocities × 4 meshes each; first-order error at the bed faces, extrapolated within 0.05 %; Foundation = ESI to all digits.
+- L13-P01 free sloshing (exact linear frequency): ESI interFoam and Foundation incompressibleVoF cases from the L5-P01 case, cosine surface by `init_alpha.py`, interfaceHeight monitor; ESI 3 meshes within 0.2 %; Foundation runs.
+- Fluent rows checked with the help crawl + `fluent_help_check.py` (14 rows linked); the rest marked check. Fluent meshes by `tools/make_fluent_expansion1.sh`.
+- content.config.ts, src/lib/problems.ts and tools/set_foundation.py accept two-digit levels; catalogue.json has Levels 9, 12, 13.
+Tracker rows added: L9-P01, L12-P01, L13-P01.
+Open items: Fluent journals and runs (owner PC); ESI v2606 runs; the other ~37 problems of the plan.

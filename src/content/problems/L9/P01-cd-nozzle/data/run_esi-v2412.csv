@@ -1,0 +1,7 @@
+case,mesh,mass_flow_parameter,mdot_error_pct,exit_Mach,exit_Mach_error_pct,x_shock,x_shock_error_m
+supersonicExit,100x10,0.68412,-0.088,1.8442,-0.533,,
+supersonicExit,200x20,0.68475,0.003,1.8451,-0.487,,
+supersonicExit,400x40,0.68485,0.018,1.8430,-0.600,,
+shockInNozzle,100x10,0.68446,-0.039,0.4599,0.515,0.74744,-0.0026
+shockInNozzle,200x20,0.68444,-0.043,0.4600,0.526,0.74737,-0.0026
+shockInNozzle,400x40,0.68388,-0.124,0.4594,0.412,0.74165,-0.0083

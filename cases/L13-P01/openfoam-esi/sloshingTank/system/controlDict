@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Linear sloshing in a rectangular tank - CFD Learning (MWI), L13-P01
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     interFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         6.0;            // about five sloshing periods
+deltaT          1e-5;
+writeControl    adjustable;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+adjustTimeStep  yes;
+maxCo           0.25;
+maxAlphaCo      0.25;
+maxDeltaT       2e-3;           // about T/600
+
+// ************************************************************************* //
+
+functions
+{
+    surfaceHeight      // interface height next to the left wall, and at mid-tank (a node of the first mode)
+    {
+        type            interfaceHeight;
+        libs            (fieldFunctionObjects);
+        alpha           alpha.water;
+        locations       ((0.005 0 0.005) (0.5 0 0.005));
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+}

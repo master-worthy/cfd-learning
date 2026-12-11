@@ -1,0 +1,14 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Packed-bed porous plug - CFD Learning (MWI), L12-P01
+  OpenFOAM v2412 (www.openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+
+transportModel  Newtonian;
+nu              1.460735e-05;   // mu/rho = 1.7894e-5/1.225 [m2/s]

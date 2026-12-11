@@ -1,0 +1,22 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Converging-diverging nozzle - CFD Learning (MWI), L9-P01
+  OpenFOAM v2412 (www.openfoam.com)
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+
+dimensions      [1 -1 -2 0 0 0 0];
+internalField   uniform 1;
+boundaryField
+{
+    inlet        { type totalPressure; p0 uniform 1; psi thermo:psi; gamma 1.4; value uniform 1; }
+    outlet       { type zeroGradient; }   // supersonic exit: nothing travels upstream
+    wall         { type zeroGradient; }
+    axis         { type symmetryPlane; }
+    frontAndBack { type empty; }
+}

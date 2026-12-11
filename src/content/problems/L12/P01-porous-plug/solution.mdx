@@ -1,0 +1,151 @@
+---
+problem: L12-P01
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### From the Ergun equation to the solver's coefficients
+
+<TryFirst title="What do 1/α and C2 come out as? Reveal">
+
+A porous zone adds a momentum sink. For an isotropic medium both Fluent and OpenFOAM use the Darcy–Forchheimer form
+
+$$S = -\left(\frac{\mu}{\alpha}\,U + C_2\,\tfrac12 \rho\,|U|\,U\right)$$
+
+per unit volume. Over a bed of length L in uniform flow, the pressure drop is Δp = L (μU/α + C2 ½ρU²). Match each term with the Ergun equation:
+
+$$\frac{1}{\alpha} = \frac{150 (1-\varepsilon)^2}{\varepsilon^3 D_p^2} = 2.109375\times10^{8}\ \mathrm{m^{-2}}, \qquad C_2 = \frac{3.5 (1-\varepsilon)}{\varepsilon^3 D_p} = 16\,406.25\ \mathrm{m^{-1}}$$
+
+(α = 4.740741 × 10⁻⁹ m²). OpenFOAM calls them `d` = 1/α and `f` = C2. The Fluent User's Guide derives porous inputs for a packed bed from the Ergun equation in the same way (section 8.2.3.8.8, [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_cell_zones.html)).
+
+</TryFirst>
+
+<TryFirst title="And the pressure drops? Reveal">
+
+| U (m/s) | viscous part (Pa) | inertial part (Pa) | Δp (Pa) |
+|---|---|---|---|
+| 0.5 | 377.45 | 502.44 | **879.89** |
+| 2 | 1509.81 | 8039.06 | **9548.87** |
+
+At the low velocity the two parts are similar; at 4 times the velocity the inertial part has grown 16 times and dominates. The particle Reynolds number ρUD_p/(μ(1 − ε)) is 456 at 2 m/s, well inside the range where the inertial term matters.
+
+</TryFirst>
+
+### Why the flow stays a plug
+
+<TryFirst title="Why is the velocity the same inside and outside the bed? Reveal">
+
+With slip walls nothing varies across the channel, and continuity in 1D says the superficial velocity is the same everywhere. So U = 0.5 (or 2) m/s in every cell, the pressure is constant upstream and downstream, and it falls linearly through the bed. Any wiggle in the computed velocity is a numerical artefact (PP2).
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table (launcher, reading and checking the mesh, units, residual monitors, initialisation, autosave, running and exporting): follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a>. The table lists only what is different for this problem, in Outline-tree order.</p>
+
+Track C: read `porous_plug_100x1.msh`. Cell zones **upstream**, **porous**, **downstream**; face zones **inlet**, **outlet**, **walls**, and the two internal faces between the cell zones (**upstream_to_porous**, **porous_to_downstream**), which arrive as two-sided walls.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| Boundary Conditions › upstream_to_porous, porous_to_downstream | Type | **interior** | They are not walls: the flow passes straight through. Left as walls, nothing flows. | check |
+| Models › Viscous | Laminar | **Laminar** | No turbulence: the porous drag is the only loss here. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_models_task_page.html) |
+| Materials › air | Density, Viscosity | **1.225 kg/m³, 1.7894e-05 kg/(m s)** | The Fluent default air values. | check |
+| Cell Zone Conditions › porous | Porous Zone | **on** | Turns the fluid zone into a porous zone. | check |
+| Porous Zone › Direction vectors | Direction-1, Direction-2 | **(1, 0), (0, 1)** | Isotropic bed: the directions do not matter, but must be set. | check |
+| Porous Zone › Viscous Resistance | Direction-1, Direction-2 | **2.109375e+08 1/m²** both | 1/α, from Pre-analysis. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+| Porous Zone › Inertial Resistance | Direction-1, Direction-2 | **16406.25 1/m** both | C2. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+| Porous Zone › Porosity | value | **0.4** (has no effect on this steady result) | In the superficial velocity formulation porosity does not enter the convection and diffusion terms; the help states that both formulations give the same pressure drop for the same coefficients and mass flow. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_cell_zone_conditions_task_page.html) |
+| Solution › Methods | Porous Formulation | **Superficial Velocity** (default) | The coefficients are defined with the superficial velocity. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_cell_zones.html) |
+| Boundary Conditions › walls | Shear Condition | **Specified Shear, 0** | Slip walls. | [help ✓](https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/flu_ug/flu_ug_boundary_conditions_task_page.html) |
+| Boundary Conditions › inlet | Velocity Magnitude | **0.5 m/s**, then **2 m/s** | | check |
+| Report Definitions | Area-Weighted Average of Static Pressure on inlet | **every iteration** | With the outlet at 0 Pa, this is the pressure drop. | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Line from (0, 0.05) to (1, 0.05); XY Plot of Static Pressure. | Plot Over Line. | Answer key Fig. 2, top: flat at Δp, a straight fall through the bed, flat at 0. |
+| PP2 | Same line, X Velocity. | Same, `U_X`. | Exactly U in Fluent if all is well. In the OpenFOAM runs the cell-centre velocity wiggles over a few cells at each face of the bed (Answer key Fig. 2, bottom): the pressure–velocity coupling does not like a sudden jump in resistance. |
+| PP3 | Spreadsheet. | Spreadsheet. | Two equations Δp_i/L = a U_i + b U_i² in two unknowns give a = μ/α and b = ½ρC2. This is how resistance coefficients are found from a measured pressure-drop curve. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+Case `porousPlug` (`tools/make_l12p01_cases.py`), solver **simpleFoam** (SIMPLEC). The bed is the named block `porous` in `blockMeshDict`, which becomes a cell zone.
+
+```
+porousPlug                       // system/fvOptions
+{
+    type            explicitPorositySource;
+    explicitPorositySourceCoeffs
+    {
+        type            DarcyForchheimer;
+        selectionMode   cellZone;
+        cellZone        porous;
+        DarcyForchheimerCoeffs
+        {
+            d   d [0 -2 0 0 0 0 0] (210937500 210937500 210937500);
+            f   f [0 -1 0 0 0 0 0] (16406.25 16406.25 16406.25);
+            coordinateSystem { origin (0 0 0); e1 (1 0 0); e2 (0 1 0); }
+        }
+    }
+}
+```
+
+simpleFoam solves for p/ρ, so the inlet pressure it reports times 1.225 is the drop in Pa. `bash tools/run_l12p01.sh` runs both velocities on 10, 20, 40 and 80 cells across the bed.
+
+**Test status:** run with **OpenFOAM ESI v2412** (cloud, 2026-12-11). Results on the Answer key tab.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+`foamRun` with `solver incompressibleFluid;` and the drag in `constant/fvModels`:
+
+```
+porousPlug
+{
+    type            porosityForce;
+    porosityForceCoeffs
+    {
+        cellZone        porous;
+        type            DarcyForchheimer;
+        d   (210937500 210937500 210937500);
+        f   (16406.25 16406.25 16406.25);
+        coordinateSystem { type cartesian; origin (0 0 0);
+                           coordinateRotation { type axesRotation; e1 (1 0 0); e2 (0 1 0); } }
+    }
+}
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-11), all eight runs (`FLAV=foundation bash tools/run_l12p01.sh`): the same pressure drops as ESI to all printed digits.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| D_p in mm in the formulas | 1/α a million times too large and C2 a thousand times too large | Metres everywhere |
+| C2 taken as 1.75(1 − ε)/(ε³D_p) (forgetting the ½ in ½ρC2) | Inertial part half the right value | C2 = 3.5(1 − ε)/(ε³D_p) |
+| Permeability α typed into the viscous resistance box | Almost no pressure drop | The box takes 1/α |
+| Zone interfaces left as walls (Fluent) | No flow, or divergence | Change them to interior |
+| No-slip walls | Extra wall friction outside the bed; the drop is no longer exact | Zero shear (slip) |
+| Coarse mesh across the bed (OpenFOAM) | Drop 7 % low with 10 cells; error halves each time the mesh is halved | 80 cells, or extrapolate (Answer key) |
+
+**What-if experiments** (predict first, then run):
+
+1. Switch to the physical velocity formulation in Fluent. Does the pressure drop change? (Read what the help says the coefficients are defined with.)
+2. Make the walls no-slip and the flow laminar. Where does the velocity profile become flat again?
+3. Replace the bed by a **porous jump** (a thin face with the same resistance times L). Same Δp?

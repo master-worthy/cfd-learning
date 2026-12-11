@@ -1,0 +1,11 @@
+key,quantity,value
+mdot,Choked mass flow of the full nozzle per unit depth,0.136946
+mdot_param,Mass-flow parameter mdot sqrt(R T0) / (p0 A*),0.684731
+Me_A,Case A exit Mach number,1.854124
+pe_A,Case A exit pressure p_e/p0,0.160176
+M1_B,Case B Mach number ahead of the shock,1.417972
+M2_B,Case B Mach number behind the shock,0.732261
+p0ratio_B,Case B total-pressure ratio p02/p01,0.953596
+Me_B,Case B exit Mach number,0.457554
+pb_B,Case B back pressure p_b/p0 that puts the shock at x = 0.75,0.826067
+xs_B,Case B shock position x_s,0.750000
