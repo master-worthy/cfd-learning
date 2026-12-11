@@ -1,0 +1,10 @@
+run,set-up,Cd,Cd_err_pct,Cl,Cl_err_pct,dp,dp_err_pct,nonortho_t1,skew_t1,nonortho_t0,nonortho_t20,mesh_t1
+static,no motion · 4 200 cells,5.5632,-0.293,0.01059,-0.3,0.11555,-1.68,41.7,0.717,41.7,41.7,OK
+uniform,uniform diffusivity,5.5632,-0.293,0.01059,-0.3,0.11555,-1.68,49.5,0.783,41.7,41.7,OK
+invDist,inverseDistance (cylinder),5.5632,-0.293,0.01057,-0.4,0.11555,-1.68,51.9,0.799,41.7,41.7,OK
+quadInvDist,quadratic inverseDistance (cylinder),5.5632,-0.293,0.01058,-0.3,0.11555,-1.68,49.1,0.809,41.7,41.7,OK
+sbr,displacementSBRStress,5.5632,-0.293,0.01059,-0.3,0.11555,-1.68,49.8,0.795,41.7,41.7,OK
+uniformH2,uniform · move 0.1 m,failed at t = 0.58 s,–,–,–,–,–,–,–,–,–,mesh motion failed
+quadInvDistH2,quadratic inverseDistance · move 0.1 m,failed at t = 0.72 s,–,–,–,–,–,–,–,–,–,mesh motion failed
+staticN2,no motion · 16 800 cells,5.5757,-0.068,0.01069,0.7,0.11678,-0.63,43.4,0.742,43.4,43.4,OK
+uniformN2,uniform · 16 800 cells,5.5757,-0.068,0.01055,-0.6,0.11678,-0.63,67.6,0.795,43.4,43.4,OK

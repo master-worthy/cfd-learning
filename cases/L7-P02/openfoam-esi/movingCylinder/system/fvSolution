@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved by mesh smoothing, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "cellDisplacement.*" { solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0; }
+    "cellMotionU.*" { solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0; }
+    "pcorr.*" { solver GAMG; smoother GaussSeidel; tolerance 1e-8; relTol 0; }
+    p      { solver GAMG; smoother DIC; tolerance 1e-8; relTol 0.01; }
+    pFinal { $p; relTol 0; }
+    "(U|UFinal)" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-9; relTol 0; }
+}
+
+PIMPLE
+{
+    momentumPredictor yes;
+    correctPhi       yes;
+    moveMeshOuterCorrectors yes;
+    nOuterCorrectors 2;     // 1 is unstable on the 16 800-cell mesh with mesh motion (blew up at t = 1.03 s)
+    nCorrectors      2;
+    nNonOrthogonalCorrectors 1;
+}
+
+// ************************************************************************* //

@@ -1,0 +1,11 @@
+#!/bin/sh
+# L7-P02 cylinder in a channel, DFG 2D-1 (Re = 20), cylinder moved by mesh smoothing, OpenFOAM ESI: pimpleFoam to t = 20 s.
+cd "${0%/*}" || exit 1
+if [ ! -d constant/polyMesh ]; then
+    blockMesh > log.blockMesh 2>&1
+    checkMesh > log.checkMesh 2>&1
+    setExprBoundaryFields > log.setExprBoundaryFields 2>&1
+fi
+pimpleFoam >> log.solver 2>&1
+touch case.foam
+echo "Cd, Cl history: postProcessing/coeffs/0/coefficient.dat"

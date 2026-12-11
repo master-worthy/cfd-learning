@@ -1,0 +1,3 @@
+run,set-up,Cd,Cd_err_pct,Cl,Cl_err_pct,dp,dp_err_pct,nonortho_t1,skew_t1,nonortho_t0,nonortho_t20,mesh_t1
+static,no motion · 4 200 cells,5.5632,-0.293,0.01059,-0.3,0.11555,-1.68,41.7,0.717,41.7,41.7,OK
+uniform,uniform diffusivity,5.5632,-0.293,0.01059,-0.3,0.11555,-1.68,49.5,0.783,41.7,41.7,OK

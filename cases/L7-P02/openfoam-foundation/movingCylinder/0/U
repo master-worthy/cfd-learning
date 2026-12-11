@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved by mesh smoothing, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedProfile;   // u = 4 Um y (H - y)/H^2, Um = 0.3, H = 0.41: maximum 0.3, mean 0.2
+        profile     polynomial ((0 0 0) (2.926829268 0 0) (-7.138607971 0 0));
+        direction   (0 1 0);
+        origin      0;
+    }
+    outlet       { type zeroGradient; }
+    walls        { type noSlip; }
+    cylinder     { type movingWallVelocity; value uniform (0 0 0); }
+    frontAndBack { type empty; }
+}
+
+// ************************************************************************* //

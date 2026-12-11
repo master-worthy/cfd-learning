@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved by mesh smoothing, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setExprBoundaryFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+inletProfile
+{
+    field   U;
+
+    expressions
+    (
+        {
+            patch      inlet;
+            target     value;
+            expression #{ vector(4*0.3*pos().y()*(0.41 - pos().y())/sqr(0.41), 0, 0) #};   // maximum 0.3, mean 0.2
+        }
+    );
+}
+
+// ************************************************************************* //

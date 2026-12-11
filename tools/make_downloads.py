@@ -204,6 +204,16 @@ PLANS = {
                                          ('tools/l7p04_exact.py', 'L7P04_reference_data/l7p04_exact.py')],
         },
     },
+    'L7-P02': {
+        'folder': 'src/content/problems/L7/P02-smoothing-methods',
+        'zips': {
+            'L7P02_fluent_meshes.zip': [('cases/L7-P02/fluent-meshes', 'L7P02_fluent_meshes')],
+            'L7P02_openfoam_ESI.zip': [('cases/L7-P02/openfoam-esi', 'L7P02_openfoam_ESI')],
+            'L7P02_openfoam_Foundation.zip': [('cases/L7-P02/openfoam-foundation', 'L7P02_openfoam_Foundation')],
+            'L7P02_reference_data.zip': [('{folder}/data', 'L7P02_reference_data'), ('cases/L7-P02/runs', 'L7P02_reference_data/runs'),
+                                         ('tools/l7p02_summary.py', 'L7P02_reference_data/l7p02_summary.py')],
+        },
+    },
     'L4-P05': {
         'folder': 'src/content/problems/L4/P05-sliding-mesh',
         'zips': {

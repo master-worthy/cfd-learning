@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  Cylinder moved by mesh smoothing, DFG 2D-1 (Re = 20) - CFD Learning (MWI), L7-P02
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+
+startFrom       latestTime;     // restarts from the last written time if the run is interrupted
+startTime       0;
+stopAt          endTime;
+endTime         20;
+deltaT          1e-4;
+adjustTimeStep  yes;
+maxCo           0.5;
+writeControl    adjustableRunTime;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+
+functions
+{
+    coeffs
+    {
+        type            forceCoeffs;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0.2 0.2 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         0.2;        // mean inflow velocity (DFG 2D-1)
+        lRef            0.1;        // diameter
+        Aref            0.001;      // diameter x depth (0.1 x 0.01)
+    }
+    probes
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        fields          (p);
+        probeLocations  ( (0.15 0.2 0.005) (0.25 0.2 0.005) );   // front and rear stagnation points (benchmark p_diff)
+    }
+}
+
+// ************************************************************************* //

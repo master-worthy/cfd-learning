@@ -1,0 +1,133 @@
+---
+problem: L7-P02
+---
+import SoftwareTabs from '../../../../components/SoftwareTabs.astro';
+import Tab from '../../../../components/Tab.astro';
+import TryFirst from '../../../../components/TryFirst.astro';
+
+<p class="notice">Use this page only after an honest attempt, or when you are stuck. Doc column: <b>help ✓</b> = option names checked against the public Fluent 2025 R2 help; <b>check</b> = normal Fluent practice, label not yet confirmed in the public help.</p>
+
+## Pre-analysis
+
+### Why the answer is the benchmark
+
+<TryFirst title="The cylinder moves, so why should the final answer be the steady benchmark? Reveal">
+
+At Re = 20 the flow past the cylinder is steady and unique: it does not remember how it got there. After the cylinder stops at (0.2, 0.2) the disturbance from the move is washed out of the channel (the mean flow crosses 2.2 m in 11 s, and viscous effects damp it faster near the cylinder). So the flow at t = 20 s is the DFG 2D-1 flow: C_D = 5.5795, C_L = 0.010619, Δp = 0.11752. Any difference from your own run *without* motion on the same mesh comes from the moving mesh: either the cells are worse at the end, or the move left an error in the solution.
+
+</TryFirst>
+
+### What the smoothing methods do
+
+<TryFirst title="How do the methods spread the cylinder's motion into the mesh? Reveal">
+
+- **Spring (Laplace):** every mesh edge is a spring; the nodes move to balance the springs. Cheap, but it is incremental (each step starts from the last mesh) and on triangles and tetrahedra it can fold cells near a moving wall.
+- **Diffusion:** the node displacement solves a diffusion (Laplace) equation, ∇·(γ∇x) = 0. With diffusivity γ uniform, the motion spreads evenly; with γ growing near the moving wall (Fluent: boundary-distance or cell-volume diffusion with a parameter above 0; OpenFOAM: `inverseDistance`, `quadratic inverseDistance`, `inverseVolume`) the cells next to the cylinder move almost rigidly and the deformation is pushed into the larger cells further away.
+- **Linearly elastic solid:** the mesh is treated as an elastic body (a Poisson's ratio sets how much it bulges sideways when pushed). It keeps cell shapes better for large rotations. OpenFOAM's nearest standard equivalent is `displacementSBRStress`.
+- **Radial basis function:** the displacement anywhere is an interpolation of the boundary displacements by radial functions; no equation is solved on the mesh, and it keeps boundary-layer cells rigid well. No standard OpenFOAM equivalent.
+- **From reference position:** the displacement is always measured from the starting mesh, so a cylinder that comes back gives back the starting mesh. OpenFOAM's `displacementLaplacian` works that way by construction (it solves for the displacement from the initial points).
+
+</TryFirst>
+
+### What to expect from the quality numbers
+
+<TryFirst title="Which method should keep the best cells near the cylinder? Reveal">
+
+The O-grid round the cylinder is fine (thin cells at the wall). Uniform diffusion squeezes these thin cells as much as the large ones, in proportion, so the worst cells appear at the cylinder. Diffusivity that grows towards the cylinder moves the O-grid as a block and stretches the coarse cells between the O-grid and the wall instead, where there is room. The 0.05 m move leaves 0.11 m of gap above the cylinder; the 0.1 m move only 0.06 m, so the cells above it must be squeezed to about half their height.
+
+</TryFirst>
+
+## Fluent 2025 R2 solution
+
+<p class="notice">Workflow for every step not listed in the table: follow <a href="../../l1-p01/solution/#f3--launch-fluent-and-read-the-mesh-track-c-starts-here">L1-P01 F3–F11</a> and <a href="../../l4-p01/solution/">L4-P01</a> (same channel, inflow profile and force reports). The table lists only what is different for this problem.</p>
+
+Track C: read `cylinder_N2_16800cells.msh` (the L4-P01 mesh) and the profile `cylinder_velocity.prof` (File › Read › Profile): v_y = 0.05 (π/2) sin(πt) for t ≤ 2 s, then 0. Set up the steady benchmark flow first (inflow maximum 0.3 m/s, ν = 0.001), solve it steady, then switch to transient with the dynamic mesh.
+
+| You will see | Choices | Pick | Why / when otherwise | Doc |
+|---|---|---|---|---|
+| General › Time | Transient | **Transient**, starting from the steady solution | | check |
+| Dynamic Mesh, Mesh Methods | Smoothing, Layering, Remeshing | **Smoothing only** | No topology change is needed for this move. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_update) |
+| Mesh Method Settings › Smoothing › Method | Spring/Laplace/Boundary Layer, Diffusion, Linearly Elastic Solid, Radial Basis Function | **one run each** | The point of the problem. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#x1-94200012.3.2) |
+| Spring | Spring Constant Factor; Laplace Node Relaxation; Elements | **defaults**, then Spring Constant Factor **0** (stiffer) | Quads in an all-quad zone: check which Elements setting includes them. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_spring_smooth_meth) |
+| Diffusion | Diffusion Function; Diffusion Parameter | **Boundary Distance**, parameter **0**, then **1.5** | 0 = uniform; larger values keep the cells near the cylinder rigid. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dyna_diff_smooth_bound) |
+| Linearly Elastic Solid | Poisson's Ratio | **0.45** (default, check), then **0** | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_linsolid_smooth_meth) |
+| Radial Basis Function | Local Smoothing | **off**, then **on** | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_rbf_smooth_meth) |
+| Smoothing From Reference Position | on/off | **off first, then on** with Spring | Deliverable 3: with it off, the mesh may not return to the start. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ugbook_rqm_lxf_x5) |
+| Boundary layer smoothing | Deform Adjacent Boundary Layer with Zone (on the cylinder zone) | **try once** | Moves the thin wall cells with the cylinder. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_boundary_layer_smooth_meth) |
+| Dynamic Mesh Zones › cylinder | Type, Motion | **Rigid Body**, Motion UDF/Profile **cylinder-move**, centre of gravity (0.2, 0.2) | | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_sec_move_dynamic_zones) |
+| Dynamic Mesh Zones › fluid | Type | **Deforming** (smoothing on) | inlet, outlet and walls stay Stationary. | check |
+| Preview Mesh Motion | time step, steps | **0.01 s, 100 steps** | PP1: stop at t = 1 s and look at the mesh. Save the case first. | [help ✓](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#flu_ug_dynam_mesh_preview) |
+| Mesh quality at t = 1 s | Mesh › Check / Quality, or contours of Orthogonal Quality and Cell Skewness | **after the preview, before solving** | Deliverable 2. | check |
+| Run Calculation | Time Step | **0.005 s** (Courant about 0.5 near the cylinder), to t = 20 s | | check |
+
+## Post-processing exercises: how to and what you should see
+
+| Exercise | Fluent | OpenFOAM (command line and ParaView) | What you should see |
+|---|---|---|---|
+| PP1 | Graphics › Mesh at t = 1 s, zoomed on the cylinder, once per method. | ParaView at t = 1, Surface With Edges. | Uniform diffusion: the O-grid ring is squeezed above the cylinder. Inverse-distance diffusivity: the ring moves as a block; the coarse cells above and below take the deformation. |
+| PP2 | Report Files of C_D and C_L against Flow Time. | `forceCoeffs` (in the case). | C_D and C_L jump during the move (the cylinder moves sideways at up to 0.08 m/s, a large fraction of the flow speed), then settle back to the benchmark values. |
+| PP3 | Contours of Cell Skewness / Orthogonal Quality at t = 1 s. | `checkMesh -time 1 -writeFields '(nonOrthoAngle skewness)'` (ESI), then ParaView. | The worst cells sit just above the cylinder for uniform diffusion and further away for inverse distance. |
+
+## Fluent reference script
+
+<p class="notice">Pending. Written and run in batch mode on the owner's PC.</p>
+
+## OpenFOAM solution
+
+<SoftwareTabs>
+<Tab name="OpenFOAM ESI">
+
+One case, `movingCylinder`, made from the L4-P01 case by `tools/make_l7p02_cases.py` (same blockMesh O-grid, 4 200 cells at N = 1):
+
+| File | Content | Why |
+|---|---|---|
+| `system/setExprBoundaryFieldsDict` | inflow 4 × 0.3 y (0.41 − y)/0.41² | DFG 2D-1 |
+| `0/pointDisplacement` | cylinder `uniformFixedValue` with a `table` of (0, 0.05 sin²(πt/2), 0) for t ≤ 2 s, then 0; other patches fixed | the cylinder moves up and back |
+| `0/U` | cylinder `movingWallVelocity` | the wall moves with the mesh |
+| `constant/dynamicMeshDict` | `dynamicMotionSolverFvMesh`, `displacementLaplacian`, `diffusivity uniform` | `tools/run_l7p02.sh` switches to `inverseDistance (cylinder)`, `quadratic inverseDistance (cylinder)` or `displacementSBRStress` |
+| `system/fvSolution` | `correctPhi yes`, `moveMeshOuterCorrectors yes`, solvers for `cellDisplacement.*` and `pcorr.*` | |
+| `system/controlDict` | pimpleFoam to t = 20 s, maxCo 0.5; `forceCoeffs` with magUInf 0.2, lRef 0.1, Aref 0.001; pressure probes at (0.15, 0.2) and (0.25, 0.2) | benchmark definitions |
+
+```sh
+./Allrun                  # blockMesh, setExprBoundaryFields, pimpleFoam
+checkMesh -time 1         # deliverable 2: quality at the highest position
+```
+
+`tools/run_l7p02.sh <name> <variant> <N> <h>` runs one variant (about 3 minutes at N = 1).
+
+**Test status:** run with **OpenFOAM ESI v2412** on 2026-12-10 (cloud). Results on the Answer key tab. v2606 still to do.
+
+</Tab>
+<Tab name="OpenFOAM Foundation">
+
+**Case structure (openfoam.org v13/v14):** `movingCylinder`, made from the L4-P01 Foundation case by the same script. Differences from ESI:
+
+| File | Contents | Why |
+|---|---|---|
+| `0/U` | inlet `fixedProfile` with a `polynomial` profile (maximum 0.3) | no `setExprBoundaryFields` in openfoam.org |
+| `constant/dynamicMeshDict` | `mover { type motionSolver; libs ("libfvMotionSolvers.so"); motionSolver displacementLaplacian; diffusivity uniform; }` | |
+| `system/fvSolution` | adds `correctMeshPhi yes;` | required entry |
+
+```sh
+./Allrun    # blockMesh, foamRun
+```
+
+**Test status:** run with **Foundation OpenFOAM v13** (cloud, 2026-12-10): the run without motion and the uniform-diffusivity run. Data: `data/runs_foundation-v13.csv`.
+
+</Tab>
+</SoftwareTabs>
+
+## Mistakes and what-ifs
+
+| Mistake | What you would see | Fix |
+|---|---|---|
+| Cylinder wall left as a fixed no-slip wall in OpenFOAM | Fluid crosses the moving wall; forces wrong during the move | `movingWallVelocity` |
+| Reading C_D before the flow has settled | C_D still drifting; C_L in particular takes long to settle | Run to t = 20 s and check that the values have stopped changing |
+| Incremental spring smoothing for a back-and-forth motion | The mesh at the end is not the starting mesh; slightly different answer | Smoothing From Reference Position, or a diffusion-based method |
+| Preview the motion and then solve without reading the case again (Fluent) | The cylinder starts from the wrong place | Read the saved case after the preview |
+
+**What-if experiments** (predict first, then run):
+
+1. Move the cylinder by 0.14 m (to within 0.02 m of the top wall). Which method gives up first, and how (negative volumes, or a solver failure)?
+2. Rotate the cylinder by 30° about its centre and back instead of moving it. The answer is the same; which method keeps the O-grid best?
+3. How would you do a move of 0.3 m? (L7-P03: remeshing; L7-P10: overset.)

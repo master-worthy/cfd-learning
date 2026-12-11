@@ -1,0 +1,45 @@
+---
+problem: L7-P02
+check:
+  - {key: cd, value: 5.5795, tolerance: 0.01, mode: rel, note: "DFG 2D-1 reference, FEATFLOW page: 5.57953523384"}
+  - {key: dp, value: 0.11752, tolerance: 0.02, mode: rel, note: "DFG 2D-1 reference, FEATFLOW page: 0.11752016697"}
+---
+import CsvTable from '../../../../components/CsvTable.astro';
+import Figure from '../../../../components/Figure.astro';
+
+<div class="panel-key">
+
+After the move the flow returns to the steady DFG 2D-1 solution: **C_D = 5.5795**, **C_L = 0.010619**, **Δp = 0.11752 Pa** (FEATFLOW reference values, computed by the benchmark authors with high-order methods). The moved runs must also equal your own run without motion on the same mesh.
+
+</div>
+
+## Results from the reference runs
+
+OpenFOAM ESI v2412 (cloud, 2026-12-10): pimpleFoam, 2 outer correctors, maxCo 0.5, from rest to t = 20 s, on the L4-P01 mesh (4 200 cells unless stated). Mesh quality from `checkMesh` at t = 0, at the highest position (t = 1 s) and at the end (t = 20 s). The 16 800-cell runs are compared at t = 10 s, where C_D has settled; the 'end' column is then t = 10 s.
+
+<CsvTable src="L7/P02-smoothing-methods/data/runs_esi-v2412.csv" headers={['Run', 'Set-up', 'C_D', 'Error %', 'C_L', 'Error %', 'Δp (Pa)', 'Error %', 'Max non-orth. t = 1 s (°)', 'Max skewness t = 1 s', 'Max non-orth. t = 0', 'Max non-orth. t = 20 s', 'Mesh at t = 1 s']} />
+
+Foundation v13, without motion and with uniform diffusivity: `data/runs_foundation-v13.csv` (same values as ESI to the digits shown).
+
+What the numbers say:
+
+- **Every smoothing method gives the same answer as the run without motion**, to the four digits shown. The moved runs differ from the benchmark by −0.29 % in C_D on 4 200 cells and −0.07 % on 16 800 cells, exactly as the runs without motion do: the error is the mesh's, not the motion's.
+- **The mesh comes back exactly.** OpenFOAM's `displacementLaplacian` and `displacementSBRStress` compute the displacement from the starting mesh, so at t = 20 s the quality is identical to t = 0. In Fluent, spring smoothing is incremental unless **Smoothing From Reference Position** is on: compare the two (deliverable 3).
+- **For a one-radius move the methods differ little.** At t = 1 s the worst non-orthogonality grows from 41.7° to 49°–52° and the worst skewness from 0.72 to about 0.8 for all four. The O-grid is well spaced, so where the deformation goes matters little. On the 16 800-cell mesh the same move gives a worst non-orthogonality of 68°: the finer the cells near the moving wall, the more a given move distorts them.
+- **A two-radius move breaks smoothing on this mesh.** With uniform diffusivity the flow solver fails at t = 0.58 s, and moving the mesh alone (`moveDynamicMesh`) fails just after t = 0.6 s (non-orthogonality 60° at 0.6 s). With quadratic inverse distance, the flow run fails at t = 0.72 s, and the mesh alone has inverted cells by t = 0.8 s (cylinder 0.09 m up). The cells between the O-grid block and the top wall cannot be squeezed that far. A move this large needs remeshing (L7-P03) or overset meshes (L7-P10).
+- **Lift takes long to settle.** C_L is 100 times smaller than C_D and is still creeping at t = 12 s; by t = 20 s it is within 0.4 %.
+
+<Figure src="L7/P02-smoothing-methods/fig/l7p02-coeffs.svg" alt="Drag and lift coefficients against time from 0 to 20 s. During the move (0 to 2 s) the lift swings to about plus and minus 0.4 and the drag rises and falls; afterwards both settle to the benchmark lines. The runs with and without motion end at the same values. The two-radius run stops before t = 1 s." caption="Fig. L7P02-1. C_D and C_L against time, ESI, 4 200 cells." />
+
+<div class="passbox">
+
+### Why these pass bands
+
+The coarsest reference run (4 200 cells) is within 0.3 % in C_D and 1.7 % in Δp. A 1 % band in C_D and 2 % in Δp leaves room for other meshes, but a broken mesh motion or a wall that does not move with the mesh changes them by much more. The method check (C_D within 0.1 % of your own static run) separates motion errors from mesh errors.
+
+</div>
+
+## Sources
+
+1. FEATFLOW, DFG flow around cylinder benchmark 2D-1, laminar case (Re = 20), [benchmark page](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html) (opened 2026-12-10): set-up and reference values C_D = 5.57953523384, C_L = 0.010618948146, Δp = 0.11752016697. The benchmark was defined by M. Schäfer and S. Turek (1996), *Notes on Numerical Fluid Mechanics* 52 (paper not opened).
+2. Ansys Fluent 2025 R2 User's Guide, §14.6.2.1 Smoothing Methods ([help](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_dynamic_using.html#x1-94200012.3.2)).

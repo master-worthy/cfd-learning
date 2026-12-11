@@ -269,6 +269,7 @@ Done:
 - L7-P01 piston in a slip channel (exact plug flow): ESI + Foundation cases (`make_l7p01_cases.py`, `make_l7p01_foundation.py`), 5 runs each (`run_l7p01.sh`, ESI v2412 conda-forge and Foundation v13 apt, cloud), `l7p01_exact.py` (data + figures), Fluent meshes (`fluent_msh2d.py piston`) and transient profile, pages, downloads.
 - Verified: build OK (Level 7 page and l7-p01 pages), check-data 0 errors (22 problems), check-links 0 broken.
 - L7-P04 piston in a closed tube (exact isentropic + piston shock): ESI + Foundation cases (`make_l7p04_cases.py`, `make_l7p04_foundation.py`), 5 runs each (`run_l7p04.sh`), `l7p04_exact.py`, Fluent tube meshes (`fluent_msh2d.py tube`) and profiles, pages, downloads. OpenFOAM stretches the mesh; layering is Fluent-side (ESI layerAdditionRemoval noted). Build 344 pages, check-data 0 errors (23 problems), check-links 0 broken.
+- L7-P02 smoothing methods (DFG 2D-1, cylinder moved 0.05 m up and back, FEATFLOW reference opened): cases from L4-P01 (`make_l7p02_cases.py`), `run_l7p02.sh`, `l7p02_summary.py`; 9 ESI + 2 Foundation runs; all smoothers return the static answer; 0.1 m move inverts the mesh. nOuterCorrectors 2 needed with mesh motion on 16 800 cells.
 
 ## 2026-12-10 · Micro-drills batch 1 · Claude (project thread "Expand problem set with micro-drills")
 Goal: expand the problem set; first build drills for single settings and mistakes.
