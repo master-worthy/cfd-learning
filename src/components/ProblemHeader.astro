@@ -2,6 +2,7 @@
 import Badges from './Badges.astro';
 import Difficulty from './Difficulty.astro';
 import MarkDone from './MarkDone.astro';
+import { url } from '../lib/url';
 import { badgeLabels, badgeState, type Problem } from '../lib/problems';
 interface Props { p: Problem }
 const d = Astro.props.p.data;
@@ -13,7 +14,10 @@ const nPending = states.length - nPass - nAmber;
 <div class="p-head">
   <div class="p-head-top">
     <span class="id">{d.id}</span>
-    <MarkDone id={d.id} />
+    <span class="p-head-actions">
+      <a class="btn btn-small btn-ghost pdf-btn no-print" href={url(`/files/pdf/${d.id}.pdf`)} download><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Question PDF</a>
+      <MarkDone id={d.id} />
+    </span>
   </div>
   <h1>{d.title}</h1>
   <dl class="facts">

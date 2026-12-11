@@ -199,7 +199,7 @@ if (chips.length) {
 }
 
 // Focus mode: hide both sidebars and widen the reading column (remembered, key F)
-if (main && document.querySelector('.course')) {
+if (main && document.querySelector('.course') && main.querySelector('.tabs')) {
   const KEY = 'cfdl-focus';
   const setFocus = (on: boolean) => { document.documentElement.classList.toggle('focus', on); try { localStorage.setItem(KEY, on ? '1' : ''); } catch {} fb.setAttribute('aria-pressed', String(on)); fb.querySelector('span')!.textContent = on ? 'Exit focus' : 'Focus'; };
   const fb = document.createElement('button');
@@ -207,7 +207,7 @@ if (main && document.querySelector('.course')) {
   fb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Focus</span>';
   fb.addEventListener('click', () => setFocus(!document.documentElement.classList.contains('focus')));
   const tabs = main.querySelector('.tabs');
-  if (tabs) { const row = document.createElement('div'); row.className = 'tabs-row'; tabs.before(row); row.append(tabs, fb); } else main.prepend(fb);
+  if (tabs) { const row = document.createElement('div'); row.className = 'tabs-row'; tabs.before(row); row.append(tabs, fb); }
   let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch {}
   setFocus(saved);
   document.addEventListener('keydown', (e) => { if (!typing(e) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') setFocus(!document.documentElement.classList.contains('focus')); });

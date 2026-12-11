@@ -1,0 +1,40 @@
+---
+// One problem as a printable question sheet: header band, facts, the question text, files and source.
+import { render } from 'astro:content';
+import Mark from './Mark.astro';
+import { type Problem } from '../lib/problems';
+interface Props { p: Problem; level: string }
+const { p, level } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+const site = new URL(import.meta.env.BASE_URL, Astro.site ?? 'https://example.github.io').href.replace(/\/$/, '');
+const pageUrl = `${site}/practice/${d.id.toLowerCase()}/`;
+---
+<article class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-brand"><Mark size={26} /><span><b>CFD Learning</b> · MWI</span></div>
+    <div class="sheet-level">{level}</div>
+  </header>
+  <div class="sheet-title">
+    <span class="sheet-id">{d.id}</span>
+    <h1>{d.title}</h1>
+    <dl class="sheet-facts">
+      <div><dt>Time</dt><dd>{d.time}</dd></div>
+      <div><dt>Difficulty</dt><dd>{'●'.repeat(d.difficulty)}<span class="off">{'●'.repeat(5 - d.difficulty)}</span></dd></div>
+      <div><dt>Competencies</dt><dd>{d.competencies.join(' ')}</dd></div>
+      <div><dt>Physics</dt><dd>{d.physics.join(', ')}</dd></div>
+      <div><dt>Tracks</dt><dd>{d.tracks.join(', ')}</dd></div>
+    </dl>
+  </div>
+  <div class="sheet-content prose question">
+    <Content />
+  </div>
+  <section class="sheet-files">
+    <h2>Files</h2>
+    {d.downloads.length > 0 ? (
+      <ul>{d.downloads.map((f) => <li><span class="mono">{f.file}</span> · {f.label} <span class="muted">(tracks {f.tracks.join(', ')})</span></li>)}</ul>
+    ) : <p class="muted">Downloads pending.</p>}
+    <p>Download the files, check your answer and read the solution at <a href={pageUrl}>{pageUrl.replace(/^https?:\/\//, '')}</a>.</p>
+    <p class="muted">Source: {d.source.name}{d.source.doi && <>, doi:{d.source.doi}</>}.</p>
+  </section>
+</article>

@@ -973,3 +973,18 @@ td.pick, th.pick { background: color-mix(in srgb, var(--pick) 6%, transparent); 
 .footer-logo small { display: block; font-size: 12.5px; color: var(--ink-2); letter-spacing: .3px; }
 @media (max-width: 640px) { .brand .mwi-mark { width: 30px; height: 30px; } }
 .tile-link-dark { color: var(--navy-2); } .tile-link-dark:hover { color: var(--navy); }
+
+/* PDF downloads */
+.p-head-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pdf-btn svg { margin-right: 2px; }
+.pdf-panel { margin: 18px 0 26px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: radial-gradient(80% 140% at 100% 0%, rgba(244,114,48,.10), transparent 60%), var(--side); box-shadow: var(--shadow-1); }
+.pdf-panel-main { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pdf-panel-main > div { flex: 1; min-width: 220px; }
+.pdf-panel b { display: block; font-family: var(--display); font-size: 1.1rem; color: var(--navy); }
+.pdf-panel small { color: var(--ink-2); font-size: 13.5px; }
+.pdf-ic { flex: none; width: 48px; height: 58px; border-radius: 6px 14px 6px 6px; display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font: 700 12px var(--mono); color: #fff; background: linear-gradient(160deg, #f47230, #b83b16); box-shadow: 0 8px 18px -8px rgba(196,65,30,.8); }
+.pdf-list { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-2); font-size: 13px; }
+.pdf-list span { color: var(--ink-3); margin-right: 4px; }
+.pdf-list a { font-family: var(--mono); font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--th); color: var(--navy); text-decoration: none; }
+.pdf-list a:hover { background: color-mix(in srgb, var(--navy-2) 15%, transparent); }
+[data-theme="dark"] .pdf-panel { background: radial-gradient(80% 140% at 100% 0%, rgba(244,114,48,.08), transparent 60%), #141a23; }

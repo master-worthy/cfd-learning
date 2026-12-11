@@ -3,6 +3,7 @@ import CoursePage from '../../../layouts/CoursePage.astro';
 import CourseSidebar from '../../../components/CourseSidebar.astro';
 import ProblemCard from '../../../components/ProblemCard.astro';
 import { getCatalogue } from '../../../lib/problems';
+import { url } from '../../../lib/url';
 export async function getStaticPaths() {
   return (await getCatalogue()).map((l) => ({ params: { key: l.key.toLowerCase() }, props: { l } }));
 }
@@ -12,6 +13,16 @@ const { l } = Astro.props;
   <CourseSidebar slot="sidebar" currentId={l.problems[0]?.id} />
   <h1>{l.name}</h1>
   <p class="muted" style="margin-top:0">Competencies {l.competencies} · {l.physics}</p>
+  {l.problems.some((p) => p.entry) && (
+    <div class="pdf-panel no-print">
+      <div class="pdf-panel-main">
+        <span class="pdf-ic" aria-hidden="true">PDF</span>
+        <div><b>Practice booklet · {l.name}</b><small>A cover page and every live problem's question sheet, ready to print. Answer keys and solutions stay on the site.</small></div>
+        <a class="btn btn-primary" href={url(`/files/pdf/CFD-Learning-Level-${l.key}.pdf`)} download>Download booklet</a>
+      </div>
+      <div class="pdf-list"><span>Single sheets:</span>{l.problems.filter((p) => p.entry).map((p) => <a href={url(`/files/pdf/${p.id}.pdf`)} download>{p.id}</a>)}</div>
+    </div>
+  )}
   {l.goals ? (
     <>
       <h2>What you will be able to do</h2>

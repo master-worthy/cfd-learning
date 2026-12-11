@@ -1,0 +1,28 @@
+---
+import PrintLayout from '../../layouts/PrintLayout.astro';
+import PrintProblem from '../../components/PrintProblem.astro';
+import Mark from '../../components/Mark.astro';
+import { getCatalogue } from '../../lib/problems';
+export async function getStaticPaths() {
+  return (await getCatalogue()).filter((l) => l.problems.some((p) => p.entry)).map((l) => ({ params: { key: l.key.toLowerCase() }, props: { l } }));
+}
+const { l } = Astro.props;
+const live = l.problems.filter((p) => p.entry);
+const date = new Date().toISOString().slice(0, 10);
+---
+<PrintLayout title={`${l.name} · CFD Learning practice problems`}>
+  <section class="cover">
+    <div class="cover-brand"><Mark size={56} /><div><b>CFD Learning</b><small>MWI · Master Worthy Initiatives</small></div></div>
+    <div class="cover-main">
+      <span class="cover-k">Practice problems</span>
+      <h1>{l.name}</h1>
+      <p class="cover-sub">{l.physics} · Competencies {l.competencies}</p>
+      {l.goals && <><h2>What you will be able to do</h2><ul>{l.goals.map((g) => <li>{g}</li>)}</ul></>}
+      <h2>Problems in this booklet</h2>
+      <ol class="cover-toc">{live.map((p) => <li><span class="mono">{p.id}</span> {p.entry!.data.title} <span class="muted">· {p.entry!.data.time}</span></li>)}</ol>
+      {l.problems.length > live.length && <p class="muted">{l.problems.length - live.length} more problem(s) in this level are planned and not in this booklet yet.</p>}
+    </div>
+    <p class="cover-foot">Question sheets only: answer keys and solutions are on the website. Generated {date}.</p>
+  </section>
+  {live.map((p) => <PrintProblem p={p.entry!} level={l.name} />)}
+</PrintLayout>

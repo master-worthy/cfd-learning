@@ -1,0 +1,13 @@
+---
+import PrintLayout from '../../layouts/PrintLayout.astro';
+import PrintProblem from '../../components/PrintProblem.astro';
+import { getCatalogue } from '../../lib/problems';
+import { slugOf } from '../../lib/url';
+export async function getStaticPaths() {
+  return (await getCatalogue()).flatMap((l) => l.problems.filter((i) => i.entry).map((i) => ({ params: { slug: slugOf(i.id) }, props: { p: i.entry!, level: l.name } })));
+}
+const { p, level } = Astro.props;
+---
+<PrintLayout title={`${p.data.id} ${p.data.title} · CFD Learning`}>
+  <PrintProblem p={p} level={level} />
+</PrintLayout>

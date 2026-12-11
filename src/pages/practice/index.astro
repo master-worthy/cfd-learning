@@ -25,7 +25,7 @@ const physics = Array.from(new Set(built.flatMap((p) => p.data.physics))).sort()
       </form>
       {levels.map((l) => (
         <section data-level-section={l.key}>
-          <h2>{l.name} <span class="muted" style="font-size:14px;font-weight:400">· {l.competencies} · <a href={url(`/practice/level/${l.key.toLowerCase()}/`)}>level page</a></span></h2>
+          <h2>{l.name} <span class="muted" style="font-size:14px;font-weight:400">· {l.competencies} · <a href={url(`/practice/level/${l.key.toLowerCase()}/`)}>level page</a>{l.problems.some((p) => p.entry) && <> · <a href={url(`/files/pdf/CFD-Learning-Level-${l.key}.pdf`)} download>PDF booklet</a></>}</span></h2>
           <div class="cards">{l.problems.map((p) => <ProblemCard item={p} level={l.key} />)}</div>
         </section>
       ))}

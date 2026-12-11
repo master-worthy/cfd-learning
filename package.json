@@ -5,11 +5,12 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node tools/make-pdfs.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "check:data": "node tools/check-data.mjs",
-    "check:links": "node tools/check-links.mjs dist"
+    "check:links": "node tools/check-links.mjs dist",
+    "pdfs": "node tools/make-pdfs.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "pagefind": "^1.6.0",
+    "puppeteer-core": "^23.11.1",
     "typescript": "^6.0.3"
   }
 }
